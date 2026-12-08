@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps for Instinct: Privacy Policy</title>
+<style>
+  body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #222; background: #fff;
+         max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.7em; line-height: 1.25; margin-bottom: .2em; }
+  h2 { font-size: 1.2em; margin-top: 2em; }
+  table { border-collapse: collapse; width: 100%; font-size: .92em; display: block; overflow-x: auto; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  a { color: #0b57d0; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e6e6e6; background: #161616; } th { background: #262626; } th, td { border-color: #3a3a3a; } a { color: #8ab4f8; }
+  }
+</style>
+</head>
+<body>
+<h1>Maps for Instinct: Privacy Policy</h1>
+<p><em>Last updated: 8 December 2026</em></p>
+<p>Maps for Instinct is a navigation app for Garmin Instinct watches, made of a watch app, a phone app (Android, iPhone) and a small server. It is made by Karen Galstyan and run by his company GALSTYAN SpA (RUT 78.356.189-1), Antonio Bellet 193, Of. 1210, Providencia, Santiago, Chile ("I", "me"). Contact: <a href="mailto:support@avelouk.com.">support@avelouk.com.</a></p>
+<p>This policy says what data the app handles, why, where it goes and for how long. The short version: no accounts, no ads, no analytics tools, no tracking, nothing sold. The app only handles what it needs to put your route and map on your watch, and deletes it after 7 days.</p>
+<h2>What the app handles, and why</h2>
+<p><strong>Pairing.</strong> When you pair the phone with the watch, the server creates a random key that links them. It contains nothing about you. It is kept on the watch, on the phone and on the server until you unpair.</p>
+<p><strong>Trips you send to the watch.</strong> When you send a place or a GPX route, the phone prepares the route and the map around it and sends them to the server, which holds them until the watch downloads them (a "mailbox"). The server stores the trip's name, its destination or route line, the map around it, and when it was sent. The original GPX file never leaves your phone; what is sent is the route line and the map derived from it. The server also notes how much of the trip the watch has downloaded, so the phone can show you. All of this is deleted automatically <strong>7 days</strong> after you send the trip, or immediately when you unpair.</p>
+<p><strong>Your location.</strong></p>
+<ul><li><em>Phone:</em> only while you send a place (not a GPX route), the phone's current position is sent to the server to plan the walking route from where you are. The phone app asks for location only while it is in use, never in the background.</li><li><em>Watch:</em> the watch uses GPS to show your position on the map. It stays on the watch, except when you walk off a route to a place: then the watch sends its position to the server to get a new route from there. GPX routes are never re-routed.</li><li>If you choose to record an activity on the watch, it is saved by the watch like any Garmin activity and synced by Garmin Connect according to your Garmin settings. Maps for Instinct does not receive it.</li></ul>
+<p><strong>Feedback.</strong> If you send feedback from the app, your message, the email address you optionally give, the app and phone system version, your current trip's name, length and any warning, the last error shown, and your country (as seen by the server) are sent to me as a message on Telegram. I use them only to answer and fix problems, and delete them when no longer needed. Leave the email field empty if you don't want a reply.</p>
+<p><strong>On your phone.</strong> The phone keeps the pairing key, your current trip and the last GPX file you loaded (to show it in Garmin Connect). Unpairing or uninstalling the app deletes them.</p>
+<p><strong>Usage counts and error logs.</strong> The server counts how many times a day things happen (for example "a GPX trip was sent" or "a watch saved the whole map"), as plain totals with nothing that identifies you, your watch or your trips. It also logs its own errors, which Cloudflare keeps for a few days. This is how I find problems during the beta.</p>
+<h2>Services involved</h2>
+<p>Using the app means your phone or the server contacts these services. Each sees your IP address and what is asked of it (for example, which map area), under its own privacy policy:</p>
+<table><thead><tr><th>Service</th><th>Used for</th><th>What it receives</th></tr></thead><tbody>
+<tr><td>Cloudflare (server and map files)</td><td>the app's server and map files</td><td>requests, IP address; Cloudflare keeps technical request logs for a few days</td></tr>
+<tr><td>Garmin Connect app (phone)</td><td>carrying the watch's internet requests</td><td>the watch's requests to the server</td></tr>
+<tr><td>Google Maps (only links you share)</td><td>reading the place in a shared link</td><td>the link, your phone's IP address</td></tr>
+<tr><td>OpenStreetMap Nominatim</td><td>finding a shared place</td><td>the place name or address</td></tr>
+<tr><td>routing.openstreetmap.de (FOSSGIS)</td><td>the walking route to a place</td><td>start (your position) and destination</td></tr>
+<tr><td>OpenFreeMap, Overpass API</td><td>map data outside the countries with ready-made maps</td><td>the map area around your route</td></tr>
+<tr><td>Telegram</td><td>delivering feedback to me</td><td>the feedback message described above</td></tr></tbody></table>
+<p>No data is shared with anyone else, sold, or used for advertising.</p>
+<h2>Your choices and rights</h2>
+<ul><li><strong>Delete your data:</strong> unpair the phone (in the app: "Unpair this phone"). Everything the server holds for that pairing is deleted at once. Otherwise it is deleted 7 days after each trip.</li><li><strong>Location:</strong> you can deny or withdraw the phone's location permission at any time; sending a GPX route still works without it.</li><li><strong>Feedback:</strong> to have a feedback message or your email deleted, or for any question about your data, write to <a href="mailto:support@avelouk.com.">support@avelouk.com.</a> Depending on where you live (for example the EU's GDPR or Chile's personal data law), you may have rights to access, correct, delete or object to the use of your data; write to me to use them.</li></ul>
+<p>The legal basis for handling trip and location data is providing the service you ask for; for feedback, your consent (you choose to send it).</p>
+<h2>Children</h2>
+<p>Maps for Instinct is not directed at children under 13 (16 in the EU) and does not knowingly handle their data.</p>
+<h2>Changes</h2>
+<p>If this policy changes, the new version is published at this address with a new date. Significant changes will be mentioned in the app's release notes.</p>
+</body>
+</html>
