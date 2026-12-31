@@ -90,7 +90,8 @@ export class Sky {
     this.at(this.night ? this.moon : this.sun, s, this.lift)
     this.spin.rotation.z = now / 9000
     // the shade on trees and walls follows whichever is up
-    light.dir.value.set(lerp(-.75, .75, s), .75, .55).normalize()
+    // near the horizon it comes from the front, so nothing jumps when the sun and the moon change places
+    light.dir.value.set(lerp(-.75, .75, s) * T.MathUtils.smoothstep(Math.min(s, 1 - s), 0, .22), .75, .55).normalize()
   }
   horizon(ndcY: number) { this.quad.uniforms.y.value = clamp(ndcY, -1, .8) }
 

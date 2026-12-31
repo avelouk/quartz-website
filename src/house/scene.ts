@@ -28,13 +28,14 @@ export function start() {
     const links = [...sec.querySelectorAll<HTMLAnchorElement>(".tag")]
     const xs = X[links.length] ?? links.map((_, n) => -5.4 + (10.8 * n) / (links.length - 1))
     ROOMS[id](k)
-    links.forEach((_, n) => { if (id === "office") k.blob(1.3, .8, "#a9cfc4", xs[n], 0, -2.3); })
     room.add(k.build())
     links.forEach((tag, n) => {
       const key = tag.dataset.id!
       ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
       const g = k.build(), size = new T.Box3().setFromObject(g)
-      g.position.set(...(PLACES[key] ?? [xs[n], 0, -2.3] as [number, number, number]))
+      const [x, y, z, turn = 0] = PLACES[key] ?? [xs[n], 0, -2.3]
+      g.position.set(x, y, z); g.rotation.y = turn
+      if (id === "office") size.expandByPoint(new T.Vector3(-1.2, -y, 1)).expandByPoint(new T.Vector3(1.2, 0, 1)) // their part of the desk is clickable too
       room.add(g); g.updateWorldMatrix(true, true)
       things.push({ id: key, floor: i, g, tag, box: size, top: size.max.y, home: g.position.clone(), hot: 0 })
     })
@@ -43,7 +44,7 @@ export function start() {
   // shell: slabs, side walls, roof, ground
   const n = sections.length, bottom = floorY(n - 1)
   const R = W / 2
-  for (let i = 0; i <= n; i++) k.box(W + .8, STEP - H, DEPTH + .3, i > 3 ? "under" : "shell", 0, floorY(i) + H, -DEPTH / 2)
+  for (let i = 0; i <= n; i++) k.box(W + .8, STEP - H - .06, DEPTH + .3, i > 3 ? "under" : "shell", 0, floorY(i) + H, -DEPTH / 2)
   for (const x of [-R - .2, R + .2]) {
     k.box(.4, STEP * 3, DEPTH + .3, "shell", x, floorY(2) - (STEP - H), -DEPTH / 2)
     k.box(.4, STEP * 2, DEPTH + .3, "under", x, bottom - (STEP - H), -DEPTH / 2)
@@ -121,7 +122,7 @@ export function start() {
     const hOut = Math.max((roof - base) * vh / Math.max(120, to - from), (W + 4) / aspect)
     const outX = wide ? -hOut * aspect * .2 : 0, outY = (roof + base) / 2 + ((from + to) / 2 - vh / 2) * (hOut / vh)
     const i = Math.max(1, s), a = Math.floor(i), b = Math.min(n, a + 1), m = i - a
-    const side = (e: number, t: number) => (e % 2 ? -1 : 1) * T.MathUtils.lerp(-pan, pan, t) // every other floor runs the other way; the workplace starts at the newest job
+    const side = (e: number, t: number) => (e % 2 ? -1 : 1) * T.MathUtils.lerp(-pan, pan, t) // every other floor runs the other way; the workplace runs from the first job to the newest
     const inX = m > 0 ? T.MathUtils.lerp(side(a, 1), side(b, 0), m) : side(a, f)
     const inY = -(i - 1) * STEP + Math.min(H / 2 + .5, visH / 2 - (vh - barTop) * visH / vh - .1)
     const o = clamp(s, 0, 1)
@@ -129,8 +130,9 @@ export function start() {
     const w = (hOut - h) / (hOut - visH) // position follows zoom, so the move feels straight
     want.set(T.MathUtils.lerp(outX, inX, w), T.MathUtils.lerp(outY, inY, w), h / (2 * TAN))
     if (sel) {
-      const zoom = wide ? 5.6 : clamp(3.4 / aspect, 4.6, 7), wpp = zoom / vh
-      want.set(sel.home.x + (wide ? Math.min(432, vw) * wpp / 2 : 0), floorY(sel.floor) + sel.home.y + sel.top / 2 + .2 - (wide ? 0 : vh * .27 * wpp), zoom / (2 * TAN) + sel.home.z)
+      const desk = sections[sel.floor].dataset.floor === "office" // show the logo and the years below it too
+      const zoom = wide ? 5.6 : clamp(3.4 / aspect, 4.6, 7) * (desk ? 1.12 : 1), wpp = zoom / vh
+      want.set(sel.home.x + (wide ? Math.min(432, vw) * wpp / 2 : 0), floorY(sel.floor) + sel.home.y + sel.top / 2 + (desk ? (wide ? -.6 : -.85) : .2) - (wide ? 0 : vh * .27 * wpp), zoom / (2 * TAN) + sel.home.z)
     }
     sky.frame(outX, outY, hOut, gy, vw, vh, wide && vh <= 512 ? introRight / vw + .07 : 0, wide ? 0 : introEnd - 22)
     uniforms.width.value = T.MathUtils.lerp(1.1, 2.6, o)
@@ -297,5 +299,5 @@ export function start() {
   if (import.meta.env.DEV && q.has("at")) { const [a, b] = q.get("at")!.split(","); requestAnimationFrame(() => b ? scrollTo_(+a, +b, true) : visit(+a)) } // for testing: ?at=2,.3&time=.7
   if (import.meta.env.DEV && q.has("time")) sky.phase = +q.get("time")!
   aim(); requestAnimationFrame(frame)
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { stats, things, gl, sky, cam, scrollTo_, open, close } })
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { stats, things, gl, sky, cam, light, scrollTo_, open, close } })
 }

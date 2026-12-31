@@ -24,11 +24,22 @@ const fillWith = (tint: { value: T.Color }, dir: { value: T.Vector3 }) => new T.
       vec3 base = c.r<0. ? glass : c*tint;
       float l=dot(normalize(n),dir);
       vec3 shade=base*vec3(.68,.62,.8);
-      vec3 col = l>.42 ? base : mix(base,shade,.45);
-      if(l<.08){ float h=fract((gl_FragCoord.x+gl_FragCoord.y)/(dpr*7.)); col = h<.24 ? shade*.62 : shade; }
+      // round things get crisp bands of shade; a flat wall is one tone, so it fades from one to the next as the sun moves
+      bool flatFace=length(fwidth(n))<1e-4;
+      float half_=flatFace ? 1.-smoothstep(.05,.45,l) : 1.-step(.42,l);
+      float full=flatFace ? 1.-smoothstep(-.25,.2,l) : 1.-step(.08,l);
+      float h=fract((gl_FragCoord.x+gl_FragCoord.y)/(dpr*7.));
+      vec3 col=mix(mix(base,shade,.45*half_),shade,full);
+      if(h<.24) col=mix(col,shade*.62,full);
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
     }`,
+})
+/** Shadows on the ground. All lie at one height and the first one drawn wins, so overlaps don't get darker. */
+const shadowInk = new T.ShaderMaterial({
+  transparent: true, depthFunc: T.LessDepth,
+  vertexShader: "void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+  fragmentShader: "void main(){ gl_FragColor=vec4(.16,.1,.3,.2); }",
 })
 const front = { value: new T.Vector3(0, .5, 1).normalize() }
 /** Rooms keep their lamps on, the outside follows the sky, and the sun and moon shine by themselves. */
@@ -42,7 +53,8 @@ const hull = new T.ShaderMaterial({
   vertexShader: `attribute vec3 out3; uniform float px; uniform float width;
     void main(){ vec4 v=modelViewMatrix*vec4(position,1.);
       float wob=1.+.35*sin(position.x*2.3+position.y*3.1+position.z*1.7);
-      v.xyz+=normalMatrix*out3*(-v.z)*px*width*wob; gl_Position=projectionMatrix*v; }`,
+      v.xyz+=normalMatrix*out3*(-v.z)*px*width*wob; gl_Position=projectionMatrix*v;
+      if(dot(out3,out3)<.01) gl_Position=vec4(0.,0.,2.,1.); /* flat shapes have no outline */ }`,
   fragmentShader: `uniform vec3 ink; void main(){ gl_FragColor=vec4(ink,1.);
     #include <colorspace_fragment>
   }`,
@@ -56,6 +68,7 @@ export class Kit {
   private fills: T.BufferGeometry[] = []
   private lines: T.BufferGeometry[] = []
   private pics: T.Mesh[] = []
+  private shadows: T.BufferGeometry[] = []
   /** Any geometry, centred on x, y, z. `flat` leaves out the ink. */
   add(geo: T.BufferGeometry, color: string, x: number, y: number, z: number, o: Opt = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone()
@@ -107,28 +120,40 @@ export class Kit {
     this.pics.push(m)
     return this
   }
-  /** A screen or sign drawn with canvas commands, 200 pixels per unit. */
-  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, o: Opt = {}) {
-    const el = document.createElement("canvas"); el.width = w * 200; el.height = h * 200
-    draw(el.getContext("2d")!, el.width, el.height)
+  /** A screen or sign drawn with canvas commands. `images` are files from public/house; it is drawn again when they and the font arrive. */
+  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[] } = {}) {
+    const el = document.createElement("canvas"); el.width = w * 240; el.height = h * 240
     const map = new T.CanvasTexture(el); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8
+    const images = (o.images ?? []).map((f) => { const i = new Image(); i.src = `/house/${f}`; return i })
+    const c = el.getContext("2d")!, again = () => { draw(c, el.width, el.height, images); map.needsUpdate = true; onPicture.fn() }
+    draw(c, el.width, el.height, images)
+    Promise.allSettled([document.fonts.load('700 20px "Google Sans Flex Variable"'), ...images.map((i) => i.decode())]).then(again)
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }))
     m.material.color = light.inside.value
     m.position.set(x, y + h / 2, z); m.rotation.set(...(o.r ?? [0, 0, 0]))
     this.pics.push(m)
     return this
   }
-  /** Shadow blob on the ground. */
-  blob(rx: number, rz: number, color: string, x: number, y: number, z: number) {
-    return this.add(new T.CircleGeometry(1, 24), color, x, y + 0.04, z, { r: [-Math.PI / 2, 0, 0], s: [rx, rz, 1], flat: true })
+  /** A round patch of colour on the ground, like a rug. */
+  blob(rx: number, rz: number, color: string, x: number, z: number) {
+    return this.add(new T.CircleGeometry(1, 32), color, x, -.03, z, { r: [-Math.PI / 2, 0, 0], s: [rx, rz, 1], flat: true })
+  }
+  /** The shadow of something w wide and d deep. The lamps are up on the left, so it falls to the right. */
+  shadow(w: number, d: number, x: number, z: number, o: { round?: boolean; reach?: number; turn?: number } = {}) {
+    const a = w / 2, b = d / 2, e = o.reach ?? .35
+    const g = o.round ? new T.CircleGeometry(1, 32).scale(a + e / 2, b, 1).translate(e / 2, 0, 0)
+      : new T.ShapeGeometry(new T.Shape([[-a, -b], [a, -b], [a + e, -b + e * .4], [a + e, b + e * .4], [-a + e, b + e * .4], [-a, b]].map((p) => new T.Vector2(...p as [number, number]))))
+    this.shadows.push(g.rotateX(-Math.PI / 2).rotateY(o.turn ?? 0).translate(x, -.012, z))
+    return this
   }
   build(where: keyof typeof fills = "inside") {
     const g = new T.Group()
     const f = mergeGeometries(this.fills)
     g.add(new T.Mesh(f, hull), new T.Mesh(f, fills[where]))
     if (this.lines.length) g.add(new T.LineSegments(mergeGeometries(this.lines), pen))
+    if (this.shadows.length) g.add(new T.Mesh(mergeGeometries(this.shadows), shadowInk))
     if (this.pics.length) g.add(...this.pics)
-    this.fills = []; this.lines = []; this.pics = []
+    this.shadows = []; this.fills = []; this.lines = []; this.pics = []
     return g
   }
 }
