@@ -27,7 +27,7 @@ const fillWith = (tint: { value: T.Color }, dir: { value: T.Vector3 }) => new T.
       vec3 base=c*tint;
       if(c.r<0.){
         vec3 city=mix(vec3(.33,.44,.74),vec3(.56,.69,.92),c.g)*outside;
-        base = c.r>-1.5 ? glass : c.r>-2.5 ? city : mix(vec3(.5,.62,.88)*outside,vec3(1.,.72,.3),smoothstep(c.g-.06,c.g+.06,night));
+        base = c.r<-5. ? vec3(c.r+10.,c.g,c.b)*outside : c.r>-1.5 ? glass : c.r>-2.5 ? city : mix(vec3(.5,.62,.88)*outside,vec3(1.,.72,.3),smoothstep(c.g-.06,c.g+.06,night));
       }
       float l=dot(normalize(n),dir);
       vec3 shade=base*vec3(.68,.62,.8);
@@ -73,6 +73,8 @@ type V3 = [number, number, number]
 export interface Opt { r?: V3; s?: V3 | number; flat?: boolean; thin?: boolean }
 type Pt = [number, number]
 
+const outdoors = (hex: string) => { const c = new T.Color(hex); return { r: c.r - 10, g: c.g, b: c.b } }
+
 export class Kit {
   private fills: T.BufferGeometry[] = []
   private lines: T.BufferGeometry[] = []
@@ -80,7 +82,7 @@ export class Kit {
   private pics: T.Mesh[] = []
   private shadows: T.BufferGeometry[] = []
   /** Any geometry, centred on x, y, z. `flat` leaves out the ink, `thin` only the thick outline.
-   *  Colours that follow the sky: "glass", "city:shade" and "lit:when" (a window whose lamp comes on when the night is that far along, 0 to 1). */
+   *  Colours that follow the sky: "glass", "city:shade", "out:colour" (anything seen through a window) and "lit:when" (a window whose lamp comes on when the night is that far along, 0 to 1). */
   add(geo: T.BufferGeometry, color: string, x: number, y: number, z: number, o: Opt = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone()
     g.deleteAttribute("uv")
@@ -90,7 +92,7 @@ export class Kit {
     g.applyMatrix4(m)
     const n = g.attributes.position.count, pos = g.attributes.position, nor = g.attributes.normal
     const [live, amount] = color.split(":")
-    const c = live === "glass" ? { r: -1, g: 0, b: 0 } : live === "city" ? { r: -2, g: +amount, b: 0 } : live === "lit" ? { r: -3, g: +amount, b: 0 } : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
+    const c = live === "glass" ? { r: -1, g: 0, b: 0 } : live === "city" ? { r: -2, g: +amount, b: 0 } : live === "lit" ? { r: -3, g: +amount, b: 0 } : live === "out" ? outdoors(paint(amount)) : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
     const sides = new Map<string, T.Vector3[]>() // the directions of the faces that meet in each corner
     const key = (i: number) => `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`
     for (let i = 0; i < n; i++) {

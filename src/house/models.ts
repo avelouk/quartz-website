@@ -342,7 +342,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     wall(k, "hall", "hallF")
     k.box(W, .3, .1, "#fff", 0, 0, -5.45)
     k.box(4.7, .03, DEPTH - .1, "#e8a31c", 0, -.05, -DEPTH / 2).box(4.3, .01, DEPTH - .1, "#d8413f", 0, -.02, -DEPTH / 2, { flat: true }).shadow(2.8, 2.8, 0, -2.3, { round: true, reach: .7 })
-    for (const x of [-6.2, -3.25, 3.25, 6.2]) k.cyl(.28, .28, 5.25, "#fff", x, .45, -4.6).box(.85, .45, .85, "#fff", x, 0, -4.6).box(.85, .4, .85, "#fff", x, 5.7, -4.6).shadow(.85, .85, x, -4.6)
+    for (const x of [-6.2, -3.25, 3.25, 6.2]) k.cyl(.28, .28, 5.25, "#fff", x, .45, -4.6).box(.85, .45, .85, "#fff", x, 0, -4.6).box(.85, H - 5.7, .85, "#fff", x, 5.7, -4.6).shadow(.85, .85, x, -4.6)
     for (const x of [-4.88, 4.88]) { // a bit further out than the gap between the pillars, because they stand further back
       const y = 1.75, z = -5.48, r = .6, h = 2.3, g = .035, m = (r - g) / 2 + g / 2
       const pane = (cx: number, y0: number, y1: number): Pt[] => [[cx - m + g, y0], [cx + m - g, y0], [cx + m - g, y1], [cx - m + g, y1]]
@@ -380,10 +380,10 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     const hills: Pt[] = [[0, 0], [wide, 0], [wide, 1.2], [11.6, 1.75], [10.7, 1.3], [9.6, 2], [8.5, 1.35], [7.2, 1.9], [6, 1.3], [4.7, 2.1], [3.4, 1.4], [2.2, 1.85], [1.1, 1.25], [0, 1.6]]
     k.card(hills, .002, "city:1.35", x0, y0, z + .026, { flat: true })
     const tile = (w: number, h: number, q: string, x: number, y: number, z: number) => k.add(new T.PlaneGeometry(w, h), q, x, y + h / 2, z, { flat: true })
-    for (let i = 0; i < 17; i++) tile(.62, .75 + rnd(i) * 1.05, "city:.95", x0 + .35 + i * .745, y0, z + .034)
+    for (const [x, w, h] of [[.7, .8, 1.3], [3.05, .7, 1.55], [5.1, .9, 1.15], [7.45, .75, 1.5], [9.9, .8, 1.25], [12.1, .75, 1.5]]) tile(w, h, "city:.95", x0 + x, y0, z + .034)
     // width, height, shape of the top
-    const city: [number, number, string][] = [[.95, 1.35, "tank"], [.75, 2.1, "step"], [1.05, 1.2, ""], [.7, 2.45, "mast"], [1.1, 1.55, "slant"], [.8, 1.95, ""], [1.15, 1.15, "tank"], [.72, 2.5, "spire"], [1, 1.7, "step"], [.85, 1.25, ""], [.78, 2.25, "slant"], [1.05, 1.4, "tank"], [.72, 1.9, "mast"]]
-    let at = x0 + .08
+    const city: [number, number, string][] = [[1.1, 1.35, "tank"], [.85, 2.1, "step"], [.8, 2.4, "mast"], [1.15, 1.45, "slant"], [.85, 2.3, "spire"], [1.15, 1.3, "tank"], [.85, 2, "slant"]]
+    let at = x0 + .3
     city.forEach(([w, h, top], n) => {
       const q = `city:${n % 2 ? .32 : .5}`, mx = at + w / 2, zz = z + .042, up = y0 + h
       if (top === "slant") k.card([[0, 0], [w, 0], [w, h + .28], [0, h]], .002, q, at, y0, zz, { flat: true }); else tile(w, h, q, mx, y0, zz)
@@ -391,9 +391,9 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
       if (top === "mast") tile(.03, .36, q, mx, up, zz).ball(.025, "lit:.4", mx, up + .37, zz, { s: [1, 1, .1], flat: true })
       if (top === "spire") k.card([[-w / 2, 0], [w / 2, 0], [.02, .42], [-.02, .42]], .002, q, mx, up, zz, { flat: true })
       if (top === "tank") tile(.24, .16, q, mx + w * .15, up + .06, zz), tile(.03, .08, q, mx + w * .15 - .08, up, zz), tile(.03, .08, q, mx + w * .15 + .08, up, zz)
-      const cols = Math.round(w / .19), gap = w / cols
-      for (let c = 0; c < cols; c++) for (let f = 0; f < Math.floor((h - .1) / .21); f++) { const v = rnd(n * 97 + c * 13 + f * 7.3); tile(gap * .5, .1, `lit:${v < .4 ? 5 : (.2 + (v - .4) * 1.2).toFixed(2)}`, at + gap * (c + .5), up - .2 - f * .21, zz + .006) }
-      at += w + .035
+      const cols = Math.round(w / .27), gap = w / cols
+      for (let c = 0; c < cols; c++) for (let f = 0; f < Math.floor((h - .12) / .3); f++) { const v = rnd(n * 97 + c * 13 + f * 7.3); tile(gap * .45, .13, `lit:${v < .62 ? 5 : (.25 + (v - .62) * 1.7).toFixed(2)}`, at + gap * (c + .5), up - .27 - f * .3, zz + .006) }
+      at += w + .87
     })
     const pane = wide / 5, holes = Array.from({ length: 5 }, (_, i): Pt[] => { const a = i * pane + .05, b = (i + 1) * pane - .05; return [[a, .05], [b, .05], [b, high - .05], [a, high - .05]] })
     k.card([[-.15, -.15], [wide + .15, -.15], [wide + .15, high + .15], [-.15, high + .15]], .05, "#fff", x0, y0, z + .06, { holes, thin: true }).box(wide + .5, .1, .26, "#fff", 0, y0 - .24, z + .13)
@@ -412,12 +412,20 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     wall(k, "workshop", "workshopF")
     for (const z of [-4.6, -3.7, -2.8, -1.9, -1]) k.box(W, .01, .035, "#c98f6b", 0, -.05, z, { flat: true })
     // tools on the wall, each on its own hook
-    k.box(3.9, 2.1, .12, "#f7d79a", -4.75, 3.1, -5.4); for (let x = 0; x < 12; x++) for (let y = 0; y < 6; y++) k.box(.05, .05, .01, "#d9a066", -6.52 + x * .32, 3.3 + y * .33, -5.33, { flat: true })
-    k.box(.13, 1, .1, "#8a5a3c", -6.25, 3.5, -5.27).box(.5, .25, .2, "#8b8fa8", -6.25, 4.45, -5.22)
-    k.box(.14, .9, .08, "#8b8fa8", -5.6, 3.65, -5.27).add(new T.TorusGeometry(.17, .075, 6, 14, 4.6), "#8b8fa8", -5.6, 4.68, -5.27, { r: [0, 0, 2.45] }).cyl(.09, .09, .1, INK, -5.6, 3.68, -5.24, { r: [Math.PI / 2, 0, 0], flat: true })
-    for (const [x, q] of [[-5.1, "#d8413f"], [-4.78, "#58c4bf"]] as [number, string][]) k.cyl(.035, .035, .6, "#c9cde0", x, 3.55, -5.25).cyl(.09, .07, .42, q, x, 4.15, -5.25)
-    k.card([[0, 0], [1.05, .2], [1.05, .45], [0, .55]], .06, "#c9cde0", -4.45, 4.2, -5.3).box(.34, .5, .12, "#f0714d", -3.35, 4.22, -5.27)
-    k.add(new T.TorusGeometry(.18, .08, 8, 18), "#ffc13b", -4.15, 3.65, -5.24).add(new T.TorusGeometry(.14, .06, 8, 18), "#8d7fd6", -3.6, 3.62, -5.24)
+    k.box(2.15, 2.1, .12, "#f7d79a", -5.65, 3.1, -5.4); for (let x = 0; x < 7; x++) for (let y = 0; y < 6; y++) k.box(.05, .05, .01, "#d9a066", -6.6 + x * .32, 3.3 + y * .33, -5.33, { flat: true })
+    k.box(.13, 1, .1, "#8a5a3c", -6.3, 3.5, -5.27).box(.5, .25, .2, "#8b8fa8", -6.3, 4.45, -5.22)
+    k.box(.14, .9, .08, "#8b8fa8", -5.7, 3.65, -5.27).add(new T.TorusGeometry(.17, .075, 8, 18, 4.6), "#8b8fa8", -5.7, 4.68, -5.27, { r: [0, 0, 2.45] })
+    for (const [x, q] of [[-5.25, "#d8413f"], [-4.93, "#58c4bf"]] as [number, string][]) k.cyl(.035, .035, .5, "#c9cde0", x, 3.95, -5.25).cyl(.09, .07, .42, q, x, 4.45, -5.25)
+    k.add(new T.TorusGeometry(.18, .08, 10, 22), "#ffc13b", -5.1, 3.55, -5.24)
+    // a window on the garden: this floor is at ground level
+    const gx = -4.1, gyy = 2.75, gw = 2.05, gh = 2.35, gz = -5.47
+    k.box(gw + .2, gh + .2, .03, "#fff", gx + gw / 2, gyy - .1, gz).box(gw, gh, .004, "glass", gx + gw / 2, gyy, gz + .035, { flat: true })
+    k.card([[0, 0], [gw, 0], [gw, .95], ...Array.from({ length: 13 }, (_, i): Pt => { const x = gw * (1 - i / 12); return [x, .8 + Math.sin(x * 2.4 + .4) * .2] })], .002, "out:#b9d4b4", gx, gyy, gz + .042, { flat: true })
+    k.card([[0, 0], [gw, 0], ...Array.from({ length: 13 }, (_, i): Pt => { const x = gw * (1 - i / 12); return [x, .48 + Math.sin(x * 1.9 + 2.2) * .12] })], .002, "out:#9cc08f", gx, gyy, gz + .05, { flat: true })
+    k.add(new T.PlaneGeometry(.09, .6), "out:#a17a62", gx + 1.62, gyy + .72, gz + .058, { flat: true })
+    for (const [x, y, q] of [[1.62, 1.35, .36], [1.4, 1.15, .24], [1.85, 1.15, .25]]) k.add(new T.CircleGeometry(q, 24), "out:#7fab7a", gx + x, gyy + y, gz + .064, { flat: true })
+    const half = gw / 2, mid = 1.4, holes: Pt[][] = [[.05, half - .035, .05, mid - .035], [half + .035, gw - .05, .05, mid - .035], [.05, half - .035, mid + .035, gh - .05], [half + .035, gw - .05, mid + .035, gh - .05]].map(([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]])
+    k.card([[-.1, -.1], [gw + .1, -.1], [gw + .1, gh + .1], [-.1, gh + .1]], .05, "#fff", gx, gyy, gz + .08, { holes, thin: true }).box(gw + .36, .1, .3, "#fff", gx + half, gyy - .2, gz + .17)
     k.shadow(1.9, 1.5, -5.4, -2.3).shadow(6.8, 1.9, .3, -3.2, { reach: .5 })
     // the desk: a laptop, and the big screen above it
     const y = 1.55
@@ -449,7 +457,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     for (const a of [-.32, .32]) { for (const b of [-.3, .3]) k.box(.09, .85, .09, "#8a5a3c", at(a, b)[0], 0, at(a, b)[1], { r: [0, t, 0] }); k.box(.09, .58, .09, "#8a5a3c", at(a, -.33)[0], .95, at(a, -.33)[1], { r: [0, t, 0] }) }
     k.box(.8, .2, .08, "#d9a066", at(0, -.33)[0], 1.38, at(0, -.33)[1], { r: [0, t, 0] })
     k.shadow(.65, .6, 4.1, -4.9).box(.65, .8, .6, "#d9a066", 4.1, 0, -4.9).cyl(.12, .1, .28, "#58c4bf", 4.2, .8, -4.85); for (const [a, q] of [[-.2, "#f0714d"], [.1, "#ffc13b"]] as [number, string][]) k.cyl(.025, .025, .4, q, 4.2 - a * .3, .95, -4.85, { r: [0, 0, a] })
-    lamp(k, -3.6, "#ffc13b"); lamp(k, 1.8, "#ffc13b")
+    lamp(k, -3.95, "#ffc13b"); lamp(k, 1.8, "#ffc13b")
   },
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
   archive(k) {
