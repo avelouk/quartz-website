@@ -1,0 +1,275 @@
+import * as T from "three"
+import { Kit, onPicture, uniforms } from "./ink"
+import { Sky } from "./sky"
+import { DEPTH, H, MODELS, ROOMS, STEP, W } from "./models"
+
+const FOV = 24, TAN = Math.tan((FOV / 2) * Math.PI / 180)
+const X: Record<number, number[]> = { 1: [0], 2: [-4.4, 4.4], 3: [-4.8, 0, 4.8], 4: [-5, -1.7, 1.7, 5], 5: [-5.4, -2.7, 0, 2.7, 5.4] }
+const floorY = (i: number) => -i * STEP
+const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+const clamp = T.MathUtils.clamp
+
+export function start() {
+  const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!
+  const canvas = $<HTMLCanvasElement>("#scene"), panel = $(".panel"), intro = $(".intro")
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches
+  const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" })
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 2, 420), sky = new Sky(scene)
+
+  // ---- the building
+  const sections = [...document.querySelectorAll<HTMLElement>(".floor")]
+  const things: { id: string; floor: number; g: T.Group; tag: HTMLAnchorElement; box: T.Box3; top: number; home: T.Vector3; hot: number }[] = []
+  const rooms: T.Group[] = []
+  const k = new Kit()
+  sections.forEach((sec, i) => {
+    const id = sec.dataset.floor!, room = new T.Group()
+    room.position.y = floorY(i)
+    const links = [...sec.querySelectorAll<HTMLAnchorElement>(".tag")]
+    const xs = X[links.length] ?? links.map((_, n) => -5.4 + (10.8 * n) / (links.length - 1))
+    ROOMS[id](k)
+    links.forEach((_, n) => { if (id === "office") k.blob(1.3, .8, "#a9cfc4", xs[n], 0, -2.3); if (id === "workshop") k.blob(1.3, .8, "#9c6740", xs[n], 0, -1.9) })
+    room.add(k.build())
+    links.forEach((tag, n) => {
+      const key = tag.dataset.id!
+      ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
+      const g = k.build(), size = new T.Box3().setFromObject(g)
+      g.position.set(xs[n], id === "limbo" ? 1.7 + (n % 2) * .75 : 0, -2.3)
+      room.add(g); g.updateWorldMatrix(true, true)
+      things.push({ id: key, floor: i, g, tag, box: size, top: size.max.y, home: g.position.clone(), hot: 0 })
+    })
+    scene.add(room); rooms.push(room)
+  })
+  // shell: slabs, side walls, roof, ground
+  const n = sections.length, bottom = floorY(n - 1)
+  const R = W / 2
+  for (let i = 0; i <= n; i++) k.box(W + .8, STEP - H, DEPTH + .3, i > 3 ? "under" : "shell", 0, floorY(i) + H, -DEPTH / 2)
+  for (const x of [-R - .2, R + .2]) {
+    k.box(.4, STEP * 3, DEPTH + .3, "shell", x, floorY(2) - (STEP - H), -DEPTH / 2)
+    k.box(.4, STEP * 2, DEPTH + .3, "under", x, bottom - (STEP - H), -DEPTH / 2)
+  }
+  const rw = R + 1.3
+  k.card([[-rw, 0], [rw, 0], [rw - 3.4, 3.1], [-rw + 3.4, 3.1]], DEPTH + 1.2, "roof", 0, STEP, -DEPTH - .5)
+  k.box(1.1, 2.6, 1.1, "shell", -3.6, STEP + 1.8, -2).box(1.4, .3, 1.4, "roof", -3.6, STEP + 4.4, -2)
+  k.box(2.2, 1.5, .3, "shell", 0, STEP + .7, .7)
+  const gy = floorY(2) - .35 // ground level
+  for (const s of [-1, 1]) {
+    const inner = s < 0 ? -R - .4 : R + .4
+    k.box(60, 40, .4, "earth", inner + s * 30, gy - 40, -1, { flat: true }).box(60, .5, 3, "grass", inner + s * 30, gy - .2, -1.5)
+    for (const [dx, dy, r] of [[2, -3, .5], [5, -7, .8], [3, -11, .4], [8, -4, .6], [10, -10, .9]]) k.ball(r, "stone", inner + s * dx, gy + dy, -.75, { s: [1.3, .8, .2] })
+    for (const [dx, h] of s < 0 ? [[3.5, 3.4]] : [[4, 3.4], [9, 4.6]]) k.cyl(.22, .3, h * .5, "#8a5a3c", inner + s * dx, gy + .2, -2).ball(h * .38, "tree", inner + s * dx, gy + h * .75, -2)
+  }
+  k.box(120, 40, .4, "earth", 0, bottom - 40 - (STEP - H), -1, { flat: true })
+  scene.add(k.build("outside"))
+  scene.add(k.box(1.7, 1, .1, "hall", 0, STEP + .95, .85).build()) // the attic light
+  onPicture.fn = () => (dirty = true)
+
+  // ---- layout
+  let vw = 1, vh = 1, aspect = 1, visH = 8, pan = 0
+  let sel: (typeof things)[number] | null = null, hot: (typeof things)[number] | null = null
+  let dirty = true
+  function resize() {
+    vw = innerWidth; vh = innerHeight; aspect = vw / vh
+    gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(vw, vh, false)
+    uniforms.dpr.value = gl.getPixelRatio(); uniforms.px.value = (2 * TAN) / vh
+    cam.aspect = aspect; cam.updateProjectionMatrix()
+    visH = clamp((W + 1.2) / aspect, 7.7, 10.4)
+    pan = Math.max(0, (W + .6 - visH * aspect) / 2) // narrow screens sweep across the floor while scrolling
+    measure(); dirty = true
+  }
+  const sizes = new Map<string, [number, number]>()
+  const measure = () => things.forEach((t) => sizes.set(t.id, [t.tag.offsetWidth, t.tag.offsetHeight]))
+
+  // ---- scroll → where the camera is. Stop 0 is outside, 1..n are the floors.
+  const maxScroll = () => document.documentElement.scrollHeight - innerHeight
+  const DWELL = () => (pan > 0 ? .68 : .45) // share of a floor's scroll spent on that floor
+  const OUT = .12 // the outside view's share of the first step
+  /** progress p in 0..n → [stop, progress within the floor 0..1] */
+  function place(p: number): [number, number] {
+    if (p < OUT) return [0, 0]
+    if (p < 1) return [smooth((p - OUT) / (1 - OUT)), 0]
+    const q = p - 1, i = Math.min(Math.floor(q), n - 1), f = q - i, d = i === n - 1 ? 1 : DWELL()
+    return f <= d ? [i + 1, f / d] : [i + 1 + smooth((f - d) / (1 - d)), 1]
+  }
+  const progress = () => (maxScroll() > 0 ? scrollY / maxScroll() : 0) * (n + 1)
+  const scrollTo_ = (stop: number, within = .5, instant = false) => {
+    const p = stop === 0 ? 0 : stop + within * (stop === n ? 1 : DWELL())
+    scrollTo({ top: (p / (n + 1)) * maxScroll(), behavior: instant || still ? "instant" : "smooth" })
+  }
+
+  const pos = new T.Vector3(), want = new T.Vector3(), v = new T.Vector3()
+  const mouse = new T.Vector2(), sway = new T.Vector2()
+  let stop = 0, active = -2
+  function aim() {
+    const [s, f] = place(progress()); stop = s
+    // outside: the whole house, next to the text (or below it on a phone)
+    const tall = STEP * n + 12, wide = aspect > 1
+    const hOut = wide ? tall : Math.max(tall / .6, (W + 5) / aspect)
+    const outX = wide ? -hOut * aspect * .2 : 0, outY = (STEP + 5 + bottom - 1.5) / 2 + (wide ? -1.9 : hOut * .125)
+    const i = Math.max(1, s), a = Math.floor(i), b = Math.min(n, a + 1), m = i - a
+    const side = (e: number, t: number) => (e % 2 ? -1 : 1) * T.MathUtils.lerp(-pan, pan, t) // every other floor runs the other way; the workplace starts at the newest job
+    const inX = m > 0 ? T.MathUtils.lerp(side(a, 1), side(b, 0), m) : side(a, f)
+    const inY = -(i - 1) * STEP + H / 2 + (pan > 0 ? .5 : .15)
+    const o = clamp(s, 0, 1)
+    const h = Math.exp(T.MathUtils.lerp(Math.log(hOut), Math.log(visH), o))
+    const w = (hOut - h) / (hOut - visH) // position follows zoom, so the move feels straight
+    want.set(T.MathUtils.lerp(outX, inX, w), T.MathUtils.lerp(outY, inY, w), h / (2 * TAN))
+    if (sel) {
+      const zoom = wide ? 5.6 : 6.4, wpp = zoom / vh
+      want.set(sel.home.x + (wide ? Math.min(432, vw) * wpp / 2 : 0), floorY(sel.floor) + sel.home.y + sel.top / 2 + .2 - (wide ? 0 : vh * .27 * wpp), zoom / (2 * TAN) + sel.home.z)
+    }
+    sky.frame(outX, outY, hOut, gy, vw, vh)
+    uniforms.width.value = T.MathUtils.lerp(1.1, 2.6, o)
+    const at = s < .5 ? -1 : Math.round(s) - 1
+    if (at !== active) {
+      active = at
+      intro.classList.toggle("on", at < 0)
+      sections.forEach((el, j) => el.classList.toggle("on", j === at))
+      document.querySelectorAll<HTMLElement>("nav.floors button").forEach((el, j) => j === at + 1 ? el.setAttribute("aria-current", "true") : el.removeAttribute("aria-current"))
+    }
+  }
+
+  // ---- draw only when something changed; idle animation runs at 12 drawings a second, like a cartoon
+  let textDark: boolean | null = null, lastCss = -1e9
+  const root = document.documentElement.style, mid = new T.Color(), hex = new T.Color()
+  /** The page's own colours: text turns light or dark, whichever reads better on the sky behind it. */
+  function paintPage(now: number) {
+    if (now - lastCss < 100) return
+    lastCss = now
+    mid.copy(sky.top).lerp(sky.low, .45)
+    const lum = .2126 * mid.r + .7152 * mid.g + .0722 * mid.b, dark = (lum + .05) / .062 > 1.05 / (lum + .05)
+    root.setProperty("--sky", "#" + hex.copy(mid).getHexString())
+    if (dark !== textDark) { textDark = dark; root.setProperty("--on-sky", dark ? "#1b1c21" : "#f6f6ff") }
+  }
+  let last = 0, skyDt = 0, lastIdle = 0, first = true
+  const stats = { frames: 0, calls: 0, tris: 0, ms: 0 }
+  function frame(now: number) {
+    requestAnimationFrame(frame)
+    const dt = Math.min((now - last) / 1000, .05); last = now
+    const idle = !still && !document.hidden && now - lastIdle > 83
+    const moving = pos.distanceToSquared(want) > 1e-5 || sway.distanceToSquared(mouse) > 1e-5
+    if (!dirty && !moving && !idle && stop >= 1) { skyDt += dt; return }
+    if (idle) lastIdle = now
+    // the sky runs smoothly while you look at it, and at 12 drawings a second from inside the rooms
+    skyDt += dt
+    const live = !document.hidden && (sky.held || (!still && (stop < 1 || idle)))
+    const floats = idle && Math.abs(stop - 4) < .9
+    let pop = false
+    for (const t of things) {
+      const target = t === hot || t === sel ? 1 : 0
+      if (Math.abs(t.hot - target) > .01) { t.hot += (target - t.hot) * (still ? 1 : 1 - Math.exp(-14 * dt)); pop = true }
+      t.g.scale.setScalar(1 + t.hot * .09)
+      if (floats && t.floor === 3) { t.g.position.y = t.home.y + Math.sin(now / 900 + t.home.x) * .14; t.g.rotation.z = Math.sin(now / 1300 + t.home.x * 2) * .05 }
+    }
+    if (!dirty && !moving && !floats && !pop && !live) return
+    dirty = false
+    sky.update(skyDt, now, !still); skyDt = 0
+    const e = first || still ? 1 : 1 - Math.exp(-9 * dt)
+    first = false
+    pos.lerp(want, e); sway.lerp(mouse, still ? 1 : 1 - Math.exp(-5 * dt))
+    cam.position.set(pos.x + sway.x * .9, pos.y + sway.y * .4 + pos.z * .035, pos.z)
+    cam.lookAt(pos.x, pos.y, -DEPTH / 2)
+    cam.updateMatrixWorld()
+    rooms.forEach((r, i) => (r.visible = stop < 1 || Math.abs(i + 1 - stop) < 1.6))
+    sky.horizon(v.set(0, gy, -1).project(cam).y); paintPage(now)
+    const t0 = performance.now()
+    gl.render(scene, cam)
+    stats.ms += performance.now() - t0; stats.frames++; stats.calls = gl.info.render.calls; stats.tris = gl.info.render.triangles
+    for (const t of things) {
+      if (t.floor !== active) continue
+      v.set(t.home.x, floorY(t.floor) + t.g.position.y + t.top * (1 + t.hot * .09) + .28, t.home.z).project(cam)
+      const [w, h] = sizes.get(t.id)!
+      t.tag.style.transform = `translate(${((v.x + 1) / 2 * vw - w / 2).toFixed(1)}px,${((1 - v.y) / 2 * vh - h).toFixed(1)}px)`
+    }
+  }
+
+  // ---- open and close a project
+  function open(id: string, focus = true) {
+    const t = things.find((q) => q.id === id); if (!t) return
+    sel = t; document.body.classList.add("open")
+    panel.querySelector("h2")!.textContent = t.tag.textContent
+    panel.querySelector(".body")!.innerHTML = $(`#d-${id}`).innerHTML
+    panel.dataset.floor = sections[t.floor].dataset.floor
+    panel.hidden = false; panel.scrollTop = 0
+    history.replaceState(null, "", "#" + id) // so Back from an article returns to this object
+    if (focus) panel.querySelector("h2")!.focus({ preventScroll: true })
+    aim(); dirty = true
+  }
+  function close() {
+    if (!sel) return
+    const t = sel; sel = null; panel.hidden = true; document.body.classList.remove("open")
+    history.replaceState(null, "", location.pathname)
+    if (panel.contains(document.activeElement) || document.activeElement === document.body) t.tag.focus({ preventScroll: true })
+    aim(); dirty = true
+  }
+
+  // ---- input
+  const ray = new T.Ray(), inv = new T.Matrix4(), caster = new T.Raycaster(), ndc = new T.Vector2(), hit = new T.Vector3()
+  function pick(x: number, y: number) {
+    caster.setFromCamera(ndc.set((x / vw) * 2 - 1, 1 - (y / vh) * 2), cam)
+    let best: (typeof things)[number] | null = null, d = Infinity
+    for (const t of things) {
+      if (t.floor !== active) continue
+      ray.copy(caster.ray).applyMatrix4(inv.copy(t.g.matrixWorld).invert())
+      if (ray.intersectBox(t.box, hit)) { const q = hit.applyMatrix4(t.g.matrixWorld).distanceTo(cam.position); if (q < d) { d = q; best = t } }
+    }
+    return best
+  }
+  const setHot = (t: typeof hot) => {
+    if (t === hot) return
+    hot?.tag.classList.remove("hot"); hot = t; hot?.tag.classList.add("hot")
+    canvas.style.cursor = t ? "pointer" : ""; dirty = true
+  }
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return
+    if (!still) mouse.set((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2)
+    if (sky.held) return
+    if (e.target === canvas) { setHot(pick(e.clientX, e.clientY)); if (active < 0) canvas.style.cursor = sky.over(e.clientX, e.clientY, cam) ? "grab" : "" }
+  }, { passive: true })
+  // drag the sun or the moon
+  let dragged = 0
+  canvas.addEventListener("pointerdown", (e) => {
+    if (active >= 0 || !e.isPrimary || !sky.over(e.clientX, e.clientY, cam)) return
+    sky.grab(e.clientX, e.clientY); canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing"; dirty = true
+  })
+  canvas.addEventListener("pointermove", (e) => { if (sky.held) { sky.drag(e.clientX, e.clientY); dirty = true } })
+  const letGo = () => { if (sky.held) { sky.drop(); dragged = performance.now(); canvas.style.cursor = "" } }
+  canvas.addEventListener("pointerup", letGo); canvas.addEventListener("pointercancel", letGo)
+  canvas.addEventListener("touchstart", (e) => { if (sky.held) e.preventDefault() }, { passive: false }) // keeps the page from scrolling
+  canvas.addEventListener("click", (e) => {
+    if (performance.now() - dragged < 60) return // that was a drop, not a click
+    if (active < 0) { // outside: click a floor to go there
+      caster.setFromCamera(ndc.set((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2), cam)
+      const at = caster.ray.at(-caster.ray.origin.z / caster.ray.direction.z, hit), i = Math.floor((STEP - at.y) / STEP)
+      if (Math.abs(at.x) < W / 2 + 2 && i >= 0 && i < n) scrollTo_(i + 1)
+      return
+    }
+    const t = pick(e.clientX, e.clientY)
+    if (t) open(t.id); else close()
+  })
+  things.forEach((t) => {
+    t.tag.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(t.id) })
+    t.tag.addEventListener("pointerenter", () => setHot(t)); t.tag.addEventListener("pointerleave", () => setHot(null))
+    t.tag.addEventListener("focus", () => { if (active !== t.floor) scrollTo_(t.floor + 1, .5, true) }) // keyboard users ride along
+  })
+  $(".close").addEventListener("click", close)
+  addEventListener("keydown", (e) => { if (e.key === "Escape") close() })
+  $(".enter").addEventListener("click", () => scrollTo_(1))
+  document.querySelectorAll<HTMLElement>("nav.floors button").forEach((b) => b.addEventListener("click", () => { close(); scrollTo_(+b.dataset.stop!) }))
+  let openedAt = 0
+  addEventListener("scroll", () => { if (sel && Math.abs(scrollY - openedAt) > 60) close(); if (!sel) openedAt = scrollY; aim(); dirty = true }, { passive: true })
+  addEventListener("resize", () => { resize(); aim() })
+  document.fonts.ready.then(() => { measure(); dirty = true })
+
+  resize()
+  const id = location.hash.slice(1), from = things.find((t) => t.id === id)
+  if (from) {
+    history.scrollRestoration = "manual"
+    const xs = pan ? (from.home.x + pan) / (2 * pan) : .5
+    scrollTo_(from.floor + 1, clamp((from.floor + 1) % 2 ? 1 - xs : xs, 0, 1), true)
+    openedAt = scrollY; aim(); open(id, false)
+  }
+  sky.phase = +(sessionStorage.getItem("phase") ?? sky.phase)
+  addEventListener("pagehide", () => sessionStorage.setItem("phase", String(sky.phase)))
+  aim(); requestAnimationFrame(frame)
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { stats, things, gl, sky, cam, scrollTo_, open, close } })
+}

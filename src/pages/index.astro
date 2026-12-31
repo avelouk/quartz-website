@@ -1,0 +1,59 @@
+---
+import "../styles/site.css"
+import Head from "../components/Head.astro"
+import { house } from "../lib/house"
+const floors = await house()
+---
+<html lang="en">
+  <head>
+    <Head title="Karen Galstyan" description="Karen Galstyan, product manager and former Android engineer. A house of projects: showcase, workplace, workshop, limbo and graveyard." />
+    <script is:inline>document.documentElement.classList.add("js")</script>
+  </head>
+  <body class="home">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <main>
+      <header class="intro">
+        <h1>Karen Galstyan</h1>
+        <p>Product manager and former Android engineer. This house holds the products I led at work and the ones I build myself.</p>
+        <p class="links"><a href="/assets/Karen_Galstyan_resume.pdf">Resume</a> <a href="https://github.com/avelouk">GitHub</a> <a href="https://www.linkedin.com/in/karengalstyan/">LinkedIn</a></p>
+        <button class="enter" type="button">Go inside</button>
+      </header>
+      {floors.map((f, i) => (
+        <section class="floor" data-floor={f.id} data-index={i} aria-labelledby={`f-${f.id}`}>
+          <div class="head"><h2 id={`f-${f.id}`}>{f.name}</h2><p>{f.line}</p></div>
+          <ul>
+            {f.items.map((it) => (
+              <li>
+                <a class="tag" href={it.href ?? `#${it.id}`} data-id={it.id}>{it.name}</a>
+                <div class="detail" id={`d-${it.id}`}>
+                  {it.pic && <img src={`/house/${it.pic}.webp`} alt="" loading="lazy" />}
+                  {it.role && <p class="role">{it.role}</p>}
+                  <p>{it.blurb}</p>
+                  {it.points && <ul>{it.points.map((p) => <li>{p}</li>)}</ul>}
+                  <p class="actions">
+                    {it.note && <a href={it.href}>Read the story</a>}
+                    {it.link && <a href={it.link[1]}>{it.link[0]}</a>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+    <nav class="floors" aria-label="Floors">
+      <button type="button" data-stop="0"><span>House</span></button>
+      {floors.map((f, i) => <button type="button" data-stop={i + 1}><span>{f.name}</span></button>)}
+    </nav>
+    <aside class="panel" role="dialog" aria-labelledby="panel-title" hidden>
+      <button class="close" type="button">Close</button>
+      <h2 id="panel-title" tabindex="-1"></h2><div class="body"></div>
+    </aside>
+    <div class="track" aria-hidden="true"></div>
+    <script>
+      import("../house/scene").then((m) => m.start()).catch((e) => {
+        console.error(e); document.documentElement.classList.remove("js") // no WebGL: the plain list stays
+      })
+    </script>
+  </body>
+</html>

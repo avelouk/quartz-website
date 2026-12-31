@@ -1,0 +1,22 @@
+---
+import { getCollection, render } from "astro:content"
+import "../styles/site.css"
+import Head from "../components/Head.astro"
+import { house } from "../lib/house"
+export async function getStaticPaths() {
+  return (await getCollection("notes")).map((note) => ({ params: { slug: note.id }, props: { note } }))
+}
+const { note } = Astro.props
+const { Content } = await render(note)
+const floor = (await house()).find((f) => f.items.some((i) => i.note === note.id))
+const item = floor?.items.find((i) => i.note === note.id)
+---
+<html lang="en">
+  <head>
+    <Head title={`${note.data.title} · Karen Galstyan`} description={item?.blurb} />
+  </head>
+  <body class="note" data-floor={floor?.id ?? "office"}>
+    <header><a href={item ? `/#${item.id}` : "/"}>Back to {floor?.id === "limbo" ? "Limbo" : `the ${floor?.name.toLowerCase() ?? "house"}`}</a></header>
+    <main><h1>{note.data.title}</h1><Content /></main>
+  </body>
+</html>

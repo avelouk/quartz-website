@@ -1,52 +1,21 @@
-# avelouk.com
+# avelouk.com: the house
 
-Personal website of [Karen Galstyan](https://github.com/avelouk) — projects, notes, and writing, published from Markdown.
+Branch `house` of the website repo: the next version of avelouk.com. A house you scroll down through, with one floor per project status. Astro + Three.js. Replaces Quartz when merged into `v4`.
+The plan, decisions and guidance are in the vault note "Personal website".
 
-Built on a fork of [Quartz](https://quartz.jzhao.xyz/) (v4). Content lives in `content/`; the site builds and deploys to [avelouk.com](https://avelouk.com) via GitHub Pages.
+- `npm run dev`: http://localhost:4400, reading the notes live from `../quartz-website/content` (what Obsidian edits)
+- `npm run build`: the whole site into `dist/`, from this branch's own `content/` (what GitHub does)
+- `npm run pictures`: recrops the project pictures into `public/house/`
 
-## Content
+| Where | What |
+|---|---|
+| `src/house/data.ts` | What stands on which floor, short texts, work experience |
+| `src/house/models.ts` | Objects and rooms, made of simple shapes |
+| `src/house/ink.ts` | The drawn look: three tones, hatching, ink outline |
+| `src/house/colors.ts` | The palette at noon |
+| `src/house/sky.ts` | Sun, moon, stars, and the colours of each time of day (`TIMES`) |
+| `src/house/scene.ts` | Camera, scrolling, clicks, drag |
+| `src/lib/vault.ts` | Obsidian notes to pages; skips `draft: true` |
+| `src/lib/files.mjs` | Publishes the other files in `content/` unchanged (`/maps/*`, `/something-of-isaac/`, pictures) |
 
-Notes and pages are Markdown files under `content/`. Drafts, templates, and Obsidian metadata are ignored at build time (`private`, `templates`, `.obsidian`).
-
-Typical layout:
-
-- `content/_index.md` — home page
-- `content/Projects/` — project write-ups
-- `content/assets/` — images and other static files used by notes
-
-Edit notes locally (e.g. Obsidian), commit, and push to publish.
-
-## Local development
-
-```bash
-npm install
-npx quartz build --serve
-```
-
-Then open the local URL Quartz prints (usually `http://localhost:8080`).
-
-Useful commands:
-
-| Command | What it does |
-| --- | --- |
-| `npx quartz build --serve` | Build + live reload |
-| `npx quartz build` | One-shot production build → `public/` |
-| `npm run format` | Prettier |
-
-## Deploy
-
-Pushing to the `v4` branch runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): build with Quartz, then publish `public/` to GitHub Pages. You can also trigger the workflow manually from the Actions tab.
-
-## Customization (this fork)
-
-Upstream Quartz plus local tweaks. The main places that matter:
-
-| Path | Role |
-| --- | --- |
-| `quartz.config.ts` | Site title, URL, theme, plugins |
-| `quartz.layout.ts` | Page layout / component placement |
-| `quartz/styles/custom.scss` | Site-specific styling |
-| `quartz/components/HeaderImage.tsx` | Header wordmark mount |
-| `quartz/components/scripts/headerImage.inline.ts` | Animated ASCII “AVELOUK” logo |
-
-For Quartz itself (plugins, layout API, content conventions), see the [Quartz docs](https://quartz.jzhao.xyz/). Upstream: [jackyzha0/quartz](https://github.com/jackyzha0/quartz).
+Older looks: tags `house-v1-cartoon`, `house-v2-soft-3d`, `house-v3-palettes`.
