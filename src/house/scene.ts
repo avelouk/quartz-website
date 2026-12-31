@@ -269,10 +269,10 @@ export function start() {
       return
     }
     const t = pick(e.clientX, e.clientY)
-    if (t) open(t.id); else close()
+    if (t?.tag.target) t.tag.click(); else if (t) open(t.id); else close() // the poster is a plain link
   })
   things.forEach((t) => {
-    t.tag.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(t.id) })
+    t.tag.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || t.tag.target) return; e.preventDefault(); open(t.id) })
     t.tag.addEventListener("pointerenter", () => setHot(t)); t.tag.addEventListener("pointerleave", () => setHot(null))
     t.tag.addEventListener("focus", () => { if (active !== t.floor || pan) scrollTo_(t.floor + 1, centred(t), true) }) // keyboard users ride along
   })
@@ -288,7 +288,7 @@ export function start() {
   document.fonts.ready.then(() => { vw = 0; resize(); aim(); dirty = true })
 
   resize()
-  const id = location.hash.slice(1), from = things.find((t) => t.id === id)
+  const id = location.hash.slice(1), from = things.find((t) => t.id === id && !t.tag.target)
   if (from) {
     history.scrollRestoration = "manual"
     scrollTo_(from.floor + 1, centred(from), true)

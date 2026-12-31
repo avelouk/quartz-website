@@ -10,6 +10,7 @@ export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: 
 export interface Item {
   id: string; name: string; blurb: string; note?: string; floor?: Floor; pic?: string
   role?: string; points?: string[]; link?: [string, string]
+  go?: boolean // an easter egg, not a project: no label, and a click goes straight to the link
 }
 // `floor` overrides the tag. Only for notes whose tags are out of date.
 export const ITEMS: Item[] = [
@@ -31,6 +32,7 @@ export const ITEMS: Item[] = [
   { id: "i2next", name: "I2 Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
   { id: "familytree", name: "Family tree", floor: "workshop", blurb: "Our family's history and old photos in one place. More soon." },
   { id: "interior", name: "Interior design", floor: "workshop", blurb: "An apartment you can walk through in 3D. More soon." },
+  { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
 
   { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard", blurb: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum." },

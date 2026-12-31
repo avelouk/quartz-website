@@ -25,7 +25,7 @@ const floors = await house()
           <ul>
             {f.items.map((it) => (
               <li>
-                <a class="tag" href={it.href ?? `#${it.id}`} data-id={it.id}>{it.name}</a>
+                <a class:list={["tag", { egg: it.go }]} href={it.href ?? `#${it.id}`} data-id={it.id} target={it.go && "_blank"} rel={it.go && "noopener"}>{it.name}</a>
                 <div class="detail" id={`d-${it.id}`}>
                   {it.updated && <p class="date">Last updated <time datetime={it.updated}>{new Date(it.updated).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>}
                   {it.pic && <img src={`/house/${it.pic}.webp`} alt="" loading="lazy" />}

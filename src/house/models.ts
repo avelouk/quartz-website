@@ -112,6 +112,21 @@ const watch = (k: Kit, high: number, y: number, px: number) => {
   for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) k.add(new T.CylinderGeometry(d(36), d(36), d(40), 20), "#8a90b0", a * d(300), cy + b * d(375), d(90), { r: [Math.PI / 2, 0, 0] }).add(new T.CircleGeometry(d(17), 6), INK, a * d(300), cy + b * d(375), d(111), { flat: true })
   k.screen(d(1000), d(1000), 0, cy - d(500), d(143), dial, { images: ["i2-screen.png"], px, clear: true })
 }
+/** A poster for the Done Manifesto: puzzle cubes from mixed up to solved. A nod to James Provost's illustration, drawn from scratch. */
+const donePoster: Draw = (c, w, h) => {
+  const q = ["#d97264", "#f2c768", "#7fab7a", "#5f9fb8", "#e8955c", "#ffffff"]
+  const cube = (x: number, y: number, r: number, mixed: number, seed: number) => {
+    const a = r * .866, b = r / 2, sides: [number[], number[], number[], number][] = [[[0, -r], [a, b], [-a, b], 1], [[-a, -b], [a, b], [0, r], 0], [[0, 0], [a, -b], [0, r], 3]] // corner, two edges, colour
+    c.lineWidth = r * .07; c.lineJoin = "round"; c.strokeStyle = INK
+    sides.forEach(([o, u, v, own], s) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const n = Math.sin(seed * 31.7 + s * 12.9 + i * 78.2 + j * 37.7) * 43758.5, f = n - Math.floor(n), at = (m: number, k: number) => [x + o[0] + (u[0] * m + v[0] * k) / 2, y + o[1] + (u[1] * m + v[1] * k) / 2]
+      poly(c, f < mixed ? q[Math.floor(f * 997) % 6] : q[own], [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]); c.stroke()
+    } })
+  }
+  fill(c, "#fbf6ea", 0, 0, w, h)
+  for (let i = 0; i < 6; i++) cube(w * (i % 2 ? .72 : .28), h * (.155 + Math.floor(i / 2) * .235), w * .17, 1 - i / 5, i + 2)
+  ;[..."DONE"].forEach((t, i) => label(c, [q[0], q[3], q[2], q[4]][i], t, w * (.155 + i * .232), h * .86, w * .3))
+}
 /** Career, oldest first. The desk is one piece, and every company gets its own part of it. */
 const JOBS = [
   { years: "2016 – 2019", top: "#e8b87c" }, { years: "2019 – 2022", top: "#f3bccb" }, { years: "2022 – 2023", top: "#4b4468" }, { years: "2024 – 2025", top: "#d9a066" }, { years: "2026 – now", top: "#fff" },
@@ -279,6 +294,10 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.box(.5, .14, .6, "#8d7fd6", .56, y + .08, .28).box(.5, .06, .16, "#fff", .56, y + .22, .08).cyl(.02, .02, .5, INK, -.72, y + .08, .1, { flat: true }).cyl(.06, .14, .16, "#ffc13b", -.72, y + .56, .1)
     k.cyl(.07, .05, .12, "#fff", .02, y + .08, .5).ball(.13, "#3f9a5c", .02, y + .3, .5)
   },
+  manifesto(k) { // taped to the wall; an easter egg that opens the Done Manifesto
+    k.box(1.36, 2.06, .03, "#fff", 0, 0, 0).screen(1.3, 2, 0, .03, .025, donePoster, { px: 420 })
+    for (const s of [-1, 1]) k.box(.3, .1, .015, "#ffd97a", s * .64, 1.95, .045, { r: [0, 0, s * -.7], flat: true })
+  },
   drawing(k) {
     k.box(.12, 3, .12, "#8a5a3c", -.6, 0, 0, { r: [0, 0, -.16] }).box(.12, 3, .12, "#8a5a3c", .6, 0, 0, { r: [0, 0, .16] }).box(.12, 2.8, .12, "#8a5a3c", 0, 0, -.5, { r: [.25, 0, 0] })
     k.box(1.7, .12, .3, "#8a5a3c", 0, .95, .1).box(1.65, 1.6, .1, "#fff", 0, 1.07, .12, { r: [-.08, 0, 0] })
@@ -326,7 +345,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
 /** Objects with their own place in the room: x, height, depth, and how far they are turned. The others stand in a row. */
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
-  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [3.75, 2.75, -5.35], drawing: [5.65, 0, -4.15, -.62],
+  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [3.75, 2.75, -5.35], manifesto: [6.02, 3.7, -5.46], drawing: [5.65, 0, -4.15, -.62],
   kindle: [-5.3, 1.85, -5.25], isaac: [-2.75, 0, -2.3], networth: [.2, 1.36, -3], slack: [2.6, 1.36, -3], garmin: [5.45, 2.15, -5.3],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
