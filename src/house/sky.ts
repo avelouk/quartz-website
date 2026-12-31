@@ -29,7 +29,7 @@ export class Sky {
   private lift = 0 // how far the hand pulled it off its path, in pixels
   private sun: T.Group; private moon: T.Group; private spin: T.Group
   private quad: T.ShaderMaterial; private dots: T.ShaderMaterial
-  private view = { x: 0, y: 0, h: 50, ground: 0, vw: 1, vh: 1 } // the framing of the outside view
+  private view = { x: 0, y: 0, h: 50, ground: 0, vw: 1, vh: 1, left: 0, peak: 0 } // the framing of the outside view
 
   constructor(scene: T.Scene) {
     const k = new Kit()
@@ -63,13 +63,16 @@ export class Sky {
   }
 
   get night() { return this.phase >= .5 }
-  frame(x: number, y: number, h: number, ground: number, vw: number, vh: number) { this.view = { x, y, h, ground, vw, vh } }
+  /** left: where the path starts, as a share of the width. peak: its highest point in pixels, or 0 for near the top. Both keep it clear of the text on phones. */
+  frame(x: number, y: number, h: number, ground: number, vw: number, vh: number, left = 0, peak = 0) { this.view = { x, y, h, ground, vw, vh, left, peak } }
+  private rise() { const { y, h, ground, vh, peak } = this.view, top = y + h / 2 - ground; return peak ? top - (peak / vh) * h + 3.4 : top * .86 + 1 }
+  private span(): [number, number] { return [this.view.left - .07, 1.07] }
 
   /** Where the sun or moon stands, as a share of its trip and a height, both in the outside view. */
   private at(body: T.Group, s: number, lift: number) {
     const { x, y, h, ground, vw, vh } = this.view, d = h / (2 * .21256), zoom = (d + FAR) / d
-    const wx = (lerp(-.07, 1.07, s) - .5) * h * (vw / vh)
-    const top = y + h / 2 - ground, wy = ground - 3.4 + Math.sin(Math.PI * clamp(s, 0, 1)) * (top * .86 + 1) - y - lift * (h / vh)
+    const wx = (lerp(...this.span(), s) - .5) * h * (vw / vh)
+    const wy = ground - 3.4 + Math.sin(Math.PI * clamp(s, 0, 1)) * this.rise() - y - lift * (h / vh)
     body.position.set(x + wx * zoom, y + wy * zoom, -FAR)
     body.scale.setScalar(clamp(h * .05, 2, 3) * zoom * (this.held ? 1.12 : 1))
   }
@@ -102,10 +105,10 @@ export class Sky {
   private groundPx() { const { y, h, ground, vh } = this.view; return (.5 + (y - ground) / h) * vh + 8 }
   grab(px: number, py: number) { this.held = true; this.grip = [px - this.spot[0], py - this.spot[1], ] }
   drag(px: number, py: number) {
-    const { vw, vh, h, y, ground } = this.view, half = this.night ? .5 : 0
-    const s = clamp(((px - this.grip[0]) / vw + .07) / 1.14, .02, .98)
+    const { vw, vh, h, y, ground } = this.view, half = this.night ? .5 : 0, [from, to] = this.span()
+    const s = clamp(((px - this.grip[0]) / vw - from) / (to - from), .02, .98)
     this.phase = half + s / 2
-    const path = .5 * vh - (ground - 3.4 + Math.sin(Math.PI * s) * ((y + h / 2 - ground) * .86 + 1) - y) * (vh / h)
+    const path = .5 * vh - (ground - 3.4 + Math.sin(Math.PI * s) * this.rise() - y) * (vh / h)
     this.lift = py - this.grip[1] - path
   }
   drop() { this.held = false }

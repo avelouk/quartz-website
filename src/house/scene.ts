@@ -1,5 +1,6 @@
 import * as T from "three"
-import { Kit, onPicture, uniforms } from "./ink"
+import { paint } from "./colors"
+import { Kit, light, onPicture, uniforms } from "./ink"
 import { Sky } from "./sky"
 import { DEPTH, H, MODELS, ROOMS, STEP, W } from "./models"
 
@@ -11,7 +12,7 @@ const clamp = T.MathUtils.clamp
 
 export function start() {
   const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!
-  const canvas = $<HTMLCanvasElement>("#scene"), panel = $(".panel"), intro = $(".intro")
+  const canvas = $<HTMLCanvasElement>("#scene"), panel = $(".panel"), intro = $(".intro"), bar = $("nav.floors")
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" })
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 2, 420), sky = new Sky(scene)
@@ -54,11 +55,11 @@ export function start() {
   const gy = floorY(2) - .35 // ground level
   for (const s of [-1, 1]) {
     const inner = s < 0 ? -R - .4 : R + .4
-    k.box(60, 40, .4, "earth", inner + s * 30, gy - 40, -1, { flat: true }).box(60, .5, 3, "grass", inner + s * 30, gy - .2, -1.5)
+    k.box(160, 60, .4, "earth", inner + s * 80, gy - 60, -1, { flat: true }).box(160, .5, 3, "grass", inner + s * 80, gy - .2, -1.5)
     for (const [dx, dy, r] of [[2, -3, .5], [5, -7, .8], [3, -11, .4], [8, -4, .6], [10, -10, .9]]) k.ball(r, "stone", inner + s * dx, gy + dy, -.75, { s: [1.3, .8, .2] })
     for (const [dx, h] of s < 0 ? [[3.5, 3.4]] : [[4, 3.4], [9, 4.6]]) k.cyl(.22, .3, h * .5, "#8a5a3c", inner + s * dx, gy + .2, -2).ball(h * .38, "tree", inner + s * dx, gy + h * .75, -2)
   }
-  k.box(120, 40, .4, "earth", 0, bottom - 40 - (STEP - H), -1, { flat: true })
+  k.box(120, 60, .4, "earth", 0, bottom - 60 - (STEP - H), -1, { flat: true })
   scene.add(k.build("outside"))
   scene.add(k.box(1.7, 1, .1, "hall", 0, STEP + .95, .85).build()) // the attic light
   onPicture.fn = () => (dirty = true)
@@ -67,12 +68,17 @@ export function start() {
   let vw = 1, vh = 1, aspect = 1, visH = 8, pan = 0
   let sel: (typeof things)[number] | null = null, hot: (typeof things)[number] | null = null
   let dirty = true
+  let introEnd = 0, introRight = 0, barTop = 0 // the free space on screen: below the text (when upright) and above the floor bar
   function resize() {
-    vw = innerWidth; vh = innerHeight; aspect = vw / vh
+    // The canvas is as tall as the screen gets, so phone browser bars that come and go don't move the picture.
+    const w = canvas.clientWidth, tall = canvas.clientHeight
+    if (w === vw && tall === vh) return
+    vw = w; vh = tall; aspect = vw / vh
     gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(vw, vh, false)
     uniforms.dpr.value = gl.getPixelRatio(); uniforms.px.value = (2 * TAN) / vh
     cam.aspect = aspect; cam.updateProjectionMatrix()
-    visH = clamp((W + 1.2) / aspect, 7.7, 10.4)
+    introEnd = intro.getBoundingClientRect().bottom; introRight = intro.getBoundingClientRect().right; barTop = bar.getBoundingClientRect().top
+    visH = Math.max(clamp((W + 1.2) / aspect, 7.7, 10.4), (H + .45) * vh / barTop)
     pan = Math.max(0, (W + .6 - visH * aspect) / 2) // narrow screens sweep across the floor while scrolling
     measure(); dirty = true
   }
@@ -80,7 +86,7 @@ export function start() {
   const measure = () => things.forEach((t) => sizes.set(t.id, [t.tag.offsetWidth, t.tag.offsetHeight]))
 
   // ---- scroll → where the camera is. Stop 0 is outside, 1..n are the floors.
-  const maxScroll = () => document.documentElement.scrollHeight - innerHeight
+  const maxScroll = () => document.documentElement.scrollHeight - vh
   const DWELL = () => (pan > 0 ? .68 : .45) // share of a floor's scroll spent on that floor
   const OUT = .12 // the outside view's share of the first step
   /** progress p in 0..n → [stop, progress within the floor 0..1] */
@@ -90,10 +96,18 @@ export function start() {
     const q = p - 1, i = Math.min(Math.floor(q), n - 1), f = q - i, d = i === n - 1 ? 1 : DWELL()
     return f <= d ? [i + 1, f / d] : [i + 1 + smooth((f - d) / (1 - d)), 1]
   }
-  const progress = () => (maxScroll() > 0 ? scrollY / maxScroll() : 0) * (n + 1)
+  const progress = () => (maxScroll() > 0 ? clamp(scrollY / maxScroll(), 0, 1) : 0) * (n + 1)
   const scrollTo_ = (stop: number, within = .5, instant = false) => {
     const p = stop === 0 ? 0 : stop + within * (stop === n ? 1 : DWELL())
     scrollTo({ top: (p / (n + 1)) * maxScroll(), behavior: instant || still ? "instant" : "smooth" })
+  }
+
+  /** How far into a floor's scroll an object is in the middle of a narrow screen. */
+  const centred = (t: (typeof things)[number]) => { const x = pan ? clamp((t.home.x + pan) / (2 * pan), 0, 1) : .5; return (t.floor + 1) % 2 ? 1 - x : x }
+  /** Go to a floor and arrive at an object, not at the bare wall between two. */
+  const visit = (stop: number) => {
+    const near = things.filter((t) => t.floor === stop - 1).sort((a, b) => Math.abs(a.home.x) - Math.abs(b.home.x))[0]
+    scrollTo_(stop, near ? centred(near) : .5)
   }
 
   const pos = new T.Vector3(), want = new T.Vector3(), v = new T.Vector3()
@@ -102,22 +116,23 @@ export function start() {
   function aim() {
     const [s, f] = place(progress()); stop = s
     // outside: the whole house, next to the text (or below it on a phone)
-    const tall = STEP * n + 12, wide = aspect > 1
-    const hOut = wide ? tall : Math.max(tall / .6, (W + 5) / aspect)
-    const outX = wide ? -hOut * aspect * .2 : 0, outY = (STEP + 5 + bottom - 1.5) / 2 + (wide ? -1.9 : hOut * .125)
+    const wide = aspect > 1, from = wide ? 14 : introEnd + 22, to = barTop - 16
+    const roof = STEP + 4.8, base = bottom - .9
+    const hOut = Math.max((roof - base) * vh / Math.max(120, to - from), (W + 4) / aspect)
+    const outX = wide ? -hOut * aspect * .2 : 0, outY = (roof + base) / 2 + ((from + to) / 2 - vh / 2) * (hOut / vh)
     const i = Math.max(1, s), a = Math.floor(i), b = Math.min(n, a + 1), m = i - a
     const side = (e: number, t: number) => (e % 2 ? -1 : 1) * T.MathUtils.lerp(-pan, pan, t) // every other floor runs the other way; the workplace starts at the newest job
     const inX = m > 0 ? T.MathUtils.lerp(side(a, 1), side(b, 0), m) : side(a, f)
-    const inY = -(i - 1) * STEP + H / 2 + (pan > 0 ? .5 : .15)
+    const inY = -(i - 1) * STEP + Math.min(H / 2 + .5, visH / 2 - (vh - barTop) * visH / vh - .1)
     const o = clamp(s, 0, 1)
     const h = Math.exp(T.MathUtils.lerp(Math.log(hOut), Math.log(visH), o))
     const w = (hOut - h) / (hOut - visH) // position follows zoom, so the move feels straight
     want.set(T.MathUtils.lerp(outX, inX, w), T.MathUtils.lerp(outY, inY, w), h / (2 * TAN))
     if (sel) {
-      const zoom = wide ? 5.6 : 6.4, wpp = zoom / vh
+      const zoom = wide ? 5.6 : clamp(3.4 / aspect, 4.6, 7), wpp = zoom / vh
       want.set(sel.home.x + (wide ? Math.min(432, vw) * wpp / 2 : 0), floorY(sel.floor) + sel.home.y + sel.top / 2 + .2 - (wide ? 0 : vh * .27 * wpp), zoom / (2 * TAN) + sel.home.z)
     }
-    sky.frame(outX, outY, hOut, gy, vw, vh)
+    sky.frame(outX, outY, hOut, gy, vw, vh, wide && vh <= 512 ? introRight / vw + .07 : 0, wide ? 0 : introEnd - 22)
     uniforms.width.value = T.MathUtils.lerp(1.1, 2.6, o)
     const at = s < .5 ? -1 : Math.round(s) - 1
     if (at !== active) {
@@ -131,12 +146,21 @@ export function start() {
   // ---- draw only when something changed; idle animation runs at 12 drawings a second, like a cartoon
   let textDark: boolean | null = null, lastCss = -1e9
   const root = document.documentElement.style, mid = new T.Color(), hex = new T.Color()
+  const edgeUp = $(".edge.up"), edgeDown = $(".edge.down")
   /** The page's own colours: text turns light or dark, whichever reads better on the sky behind it. */
   function paintPage(now: number) {
     if (now - lastCss < 100) return
     lastCss = now
     mid.copy(sky.top).lerp(sky.low, .45)
     const lum = .2126 * mid.r + .7152 * mid.g + .0722 * mid.b, dark = (lum + .05) / .062 > 1.05 / (lum + .05)
+    // phone browsers colour the area behind their bars with this
+    hex.set(paint(stop > .5 && stop < 3.6 ? "shell" : stop < .5 ? "earth" : "under")).multiply(light.outside.value)
+    // set on the elements themselves: Safari misses changes made through CSS variables
+    const ground = "#" + hex.getHexString(), out = stop < .05
+    document.body.style.background = ground
+    edgeUp.style.background = out ? "#" + hex.copy(sky.top).getHexString() : ground
+    edgeDown.style.background = ground
+    edgeUp.hidden = edgeDown.hidden = !out
     root.setProperty("--sky", "#" + hex.copy(mid).getHexString())
     if (dark !== textDark) { textDark = dark; root.setProperty("--on-sky", dark ? "#1b1c21" : "#f6f6ff") }
   }
@@ -240,7 +264,7 @@ export function start() {
     if (active < 0) { // outside: click a floor to go there
       caster.setFromCamera(ndc.set((e.clientX / vw) * 2 - 1, 1 - (e.clientY / vh) * 2), cam)
       const at = caster.ray.at(-caster.ray.origin.z / caster.ray.direction.z, hit), i = Math.floor((STEP - at.y) / STEP)
-      if (Math.abs(at.x) < W / 2 + 2 && i >= 0 && i < n) scrollTo_(i + 1)
+      if (Math.abs(at.x) < W / 2 + 2 && i >= 0 && i < n) visit(i + 1)
       return
     }
     const t = pick(e.clientX, e.clientY)
@@ -249,27 +273,31 @@ export function start() {
   things.forEach((t) => {
     t.tag.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); open(t.id) })
     t.tag.addEventListener("pointerenter", () => setHot(t)); t.tag.addEventListener("pointerleave", () => setHot(null))
-    t.tag.addEventListener("focus", () => { if (active !== t.floor) scrollTo_(t.floor + 1, .5, true) }) // keyboard users ride along
+    t.tag.addEventListener("focus", () => { if (active !== t.floor || pan) scrollTo_(t.floor + 1, centred(t), true) }) // keyboard users ride along
   })
   $(".close").addEventListener("click", close)
   addEventListener("keydown", (e) => { if (e.key === "Escape") close() })
-  $(".enter").addEventListener("click", () => scrollTo_(1))
-  document.querySelectorAll<HTMLElement>("nav.floors button").forEach((b) => b.addEventListener("click", () => { close(); scrollTo_(+b.dataset.stop!) }))
-  let openedAt = 0
-  addEventListener("scroll", () => { if (sel && Math.abs(scrollY - openedAt) > 60) close(); if (!sel) openedAt = scrollY; aim(); dirty = true }, { passive: true })
+  $(".enter").addEventListener("click", () => visit(1))
+  document.querySelectorAll<HTMLElement>("nav.floors button").forEach((b) => b.addEventListener("click", () => { close(); visit(+b.dataset.stop!) }))
+  let openedAt = 0, openedWhen = 0
+  addEventListener("scroll", () => {
+    if (performance.now() - openedWhen < 700) openedAt = scrollY // the browser settling, not a person scrolling away
+    if (sel && Math.abs(scrollY - openedAt) > 60) close(); if (!sel) openedAt = scrollY; aim(); dirty = true }, { passive: true })
   addEventListener("resize", () => { resize(); aim() })
-  document.fonts.ready.then(() => { measure(); dirty = true })
+  document.fonts.ready.then(() => { vw = 0; resize(); aim(); dirty = true })
 
   resize()
   const id = location.hash.slice(1), from = things.find((t) => t.id === id)
   if (from) {
     history.scrollRestoration = "manual"
-    const xs = pan ? (from.home.x + pan) / (2 * pan) : .5
-    scrollTo_(from.floor + 1, clamp((from.floor + 1) % 2 ? 1 - xs : xs, 0, 1), true)
-    openedAt = scrollY; aim(); open(id, false)
+    scrollTo_(from.floor + 1, centred(from), true)
+    openedAt = scrollY; aim(); open(id, false); openedWhen = performance.now() + 800
   }
   sky.phase = +(sessionStorage.getItem("phase") ?? sky.phase)
   addEventListener("pagehide", () => sessionStorage.setItem("phase", String(sky.phase)))
+  const q = new URLSearchParams(location.search)
+  if (import.meta.env.DEV && q.has("at")) { const [a, b] = q.get("at")!.split(","); requestAnimationFrame(() => b ? scrollTo_(+a, +b, true) : visit(+a)) } // for testing: ?at=2,.3&time=.7
+  if (import.meta.env.DEV && q.has("time")) sky.phase = +q.get("time")!
   aim(); requestAnimationFrame(frame)
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { stats, things, gl, sky, cam, scrollTo_, open, close } })
 }
