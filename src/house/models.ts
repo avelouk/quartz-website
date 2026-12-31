@@ -124,8 +124,13 @@ const donePoster: Draw = (c, w, h) => {
     } })
   }
   fill(c, "#fbf6ea", 0, 0, w, h)
-  for (let i = 0; i < 6; i++) cube(w * (i % 2 ? .72 : .28), h * (.155 + Math.floor(i / 2) * .235), w * .17, 1 - i / 5, i + 2)
-  ;[..."DONE"].forEach((t, i) => label(c, [q[0], q[3], q[2], q[4]][i], t, w * (.155 + i * .232), h * .86, w * .3))
+  for (let i = 0; i < 4; i++) cube(w * (i % 2 ? .72 : .28), h * (.17 + Math.floor(i / 2) * .265), w * .19, 1 - i / 3, i + 2)
+  // two lines, each as wide as the poster allows
+  ;[["DONE >", .7], ["PERFECT", .87]].forEach(([line, y]) => {
+    const t = line as string; c.font = `700 100px "Google Sans Flex Variable", sans-serif`; const size = (w * .84 * 100) / c.measureText(t).width
+    c.font = `700 ${size}px "Google Sans Flex Variable", sans-serif`; let x = w * .08
+    ;[...t].forEach((l, i) => { const wide = c.measureText(l).width; label(c, l === ">" ? INK : [q[0], q[3], q[2], q[4]][i % 4], l, x, h * (y as number), size, undefined, "left"); x += wide })
+  })
 }
 /** Career, oldest first. The desk is one piece, and every company gets its own part of it. */
 const JOBS = [
