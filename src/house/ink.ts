@@ -107,6 +107,17 @@ export class Kit {
     this.pics.push(m)
     return this
   }
+  /** A screen or sign drawn with canvas commands, 200 pixels per unit. */
+  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void, o: Opt = {}) {
+    const el = document.createElement("canvas"); el.width = w * 200; el.height = h * 200
+    draw(el.getContext("2d")!, el.width, el.height)
+    const map = new T.CanvasTexture(el); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }))
+    m.material.color = light.inside.value
+    m.position.set(x, y + h / 2, z); m.rotation.set(...(o.r ?? [0, 0, 0]))
+    this.pics.push(m)
+    return this
+  }
   /** Shadow blob on the ground. */
   blob(rx: number, rz: number, color: string, x: number, y: number, z: number) {
     return this.add(new T.CircleGeometry(1, 24), color, x, y + 0.04, z, { r: [-Math.PI / 2, 0, 0], s: [rx, rz, 1], flat: true })

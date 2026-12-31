@@ -2,7 +2,7 @@ import * as T from "three"
 import { paint } from "./colors"
 import { Kit, light, onPicture, uniforms } from "./ink"
 import { Sky } from "./sky"
-import { DEPTH, H, MODELS, ROOMS, STEP, W } from "./models"
+import { DEPTH, H, MODELS, PLACES, ROOMS, STEP, W } from "./models"
 
 const FOV = 24, TAN = Math.tan((FOV / 2) * Math.PI / 180)
 const X: Record<number, number[]> = { 1: [0], 2: [-4.4, 4.4], 3: [-4.8, 0, 4.8], 4: [-5, -1.7, 1.7, 5], 5: [-5.4, -2.7, 0, 2.7, 5.4] }
@@ -28,13 +28,13 @@ export function start() {
     const links = [...sec.querySelectorAll<HTMLAnchorElement>(".tag")]
     const xs = X[links.length] ?? links.map((_, n) => -5.4 + (10.8 * n) / (links.length - 1))
     ROOMS[id](k)
-    links.forEach((_, n) => { if (id === "office") k.blob(1.3, .8, "#a9cfc4", xs[n], 0, -2.3); if (id === "workshop") k.blob(1.3, .8, "#9c6740", xs[n], 0, -1.9) })
+    links.forEach((_, n) => { if (id === "office") k.blob(1.3, .8, "#a9cfc4", xs[n], 0, -2.3); })
     room.add(k.build())
     links.forEach((tag, n) => {
       const key = tag.dataset.id!
       ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
       const g = k.build(), size = new T.Box3().setFromObject(g)
-      g.position.set(xs[n], id === "limbo" ? 1.7 + (n % 2) * .75 : 0, -2.3)
+      g.position.set(...(PLACES[key] ?? [xs[n], 0, -2.3] as [number, number, number]))
       room.add(g); g.updateWorldMatrix(true, true)
       things.push({ id: key, floor: i, g, tag, box: size, top: size.max.y, home: g.position.clone(), hot: 0 })
     })
@@ -176,15 +176,13 @@ export function start() {
     // the sky runs smoothly while you look at it, and at 12 drawings a second from inside the rooms
     skyDt += dt
     const live = !document.hidden && (sky.held || (!still && (stop < 1 || idle)))
-    const floats = idle && Math.abs(stop - 4) < .9
     let pop = false
     for (const t of things) {
       const target = t === hot || t === sel ? 1 : 0
       if (Math.abs(t.hot - target) > .01) { t.hot += (target - t.hot) * (still ? 1 : 1 - Math.exp(-14 * dt)); pop = true }
       t.g.scale.setScalar(1 + t.hot * .09)
-      if (floats && t.floor === 3) { t.g.position.y = t.home.y + Math.sin(now / 900 + t.home.x) * .14; t.g.rotation.z = Math.sin(now / 1300 + t.home.x * 2) * .05 }
     }
-    if (!dirty && !moving && !floats && !pop && !live) return
+    if (!dirty && !moving && !pop && !live) return
     dirty = false
     sky.update(skyDt, now, !still); skyDt = 0
     const e = first || still ? 1 : 1 - Math.exp(-9 * dt)

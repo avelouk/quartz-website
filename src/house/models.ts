@@ -7,9 +7,23 @@ const desk = (k: Kit, top = "#f7e3b5") => k.box(2, .16, 1.2, top, 0, 1.2, 0)
   .box(.14, 1.2, .14, "#8a5a3c", -.85, 0, .45).box(.14, 1.2, .14, "#8a5a3c", .85, 0, .45)
   .box(.14, 1.2, .14, "#8a5a3c", -.85, 0, -.45).box(.14, 1.2, .14, "#8a5a3c", .85, 0, -.45)
 const D = 1.36 // desk height
-const phone = (k: Kit, x: number, y: number, z: number, screen: string, tilt: number) => {
-  k.box(.62, 1.15, .1, "#2b2646", x, y, z, { r: [0, tilt, 0] })
-  k.box(.5, .95, .02, screen, x + Math.sin(tilt) * .06, y + .1, z + .06, { r: [0, tilt, 0] })
+const phone = (k: Kit, x: number, y: number, z: number, screen: string, tilt: number, s = 1) => {
+  k.box(.62 * s, 1.15 * s, .1, "#2b2646", x, y, z, { r: [0, tilt, 0] })
+  k.box(.5 * s, .95 * s, .02, screen, x + Math.sin(tilt) * .06, y + .1 * s, z + .06, { r: [0, tilt, 0], flat: true })
+}
+const star = (n: number, r1: number, r2: number): [number, number][] => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI / 2 + (i / n) * Math.PI, r = i % 2 ? r1 : r2; return [Math.cos(a) * r, Math.sin(a) * r] })
+const heart: [number, number][] = [[0, -.24], [.26, .02], [.27, .16], [.18, .25], [.07, .23], [0, .13], [-.07, .23], [-.18, .25], [-.27, .16], [-.26, .02]]
+const words = (bg: string, fg: string, font: number, lines: string[]) => (c: CanvasRenderingContext2D, w: number, h: number) => {
+  c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = fg; c.font = `700 ${font}px "Google Sans Flex Variable", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"
+  lines.forEach((t, i) => c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * font * 1.1))
+}
+/** Code or a terminal: one row per line, [text, colour] pieces. */
+const term = (title: string, rows: [string, string][][], font: number) => (c: CanvasRenderingContext2D, w: number, h: number) => {
+  c.fillStyle = "#23263a"; c.fillRect(0, 0, w, h); c.fillStyle = "#3a3e58"; c.fillRect(0, 0, w, font * 1.7)
+  ;["#d97264", "#f2c768", "#a5c383"].forEach((q, i) => { c.fillStyle = q; c.beginPath(); c.arc(font * (1 + i * 1.1), font * .85, font * .32, 0, 7); c.fill() })
+  c.font = `600 ${font}px ui-monospace, Menlo, monospace`; c.textBaseline = "top"
+  c.fillStyle = "#b9bed6"; c.textAlign = "center"; c.fillText(title, w / 2, font * .35); c.textAlign = "left"
+  rows.forEach((r, i) => { let x = font * .8; for (const [t, q] of r) { c.fillStyle = q; c.fillText(t, x, font * (2.3 + i * 1.45)); x += c.measureText(t).width } })
 }
 const arch: [number, number][] = [[-.8, 0], [.8, 0], [.8, 1.5], [.7, 1.85], [.42, 2.12], [0, 2.22], [-.42, 2.12], [-.7, 1.85], [-.8, 1.5]]
 
@@ -22,37 +36,84 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.pic("i2maps", 1.2, 1.2, 0, 2.35, .262, { disc: true })
     for (const [x, y] of [[-.86, 3.2], [-.86, 2.7], [.86, 3.2], [.86, 2.95], [.86, 2.7]]) k.box(.12, .16, .16, "#ffc13b", x, y, 0)
   },
+  // homes for sale, and the same app on two kinds of phone
   compass(k) {
-    desk(k); phone(k, -.42, D, .1, "#ffffff", .25); phone(k, .42, D, .1, "#8fe08a", -.25)
-    k.box(.16, .06, .04, INK, 0, D + .62, .15).box(.16, .06, .04, INK, 0, D + .45, .15)
+    desk(k).box(1.05, .06, .8, "#8fc457", -.42, D, -.1).box(.72, .5, .5, "#fff", -.42, D + .06, -.12)
+    k.card([[-.48, 0], [.48, 0], [0, .42]], .64, "#5f7fc2", -.42, D + .56, -.44).box(.15, .28, .03, "#f0714d", -.3, D + .06, .15).box(.16, .15, .03, "glass", -.62, D + .24, .15)
+    k.box(.07, 1.5, .07, "#fff", .96, D, -.2).box(.85, .07, .07, "#fff", .6, D + 1.3, -.2).box(.68, .42, .05, "#2b2646", .52, D + .82, -.2).screen(.62, .36, .52, D + .85, -.165, words("#3a3e58", "#ffffff", 32, ["FOR", "SALE"]))
+    phone(k, .22, D, .4, "#8fe08a", .15, .55); phone(k, .62, D, .4, "#8fe08a", -.15, .55)
   },
+  // Athena's owl on the books, and a history teacher stepping out of a phone
   trilogy(k) {
-    desk(k).box(1.2, .22, .85, "#f0714d", 0, D, 0).box(1.05, .2, .8, "#58c4bf", .05, D + .22, 0).box(1.15, .2, .8, "#ffc13b", -.04, D + .42, 0)
-    k.cyl(.3, .34, .28, "#2b2646", 0, D + .62, 0).box(.95, .07, .95, "#2b2646", 0, D + .9, 0, { r: [0, .7, 0] })
-    k.box(.05, .42, .05, "#ffc13b", .52, D + .5, .25).ball(.08, "#ffc13b", .52, D + .48, .25)
+    desk(k).box(1.05, .2, .8, "#f0714d", .35, D, -.05).box(.92, .18, .74, "#58c4bf", .39, D + .2, -.05).box(1, .18, .74, "#ffc13b", .32, D + .38, -.05)
+    const y = D + .56
+    k.ball(.36, "#d9a066", .35, y + .4, 0, { s: [1, 1.15, .85] }).ball(.22, "#f7e3b5", .35, y + .3, .17, { s: [1, 1.1, .7], flat: true })
+    for (const s of [-1, 1]) k.ball(.13, "#fff", .35 + s * .14, y + .6, .24, { s: [1, 1, .5] }).ball(.055, INK, .35 + s * .13, y + .6, .32, { flat: true }).ball(.2, "#8a5a3c", .35 + s * .35, y + .36, 0, { s: [.4, 1.2, .8] })
+    k.cyl(0, .06, .13, "#e8a31c", .35, y + .43, .33, { r: [2.6, 0, 0] }, 4).cyl(.2, .24, .14, "#2b2646", .35, y + .76, 0).box(.62, .05, .62, "#2b2646", .35, y + .9, 0, { r: [0, .75, 0] }).box(.03, .24, .03, "#ffc13b", .72, y + .69, .1)
+    phone(k, -.55, D, .1, "#ffd97a", 0, 1.2)
+    k.cyl(.13, .24, .26, "#5f7fc2", -.55, D + .14, .22, { s: [1, 1, .5] }).ball(.16, "#8a5a3c", -.55, D + .5, .24, { s: [1, 1, .6] }).ball(.135, "#f7d79a", -.55, D + .56, .3, { s: [1, 1, .6], flat: true })
+    for (const s of [-1, 1]) k.ball(.022, INK, -.55 + s * .055, D + .57, .39, { flat: true })
+    k.cyl(.23, .23, .035, "#2b2646", -.55, D + .66, .26).cyl(.14, .14, .27, "#2b2646", -.55, D + .69, .26)
   },
+  // an open book with a dragon and a planet coming out of it, and character cards
   mythrill(k) {
-    desk(k).box(.82, .16, 1, "#fff", -.4, D + .1, 0, { r: [.25, 0, .16] }).box(.82, .16, 1, "#fff", .4, D + .1, 0, { r: [.25, 0, -.16] })
-    k.cyl(.0, .62, .95, "#8d7fd6", 0, D + .5, -.1, {}, 5).cyl(0, .3, .62, "#b3a8e6", -.55, D + .42, .05, {}, 5).cyl(0, .26, .5, "#b3a8e6", .52, D + .42, .1, {}, 5)
-    k.ball(.17, "#ffc13b", .5, D + 1.5, 0)
+    desk(k, "#e8b87c").box(.86, .14, 1, "#fff", -.42, D + .08, 0, { r: [.2, 0, .14] }).box(.86, .14, 1, "#fff", .42, D + .08, 0, { r: [.2, 0, -.14] })
+    const c = "#8fc457", b = D + .3
+    const wing: [number, number][] = [[0, 0], [.35, .75], [.95, .95], [.82, .55], [.62, .5], [.55, .22], [.32, .2]]
+    k.card(wing, .05, "#8d7fd6", .1, b + .35, -.25).card(wing.map(([x, y]) => [-x, y] as [number, number]).reverse(), .05, "#8d7fd6", -.15, b + .35, -.25)
+    k.ball(.36, c, 0, b + .28, 0, { s: [1, 1.1, .9] }).ball(.23, "#f7e3b5", -.04, b + .24, .2, { s: [1, 1.2, .7], flat: true })
+    k.cyl(.13, .2, .55, c, -.12, b + .5, .05, { r: [0, 0, .25] }).ball(.21, c, -.24, b + 1.13, .1, { s: [1.15, .9, 1] }).box(.26, .14, .22, c, -.43, b + 1.0, .14)
+    k.cyl(0, .05, .2, "#ffc13b", -.12, b + 1.27, .02, { r: [0, 0, -.4] }).cyl(0, .05, .2, "#ffc13b", -.24, b + 1.3, 0, { r: [0, 0, -.1] }).ball(.04, INK, -.31, b + 1.18, .28, { flat: true })
+    k.cyl(0, .13, .75, c, .42, b - .02, .12, { r: [0, 0, -1.2] })
+    k.cyl(0, .13, .4, "#f0714d", -.76, b + .86, .16, { r: [0, 0, -1.45] }).cyl(0, .07, .25, "#ffc13b", -.68, b + .93, .22, { r: [0, 0, -1.45], flat: true })
+    k.ball(.17, "#ffc13b", .72, b + 1.4, -.05).add(new T.TorusGeometry(.28, .025, 5, 24), "#f0714d", .72, b + 1.4, -.05, { r: [1.2, .3, 0] })
+    k.box(.3, .44, .03, "#8d7fd6", .72, D, .52, { r: [-.25, -.25, 0] }).box(.3, .44, .03, "#f0714d", .52, D, .56, { r: [-.25, .1, .1] })
   },
+  // a photo being decorated with stickers
   picsart(k) {
-    desk(k).box(1.5, 1.2, .12, "#fff", 0, D, 0, { r: [-.1, 0, 0] })
-    k.box(1.24, .94, .04, "#ff9ec4", 0, D + .13, .08, { r: [-.1, 0, 0] })
-    k.ball(.2, "#ffc13b", -.28, D + .72, .12, { s: [1, 1, .4] }).cyl(0, .34, .5, "#58c4bf", .22, D + .16, .16, { s: [1, 1, .3] }, 4)
-    k.ball(.13, "#f0714d", .68, D + 1.15, .1, { s: [1, 1, .4] }).ball(.11, "#8d7fd6", -.7, D + .2, .16, { s: [1, 1, .4] })
+    desk(k).box(1.6, 1.3, .1, "#fff", 0, D, -.1).box(1.36, 1.06, .03, "#ff9ec4", 0, D + .12, -.04, { flat: true })
+    k.ball(.24, "#ffc13b", .05, D + .72, -.02, { s: [1, 1, .15] }).card([[-.68, 0], [.68, 0], [.68, .3], [.35, .55], [.1, .3], [-.25, .62], [-.68, .22]], .03, "#8d7fd6", 0, D + .12, -.02).box(1.36, .16, .03, "#58c4bf", 0, D + .12, .03, { flat: true })
+    const sticker = (pts: [number, number][], color: string, x: number, y: number, r: number, s: number) => k.card(pts, .03, "#fff", x, y, .06, { r: [0, 0, r], s: [s * 1.35, s * 1.35, 1] }).card(pts, .03, color, x, y, .1, { r: [0, 0, r], s, flat: true })
+    sticker(heart, "#e2483d", -.72, D + 1.18, .25, 1); sticker(star(5, .13, .29), "#ffc13b", .74, D + 1.2, -.2, 1)
+    k.cyl(.26, .26, .05, "#ffc13b", .74, D + .42, .1, { r: [Math.PI / 2, 0, 0] }).ball(.035, INK, .66, D + .48, .14, { flat: true }).ball(.035, INK, .82, D + .48, .14, { flat: true }).add(new T.TorusGeometry(.12, .02, 4, 12, Math.PI), INK, .74, D + .41, .14, { r: [0, 0, Math.PI], flat: true })
+    k.cyl(.15, .13, .32, "#58c4bf", -.74, D, .36); for (const [a, q] of [[-.2, "#f0714d"], [.05, "#8d7fd6"], [.25, "#8fc457"]] as [number, string][]) k.cyl(.03, .03, .5, "#8a5a3c", -.74 - a * .5, D + .22, .36, { r: [0, 0, a] }).ball(.055, q, -.74 - a * 1.15, D + .74, .36)
   },
+  // the video editor on a laptop, a film clapper, and a letter for the font app
   picsartdev(k) {
-    desk(k).box(1.35, .08, .8, "#c9cde0", 0, D, .1).box(1.35, .95, .08, "#c9cde0", 0, D + .08, -.32, { r: [-.15, 0, 0] })
-    k.box(1.18, .76, .02, "#2b2646", 0, D + .17, -.26, { r: [-.15, 0, 0] })
-    const row = (y: number, w: number, c: string, x: number) => k.box(w, .07, .02, c, x, D + y, -.24 - (y - .5) * .15, { flat: true })
-    row(.75, .5, "#8fe08a", -.25); row(.6, .7, "#ffc13b", -.1); row(.45, .4, "#58c4bf", -.2); row(.3, .6, "#8fe08a", -.05)
+    desk(k, "#e8b87c").box(1.35, .08, .8, "#c9cde0", -.2, D, .05).box(1.35, .95, .08, "#c9cde0", -.2, D + .08, -.37, { r: [-.15, 0, 0] }).box(1.05, .02, .38, "#8b8fa8", -.2, D + .08, 0, { flat: true })
+    k.screen(1.2, .8, -.2, D + .16, -.31, (c, w, h) => {
+      c.fillStyle = "#2a2d42"; c.fillRect(0, 0, w, h); c.fillStyle = "#cbd9f3"; c.fillRect(w * .2, h * .06, w * .6, h * .46)
+      ;[.3, .42, .54, .66].forEach((x, i) => { c.globalAlpha = .3 + i * .23; c.fillStyle = "#e0876a"; c.beginPath(); c.arc(w * x, h * (.38 - Math.sin((i / 3) * Math.PI) * .2), h * .07, 0, 7); c.fill() }); c.globalAlpha = 1
+      ;[["#f2c768", .06, .5], ["#86b3cf", .3, .62], ["#c1b5ea", .12, .4]].forEach(([q, x, l], i) => { c.fillStyle = q as string; c.fillRect(w * (x as number), h * (.6 + i * .125), w * (l as number), h * .09) })
+      c.fillStyle = "#fff"; c.fillRect(w * .5, h * .56, 3, h * .4)
+    }, { r: [-.15, 0, 0] })
+    k.box(.62, .42, .07, "#2b2646", .72, D, .32, { r: [0, -.2, 0] }).box(.62, .11, .07, "#fff", .7, D + .5, .32, { r: [0, -.2, .28] }).box(.62, .1, .07, "#fff", .72, D + .42, .32, { r: [0, -.2, 0] })
+    k.box(.42, .42, .42, "#ffc13b", -.72, D, .5, { r: [0, .25, 0] }).screen(.36, .36, -.665, D + .03, .72, words("#f2c768", "#2a2d42", 52, ["Aa"]), { r: [0, .25, 0] })
   },
-  grocery(k) {
-    k.card([[-.75, 0], [.75, 0], [.85, 1.5], [-.85, 1.5]], .9, "#d9a066", 0, 0, -.45)
-    k.cyl(.12, .16, 1.3, "#f7d79a", -.45, 1.1, 0, { r: [0, 0, .2] }).cyl(.12, .16, 1.2, "#f7d79a", -.2, 1.1, -.15, { r: [0, 0, .05] })
-    k.ball(.32, "#e2483d", .1, 1.62, .15).ball(.3, "#8fc457", .52, 1.6, -.05).cyl(.14, .14, .7, "#fff", .22, 1.3, -.25)
-    k.box(.5, .34, .04, "#fff", 0, .55, .46).box(.09, .13, .03, INK, -.11, .66, .48, { flat: true }).box(.09, .13, .03, INK, .11, .66, .48, { flat: true })
+  // ---- workshop
+  i2next(k) { // stands on the big desk
+    k.box(.95, .12, .7, "#fff", 0, 0, 0).box(.2, .55, .16, "#fff", 0, .1, -.16)
+    k.box(.42, .42, .12, "#3a3558", 0, .08, 0).box(.42, .42, .12, "#3a3558", 0, 1.12, 0)
+    k.add(new T.CylinderGeometry(.5, .5, .24, 20), "#4d4773", 0, .82, 0, { r: [Math.PI / 2, 0, 0] }).pic("i2maps", .74, .74, 0, .45, .135, { disc: true })
+    for (const [x, y] of [[-.53, .95], [-.53, .65], [.53, .95], [.53, .65]]) k.box(.08, .11, .11, "#ffc13b", x, y, 0)
+  },
+  familytree(k) { // hangs on the wall
+    k.box(2.5, 2.3, .08, "#f7e3b5", 0, 0, 0).box(.2, .95, .06, "#8a5a3c", 0, .12, .06)
+    for (const [x, y, w, r] of [[-.38, .95, .8, -.5], [.38, .95, .8, .5], [0, 1.25, .75, 1.57]]) k.box(w, .1, .06, "#8a5a3c", x, y, .06, { r: [0, 0, r] })
+    for (const [x, y, r] of [[-.78, 1.4, .36], [.78, 1.4, .36], [0, 1.75, .4], [-.4, 1.6, .34], [.42, 1.6, .34]]) k.ball(r, "tree", x, y, .06, { s: [1, .9, .15] })
+    const face = (x: number, y: number, hair: string, shirt: string) => k.box(.42, .48, .05, "#ffc13b", x, y, .14).box(.33, .39, .02, "#fff", x, y + .045, .17, { flat: true })
+      .ball(.085, "#f7d79a", x, y + .26, .19, { s: [1, 1.1, .3], flat: true }).ball(.095, hair, x, y + .32, .185, { s: [1, .6, .2], flat: true }).box(.22, .11, .02, shirt, x, y + .05, .185, { flat: true })
+    face(-.82, 1.35, "#8b8fa8", "#58c4bf"); face(-.28, 1.62, "#c9cde0", "#f0714d"); face(.28, 1.62, "#8b8fa8", "#8d7fd6"); face(.82, 1.35, "#c9cde0", "#8fc457")
+    face(-.42, .72, "#8a5a3c", "#ffc13b"); face(.42, .72, "#2b2646", "#e2483d"); face(0, .16, "#8a5a3c", "#ff9ec4")
+  },
+  interior(k) { // a cutaway apartment on a stand
+    k.box(1.9, .12, 1.5, "#d9a066", 0, .95, 0); for (const x of [-.8, .8]) for (const z of [-.6, .6]) k.box(.12, .95, .12, "#8a5a3c", x, 0, z)
+    const y = 1.07
+    k.box(1.8, .08, 1.4, "#e8b87c", 0, y, 0).box(1.8, 1, .08, "#fff", 0, y + .08, -.66).box(.08, 1, 1.4, "#fff", -.86, y + .08, 0).box(.07, 1, .55, "#fff", .2, y + .08, -.36)
+    k.box(.5, .45, .04, "glass", -.35, y + .42, -.6).box(.36, .7, .04, "#58c4bf", .6, y + .08, -.6)
+    k.box(.8, .16, .34, "#f0714d", -.38, y + .08, -.36).box(.8, .2, .1, "#f0714d", -.38, y + .24, -.5).cyl(.2, .2, .04, "#fff", -.3, y + .24, .18).cyl(.03, .03, .16, INK, -.3, y + .08, .18, { flat: true })
+    k.box(.5, .14, .6, "#8d7fd6", .56, y + .08, .28).box(.5, .06, .16, "#fff", .56, y + .22, .08).cyl(.02, .02, .5, INK, -.72, y + .08, .1, { flat: true }).cyl(.06, .14, .16, "#ffc13b", -.72, y + .56, .1)
+    k.cyl(.07, .05, .12, "#fff", .02, y + .08, .5).ball(.13, "#3f9a5c", .02, y + .3, .5)
   },
   drawing(k) {
     k.box(.12, 3, .12, "#8a5a3c", -.6, 0, 0, { r: [0, 0, -.16] }).box(.12, 3, .12, "#8a5a3c", .6, 0, 0, { r: [0, 0, .16] }).box(.12, 2.8, .12, "#8a5a3c", 0, 0, -.5, { r: [.25, 0, 0] })
@@ -81,6 +142,14 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.cyl(.3, .72, .95, "#ffc13b", 0, .3, 0).ball(.3, "#ffc13b", 0, 1.25, 0).cyl(.85, .85, .14, "#ffc13b", 0, .22, 0).ball(.18, INK, 0, .14, 0)
     k.ball(.3, "#e2483d", .62, 1.35, .3).box(.08, .28, .04, "#fff", .62, 1.21, .6, { flat: true })
   },
+  grocery(k) { // the shopping bag, resting
+    k.blob(1.3, .6, "#1f3a33", 0, 0, .8).card(arch, .35, "#c3c9c4", 0, 0, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
+    k.screen(.9, .4, 0, 1.55, .155, words("#c3c9c4", "#5b6b66", 62, ["R.I.P."]))
+    k.card([[-.42, 0], [.42, 0], [.48, .85], [-.48, .85]], .45, "#d9a066", 0, .22, .3)
+    k.cyl(.07, .09, .7, "#f7d79a", -.25, .85, .5, { r: [0, 0, .2] }).ball(.18, "#e2483d", .06, 1.12, .55).ball(.16, "#8fc457", .3, 1.1, .5)
+    for (const x of [-.17, .17]) for (const r of [-.785, .785]) k.box(.17, .035, .02, INK, x, .72, .77, { r: [0, 0, r], flat: true })
+    k.box(.16, .03, .02, INK, 0, .5, .77, { flat: true })
+  },
   minis(k) {
     k.blob(1.2, .55, "#1f3a33", 0, 0, .8).card(arch, .35, "#c3c9c4", 0, 0, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
     // the paper figure, still standing guard
@@ -90,6 +159,12 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   },
 }
 
+/** Objects with their own place in the room: x, height, depth. The others stand in a row. */
+export const PLACES: Record<string, [number, number, number]> = {
+  interior: [-5.4, 0, -2.3], i2next: [-2.5, 1.55, -2.9], familytree: [3.5, 2.75, -5.35], drawing: [5.85, 0, -3.7],
+  kindle: [-5.3, 1.85, -5.25], isaac: [-2.75, 0, -2.3], networth: [.2, 1.36, -3], slack: [2.6, 1.36, -3], garmin: [5.45, 2.15, -5.3],
+  minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
+}
 export const W = 14, H = 6.2, STEP = 7, DEPTH = 5.5
 const wall = (k: Kit, color: string, floor: string) => {
   k.box(W, H, .3, color, 0, 0, -DEPTH - .15).box(W, .05, DEPTH, floor, 0, -.03, -DEPTH / 2, { flat: true })
@@ -115,26 +190,71 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
       k.box(2.9, 2, .12, "glass", x, 2.9, -5.45)
       for (let i = 0; i < 4; i++) k.box(2.9, .12, .1, "#fff", x, 4.75 - i * .24, -5.35)
     }
-    k.cyl(.3, .22, .6, "#f0714d", 6.2, 0, -4.4); for (const a of [-.5, 0, .5]) k.ball(.4, "#3f9a5c", 6.2 + a * .7, 1.35 - Math.abs(a) * .4, -4.4, { s: [.45, 1.6, .45], r: [0, 0, -a] })
+    k.cyl(.3, .22, .6, "#f0714d", 1.45, 0, -4.4); for (const a of [-.5, 0, .5]) k.ball(.4, "#3f9a5c", 1.45 + a * .7, 1.35 - Math.abs(a) * .4, -4.4, { s: [.45, 1.6, .45], r: [0, 0, -a] })
   },
-  workshop(k) {
+  workshop(k) { // my desk in the middle, the drawing corner on the right
     wall(k, "workshop", "workshopF")
-    k.box(5, 2.6, .12, "#f7d79a", 2.8, 2.6, -5.4)
-    k.box(.16, 1.3, .1, "#8a5a3c", 1.1, 3.1, -5.3).box(.6, .3, .2, "#8b8fa8", 1.1, 4.3, -5.25)
-    k.box(.18, 1.7, .08, "#8b8fa8", 2.2, 3.1, -5.3).box(.45, .3, .1, "#8b8fa8", 2.2, 4.6, -5.3)
-    k.card([[0, 0], [1.4, .25], [1.4, .55], [0, .7]], .06, "#c9cde0", 2.9, 3.6, -5.3).box(.45, .6, .14, "#58c4bf", 4.45, 3.65, -5.27)
-    k.box(5.4, .22, 1.5, "#f7d79a", 3, 1.35, -4.2).box(.3, 1.35, 1.1, "#8a5a3c", .7, 0, -4.2).box(.3, 1.35, 1.1, "#8a5a3c", 5.3, 0, -4.2)
-    k.box(.8, .5, .6, "#58c4bf", 1.6, 1.57, -4.2).cyl(.18, .18, .5, "#ffc13b", 2.6, 1.57, -4).cyl(.18, .18, .4, "#fff", 3.05, 1.57, -4.2)
-    k.box(1.3, 1, 1.1, "#d9a066", -5.8, 0, -4).box(.95, .75, .9, "#e8b87c", -5.7, 1, -4, { r: [0, .3, 0] })
-    k.box(1.2, .12, .3, "#f7d79a", 5.6, 0, -1.2, { r: [0, .4, 0] }).box(1, .12, .3, "#f7d79a", 5.7, .12, -1.2, { r: [0, -.3, 0] })
-    lamp(k, -3.6, "#ffc13b"); lamp(k, 3.6, "#ffc13b")
+    k.box(3.6, 1.9, .12, "#f7d79a", -4.6, 3.1, -5.4).box(.13, 1, .1, "#8a5a3c", -5.8, 3.4, -5.3).box(.5, .25, .2, "#8b8fa8", -5.8, 4.35, -5.25)
+    k.box(.15, 1.2, .08, "#8b8fa8", -5, 3.4, -5.3).box(.38, .25, .1, "#8b8fa8", -5, 4.45, -5.3).card([[0, 0], [1.1, .2], [1.1, .45], [0, .55]], .06, "#c9cde0", -4.4, 3.85, -5.3)
+    k.blob(1.4, .8, "#9c6740", -5.4, 0, -2.2).blob(4.2, 1.1, "#9c6740", .3, 0, -2.7).blob(1.2, .6, "#9c6740", 5.85, 0, -3.6)
+    // the desk
+    const y = 1.55
+    k.box(7, .18, 2, "#f7e3b5", .3, y - .18, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", 3.6, 0, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", -3, 0, -3.2).box(1.3, 1.2, 1.5, "#fff", 2.8, .1, -3.2).box(1.1, .5, .05, "#fff", 2.8, .72, -2.43).box(1.1, .5, .05, "#fff", 2.8, .16, -2.43).box(.3, .06, .06, INK, 2.8, .98, -2.38, { flat: true }).box(.3, .06, .06, INK, 2.8, .42, -2.38, { flat: true })
+    const d = "#8790b5", g = "#a4d1a2", w = "#eef0fa", o = "#f2c768", b = "#9cc3dd"
+    k.cyl(.45, .5, .06, "#2b2646", -.55, y, -3.6).box(.16, .5, .1, "#2b2646", -.55, y, -3.7).box(2.7, 1.62, .12, "#2b2646", -.55, y + .4, -3.6)
+    k.screen(2.54, 1.46, -.55, y + .48, -3.53, term("Terminal", [
+      [["~/code ", b], ["$ ", o], ["claude", w]],
+      [["> ", o], ["build me a house", w]],
+      [["* ", g], ["Laying the floors", d]],
+      [["* ", g], ["Hanging the moon", d]],
+      [["Done. 5 floors, 0 elevators", g]],
+      [["> ", o], ["_", w]],
+    ], 26))
+    k.box(1.3, .06, .42, "#fff", -.65, y, -2.65).box(1.18, .02, .3, "#c9cde0", -.65, y + .06, -2.65, { flat: true }).ball(.13, "#fff", .3, y + .04, -2.65, { s: [.8, .5, 1.2] })
+    k.box(1.5, .06, .95, "#c9cde0", 1.55, y, -2.95, { r: [0, -.15, 0] }).box(1.5, 1, .06, "#c9cde0", 1.48, y + .05, -3.42, { r: [-.15, -.15, 0] })
+    k.screen(1.36, .84, 1.475, y + .14, -3.375, term("house.ts", [
+      [["export ", "#c1b5ea"], ["const ", "#c1b5ea"], ["floors", w]],
+      [["  showcase", b], [": earning", o]],
+      [["  workshop", b], [": ongoing", o]],
+      [["  archive", b], [": done", o]],
+    ], 17), { r: [-.15, -.15, 0] })
+    k.box(1.2, .02, .4, "#8b8fa8", 1.53, y + .06, -3, { r: [0, -.15, 0], flat: true })
+    phone(k, 2.6, y, -2.75, "#8fe08a", -.15, .72)
+    k.box(.66, .92, .07, "#2b2646", 3.25, y, -3, { r: [-.12, -.25, 0] }).box(.52, .68, .02, "#fff", 3.24, y + .16, -2.955, { r: [-.12, -.25, 0], flat: true })
+    for (const [q, l] of [[.6, .36], [.48, .4], [.38, .4], [.28, .26]]) k.box(l, .035, .01, INK, 3.24, y + q, -2.93 - q * .02, { r: [-.12, -.25, 0], flat: true })
+    k.cyl(.14, .12, .28, "#f0714d", -1.65, y, -2.6).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", -1.82, y + .14, -2.6)
+    // pencils and paper by the easel
+    k.box(.7, .75, .6, "#d9a066", 4.75, 0, -4.7).box(.5, .04, .4, "#fff", 4.75, .75, -4.7).cyl(.12, .1, .26, "#58c4bf", 4.95, .79, -4.75)
+    lamp(k, -3.6, "#ffc13b"); lamp(k, 1.4, "#ffc13b")
   },
-  limbo(k) {
-    k.box(W, H, .3, "limbo", 0, 0, -DEPTH - .15)
-    k.box(1.5, 2.9, .2, "#fff", 4.05, 1.3, -5, { r: [0, 0, .06] }).box(1.15, 2.5, .1, INK, 4.05, 1.4, -4.9, { r: [0, 0, .06] }) // a door to nowhere
-    const cloud = (x: number, y: number, z: number, s: number) => { for (const [dx, r] of [[-1, .55], [-.35, .8], [.45, .7], [1.1, .5]]) k.ball(r * s, "limboF", x + dx * s, y, z, { s: [1.25, .7, .7] }) }
-    cloud(-5.5, .05, -3.8, 1.2); cloud(-2.2, .05, -4.3, 1.3); cloud(1.6, .05, -4, 1.3); cloud(5.2, .05, -3.8, 1.3); cloud(-4, .05, -1, 1); cloud(0, .05, -.8, 1.1); cloud(4, .05, -1, 1)
-    cloud(-5.3, 4.7, -4.8, .6); cloud(4.8, 4.9, -4.8, .7)
+  // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
+  archive(k) {
+    wall(k, "archive", "archiveF")
+    k.box(13.2, .14, .95, "#d9a066", 0, 4.5, -4.95); for (const x of [-6, -3, 0, 3, 6]) k.box(.12, .4, .7, "#8a5a3c", x, 4.1, -5.05)
+    const colors = ["#f7d79a", "#58c4bf", "#f7d79a", "#ff9ec4", "#8d7fd6", "#f7d79a", "#8fc457", "#58c4bf"]
+    ;[-6, -4.95, -3.9, -1.9, -.85, 1.6, 2.65, 5.6].forEach((x, i) => k.box(.92, .72, .75, colors[i], x, 4.64, -4.9).box(.98, .16, .8, colors[i], x, 5.3, -4.9).box(.42, .22, .02, "#fff", x, 4.85, -4.5))
+    for (let i = 0; i < 5; i++) k.box(.16, .85 - (i % 3) * .1, .6, ["#f0714d", "#fff", "#8d7fd6", "#ffc13b", "#58c4bf"][i], 3.75 + i * .18, 4.64, -4.9)
+    // living room: the Kindle hangs over the sideboard, and its robot vacuum is out
+    k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35).cyl(.18, .14, .3, "#fff", -6.2, 1.1, -4.7).ball(.3, "#3f9a5c", -6.2, 1.6, -4.7)
+    k.cyl(.6, .6, .2, "#2b2646", -5.2, .03, -2.2).cyl(.2, .2, .05, "#8fe08a", -5.2, .23, -2.2).box(.6, .1, .06, "#c9cde0", -5.2, .08, -1.6)
+    // games: a rug, a TV and a controller
+    k.blob(1.6, .95, "#ff9ec4", -2.75, 0, -2.2).box(2.1, 1.3, .12, "#2b2646", -2.6, 2.3, -5.3)
+    k.screen(1.94, 1.14, -2.6, 2.38, -5.23, (c, w, h) => {
+      c.fillStyle = "#5b4a45"; c.fillRect(0, 0, w, h); c.fillStyle = "#8a7468"; c.fillRect(w * .09, h * .14, w * .82, h * .72)
+      const px = h / 22, row = (x: number, y: number, bits: string[], q: string) => { c.fillStyle = q; bits.forEach((r, j) => [...r].forEach((b, i) => { if (b === "1") c.fillRect(x + i * px, y + j * px, px + .5, px + .5) })) }
+      for (const i of [0, 1, 2]) row(w * .03 + i * px * 7, h * .02, ["01010", "11111", "01110", "00100"], "#d97264")
+    })
+    k.box(.5, .12, .3, "#c9cde0", -1.6, .03, -1.5, { r: [0, .4, 0] }).ball(.05, "#e2483d", -1.5, .17, -1.45)
+    // a desk for money and work things
+    k.box(4.9, .16, 1.5, "#f7e3b5", 1.45, 1.2, -3.1); for (const x of [-.85, 3.75]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)
+    k.box(1.1, 1.05, 1, "#8b8fa8", .1, .05, -3.2).box(.9, .85, .05, "#c9cde0", .1, .15, -2.67).cyl(.17, .17, .07, "#fff", .1, .5, -2.6, { r: [Math.PI / 2, 0, 0] })
+    k.box(.75, .06, .55, "#58c4bf", 1.45, 1.36, -2.75, { r: [0, .2, 0] })
+    k.cyl(.4, .4, .12, "#f0714d", 2.5, .85, -2.1).cyl(.05, .05, .7, INK, 2.5, .15, -2.1, { flat: true }).cyl(.38, .42, .1, "#2b2646", 2.5, .03, -2.1)
+    // sport: weights under the workout calendar
+    k.box(1.9, .1, 1.4, "#58c4bf", 5.4, 0, -2.6).box(1.9, .7, .5, "#2b2646", 5.45, 0, -4.7)
+    const bell = (x: number, y: number, z: number, q: string) => k.cyl(.05, .05, .6, "#8b8fa8", x, y - .3, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x - .28, y - .085, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x + .28, y - .085, z, { r: [0, 0, Math.PI / 2] })
+    bell(5, .89, -4.65, "#f0714d"); bell(5.95, .89, -4.65, "#ffc13b"); bell(5.1, .3, -2.4, "#8d7fd6")
+    k.ball(.3, "#e2483d", 6, .4, -2.7).add(new T.TorusGeometry(.17, .045, 6, 14), "#e2483d", 6, .75, -2.7)
   },
   graveyard(k) {
     k.box(W, H, .3, "grave", 0, 0, -DEPTH - .15).box(W, .05, DEPTH, "graveF", 0, -.03, -DEPTH / 2, { flat: true })

@@ -16,7 +16,7 @@ const item = floor?.items.find((i) => i.note === note.id)
     <Head title={`${note.data.title} · Karen Galstyan`} description={item?.blurb} />
   </head>
   <body class="note" data-floor={floor?.id ?? "office"}>
-    <header><a href={item ? `/#${item.id}` : "/"}>Back to {floor?.id === "limbo" ? "Limbo" : `the ${floor?.name.toLowerCase() ?? "house"}`}</a></header>
+    <header><a href={item ? `/#${item.id}` : "/"}>Back to the {floor?.name.toLowerCase() ?? "house"}</a></header>
     <main><h1>{note.data.title}</h1><Content /></main>
   </body>
 </html>

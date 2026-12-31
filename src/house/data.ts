@@ -1,10 +1,10 @@
 // What stands where. A note's tag picks its floor; this file adds the object and the short text.
-export type Floor = "hall" | "office" | "workshop" | "limbo" | "graveyard"
+export type Floor = "hall" | "office" | "workshop" | "archive" | "graveyard"
 export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: string }[] = [
   { id: "hall", no: "3", name: "Showcase", line: "Projects that earn money.", tag: "earning" },
   { id: "office", no: "2", name: "Workplace", line: "What I led at work.", },
   { id: "workshop", no: "1", name: "Workshop", line: "Still being built.", tag: "ongoing" },
-  { id: "limbo", no: "-1", name: "Limbo", line: "Finished and working. Not a business.", tag: "done" },
+  { id: "archive", no: "-1", name: "Archive", line: "Finished and in use. Not a business.", tag: "done" },
   { id: "graveyard", no: "-2", name: "Graveyard", line: "They had a good run.", tag: "dead" },
 ]
 export interface Item {
@@ -19,16 +19,18 @@ export const ITEMS: Item[] = [
 
   { id: "compass", name: "Compass", floor: "office", role: "Product Manager, 2026 to now", blurb: "Bringing the Android app of the largest US residential brokerage level with iOS.",
     points: ["Closed a 4-year feature gap in under a year: all 32 features, on schedule", "Raised Android feature adoption from about 30% to 80% of iOS levels", "Led 5 Android teams in parallel, up to 24 engineers"] },
-  { id: "trilogy", name: "TeachTap & Athena", floor: "office", role: "Technical Product Manager, Trilogy, 2024 to 2025", blurb: "A test-prep app for students, then a learning platform for schools.",
+  { id: "trilogy", name: "TeachTap & Athena", floor: "office", role: "Technical Product Manager, Trilogy, 2024 to 2025", blurb: "A test-prep app with historical figures as AI teachers, then a learning platform for schools.",
     points: ["Owned AP and SAT test prep in an app with 120K+ downloads and 4.5 stars", "Shipped the AP curriculum to the first school pilot, where students finished courses 4x faster", "Automated about 80% of documentation, ticketing and testing with LLM workflows"] },
-  { id: "mythrill", name: "Mythrill", floor: "office", role: "First Product Manager, Forgefiction, 2022 to 2023", blurb: "A reading app for fantasy and sci-fi.",
+  { id: "mythrill", name: "Mythrill", floor: "office", role: "First Product Manager, Forgefiction, 2022 to 2023", blurb: "A reading app for fantasy and sci-fi stories, with new chapters every day.",
     points: ["Raised activation from 15% to 50% with a new onboarding", "New chapters daily with AI translation and speech: 3x retention, 2x revenue", "Built the web platform where authors and editors publish on their own"] },
   { id: "picsart", name: "Picsart, product", floor: "office", role: "Product Manager, 2019 to 2022", blurb: "Content discovery and notifications in an app with about 100M monthly users.",
     points: ["Grew the library of reusable stickers and images 5x", "Premium editor features that grew revenue by 5%, about $5M", "Launched the Shutterstock integration and managed the one with Pinterest"] },
   { id: "picsartdev", name: "Picsart, Android", floor: "office", role: "Android Developer, 2016 to 2019", blurb: "The video editor and the standalone apps Fonty and Animator, used by millions.",
     points: ["Shipped features end to end in Java and Kotlin", "Owned Play Store releases for the standalone apps"] },
 
-  { id: "grocery", pic: "grocery", name: "Grocery Agent", floor: "workshop", note: "Projects/Grocery-agent/Grocery-Agent", blurb: "An AI agent that does our weekly groceries. We only decide what to cook." },
+  { id: "i2next", name: "I2 Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
+  { id: "familytree", name: "Family tree", floor: "workshop", blurb: "Our family's history and old photos in one place. More soon." },
+  { id: "interior", name: "Interior design", floor: "workshop", blurb: "An apartment you can walk through in 3D. More soon." },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
 
   { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard", blurb: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum." },
@@ -38,4 +40,5 @@ export const ITEMS: Item[] = [
   { id: "slack", pic: "slack", name: "Phantom Slack", note: "Projects/App-that-makes-a-Slack-notification-sound-at-random-intervals", blurb: "Plays the Slack sound at random moments. Built for a Halloween costume." },
 
   { id: "minis", pic: "minis", name: "Paper Minis", floor: "graveyard", note: "Projects/Printable-minis/Paper-minis", blurb: "Printable miniatures for tabletop games. Killed by AI image generators that got good enough on their own." },
+  { id: "grocery", pic: "grocery", name: "Grocery Agent", floor: "graveyard", note: "Projects/Grocery-agent/Grocery-Agent", blurb: "An AI agent that did our weekly groceries. A fun experiment, until AI agents could do it on their own, with no wrapper needed." },
 ]

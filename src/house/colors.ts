@@ -2,7 +2,7 @@
 // Names are walls and big surfaces; hex keys recolour the objects in models.ts.
 export const INK = "#2a2d42"
 const C: Record<string, string> = {
-  hall: "#f8dc98", hallF: "#fbf1d8", office: "#c5d6f6", officeF: "#e9effb", workshop: "#f4bfa6", workshopF: "#dfb08f", limbo: "#cfc2f0", limboF: "#f3efff", grave: "#56766a", graveF: "#86a68c",
+  hall: "#f8dc98", hallF: "#fbf1d8", office: "#c5d6f6", officeF: "#e9effb", workshop: "#f4bfa6", workshopF: "#dfb08f", archive: "#cfc2f0", archiveF: "#f3efff", grave: "#56766a", graveF: "#86a68c",
   shell: "#ffffff", under: "#9397b3", roof: "#5f7fc2", earth: "#cdbfb6", stone: "#b9a89e", grass: "#a9c79d", tree: "#8fb58a",
   sun: "#ffd257", sunRay: "#ffb648", moon: "#9fa9d3", crater: "#838ec0",
   "#ffc13b": "#f2c768", "#ffd97a": "#f8e0a4", "#f0714d": "#e0876a", "#58c4bf": "#86b3cf", "#d8413f": "#cf6b62", "#e2483d": "#d97264", "#8fc457": "#a5c383", "#8fe08a": "#a4d1a2", "#8d7fd6": "#9384cf", "#b3a8e6": "#c1b5ea", "#ff9ec4": "#f3bccb",
