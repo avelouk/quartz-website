@@ -1,6 +1,9 @@
 // The 2D look: flat colour in three tones, pen hatching in the shade, and a thick ink outline.
 // Everything in one Kit becomes 3 draw calls (fill, outline, pen lines), however many shapes it has.
 import * as T from "three"
+import { LineMaterial } from "three/addons/lines/LineMaterial.js"
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js"
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 
 import { INK, paint } from "./colors"
@@ -8,20 +11,24 @@ import { INK, paint } from "./colors"
 export { INK }
 export const onPicture = { fn: () => {} } // redraw when a picture arrives
 const loader = new T.TextureLoader()
-export const uniforms = { dpr: { value: 1 }, px: { value: 0.01 }, width: { value: 3 } }
+export const uniforms = { dpr: { value: 1 }, px: { value: 0.01 }, width: { value: 1.8 } }
 
 /** Set by the sky every frame. */
 export const light = {
-  dpr: uniforms.dpr, outside: { value: new T.Color(1, 1, 1) }, inside: { value: new T.Color(1, 1, 1) }, glass: { value: new T.Color("#dcebfb") },
+  dpr: uniforms.dpr, outside: { value: new T.Color(1, 1, 1) }, inside: { value: new T.Color(1, 1, 1) }, glass: { value: new T.Color("#dcebfb") }, night: { value: 0 },
   dir: { value: new T.Vector3(-.45, .75, .6).normalize() },
 }
 const fillWith = (tint: { value: T.Color }, dir: { value: T.Vector3 }) => new T.ShaderMaterial({
-  uniforms: { dpr: uniforms.dpr, tint, dir, glass: light.glass }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  uniforms: { dpr: uniforms.dpr, tint, dir, glass: light.glass, outside: light.outside, night: light.night }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   vertexShader: `attribute vec3 color; varying vec3 c; varying vec3 n;
     void main(){ c=color; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `varying vec3 c; varying vec3 n; uniform float dpr; uniform vec3 tint; uniform vec3 dir; uniform vec3 glass;
+  fragmentShader: `varying vec3 c; varying vec3 n; uniform float dpr; uniform vec3 tint; uniform vec3 dir; uniform vec3 glass; uniform vec3 outside; uniform float night;
     void main(){
-      vec3 base = c.r<0. ? glass : c*tint;
+      vec3 base=c*tint;
+      if(c.r<0.){
+        vec3 city=mix(vec3(.33,.44,.74),vec3(.56,.69,.92),c.g)*outside;
+        base = c.r>-1.5 ? glass : c.r>-2.5 ? city : mix(vec3(.5,.62,.88)*outside,vec3(1.,.72,.3),smoothstep(c.g-.06,c.g+.06,night));
+      }
       float l=dot(normalize(n),dir);
       vec3 shade=base*vec3(.68,.62,.8);
       // round things get crisp bands of shade; a flat wall is one tone, so it fades from one to the next as the sun moves
@@ -52,24 +59,28 @@ const hull = new T.ShaderMaterial({
   uniforms: { ...uniforms, ink: { value: new T.Color(INK) } }, side: T.BackSide,
   vertexShader: `attribute vec3 out3; uniform float px; uniform float width;
     void main(){ vec4 v=modelViewMatrix*vec4(position,1.);
-      float wob=1.+.35*sin(position.x*2.3+position.y*3.1+position.z*1.7);
+      float wob=1.+.1*sin(position.x*2.3+position.y*3.1+position.z*1.7);
       v.xyz+=normalMatrix*out3*(-v.z)*px*width*wob; gl_Position=projectionMatrix*v;
       if(dot(out3,out3)<.01) gl_Position=vec4(0.,0.,2.,1.); /* flat shapes have no outline */ }`,
   fragmentShader: `uniform vec3 ink; void main(){ gl_FragColor=vec4(ink,1.);
     #include <colorspace_fragment>
   }`,
 })
-const pen = new T.LineBasicMaterial({ color: INK })
+/** The lines inside a shape: thinner than its outline, and as wide on every screen. */
+export const pen = new LineMaterial({ color: INK, linewidth: 1 })
 
 type V3 = [number, number, number]
-export interface Opt { r?: V3; s?: V3 | number; flat?: boolean }
+export interface Opt { r?: V3; s?: V3 | number; flat?: boolean; thin?: boolean }
+type Pt = [number, number]
 
 export class Kit {
   private fills: T.BufferGeometry[] = []
   private lines: T.BufferGeometry[] = []
+  private inked: T.BufferGeometry[] = [] // the fills that have a thick outline
   private pics: T.Mesh[] = []
   private shadows: T.BufferGeometry[] = []
-  /** Any geometry, centred on x, y, z. `flat` leaves out the ink. */
+  /** Any geometry, centred on x, y, z. `flat` leaves out the ink, `thin` only the thick outline.
+   *  Colours that follow the sky: "glass", "city:shade" and "lit:when" (a window whose lamp comes on when the night is that far along, 0 to 1). */
   add(geo: T.BufferGeometry, color: string, x: number, y: number, z: number, o: Opt = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone()
     g.deleteAttribute("uv")
@@ -78,19 +89,25 @@ export class Kit {
       typeof s === "number" ? new T.Vector3(s, s, s) : new T.Vector3(...s))
     g.applyMatrix4(m)
     const n = g.attributes.position.count, pos = g.attributes.position, nor = g.attributes.normal
-    const c = color === "glass" ? { r: -1, g: 0, b: 0 } : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
-    const sums = new Map<string, T.Vector3>()
+    const [live, amount] = color.split(":")
+    const c = live === "glass" ? { r: -1, g: 0, b: 0 } : live === "city" ? { r: -2, g: +amount, b: 0 } : live === "lit" ? { r: -3, g: +amount, b: 0 } : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
+    const sides = new Map<string, T.Vector3[]>() // the directions of the faces that meet in each corner
     const key = (i: number) => `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`
     for (let i = 0; i < n; i++) {
       col.set([c.r, c.g, c.b], i * 3)
-      if (o.flat) continue
-      const k = key(i), v = sums.get(k) ?? new T.Vector3()
-      sums.set(k, v.add(new T.Vector3().fromBufferAttribute(nor, i)))
+      if (o.flat || o.thin) continue
+      const k = key(i), l = sides.get(k) ?? [], v = new T.Vector3().fromBufferAttribute(nor, i).normalize()
+      if (!l.some((q) => q.dot(v) > .999)) l.push(v)
+      sides.set(k, l)
     }
-    if (!o.flat) for (let i = 0; i < n; i++) { const v = sums.get(key(i))!.clone().normalize(); out.set([v.x, v.y, v.z], i * 3) }
+    // Push every corner out so that all its faces move the same distance. The outline is then equally thick around boxes, thin bars and balls.
+    const push = new Map<string, T.Vector3>()
+    for (const [k, l] of sides) { const v = l.reduce((a, b) => a.add(b), new T.Vector3()).normalize(); push.set(k, v.divideScalar(Math.max(.5, Math.min(...l.map((q) => q.dot(v)))))) }
+    if (!o.flat && !o.thin) for (let i = 0; i < n; i++) { const v = push.get(key(i))!; out.set([v.x, v.y, v.z], i * 3) }
     g.setAttribute("color", new T.BufferAttribute(col, 3))
     g.setAttribute("out3", new T.BufferAttribute(out, 3))
     this.fills.push(g)
+    if (!o.flat && !o.thin) this.inked.push(g)
     if (!o.flat) { const e = new T.EdgesGeometry(g, 35); this.lines.push(e) }
     return this
   }
@@ -99,15 +116,17 @@ export class Kit {
     return this.add(new T.BoxGeometry(w, h, d), color, x, y + h / 2, z, o)
   }
   /** Cylinder or cone standing on y. */
-  cyl(rTop: number, rBottom: number, h: number, color: string, x: number, y: number, z: number, o?: Opt, seg = 14) {
+  cyl(rTop: number, rBottom: number, h: number, color: string, x: number, y: number, z: number, o?: Opt, seg = 24) {
     return this.add(new T.CylinderGeometry(rTop, rBottom, h, seg), color, x, y + h / 2, z, o)
   }
   ball(r: number, color: string, x: number, y: number, z: number, o?: Opt) {
-    return this.add(new T.SphereGeometry(r, 14, 10), color, x, y, z, o)
+    return this.add(new T.SphereGeometry(r, 20, 14), color, x, y, z, o)
   }
   /** Flat shape cut out of thick card, standing on y = 0 of the shape. */
-  card(pts: [number, number][], depth: number, color: string, x: number, y: number, z: number, o?: Opt) {
-    const g = new T.ExtrudeGeometry(new T.Shape(pts.map((p) => new T.Vector2(...p))), { depth, bevelEnabled: false })
+  card(pts: Pt[], depth: number, color: string, x: number, y: number, z: number, o: Opt & { holes?: Pt[][] } = {}) {
+    const shape = new T.Shape(pts.map((p) => new T.Vector2(...p)))
+    shape.holes = (o.holes ?? []).map((h) => new T.Path(h.map((p) => new T.Vector2(...p))))
+    const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: false })
     return this.add(g, color, x, y, z, o)
   }
   /** A real picture from public/house. `disc` cuts it round. */
@@ -121,14 +140,14 @@ export class Kit {
     return this
   }
   /** A screen or sign drawn with canvas commands. `images` are files from public/house; it is drawn again when they and the font arrive. */
-  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[] } = {}) {
-    const el = document.createElement("canvas"); el.width = w * 240; el.height = h * 240
+  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[]; px?: number; clear?: boolean } = {}) {
+    const el = document.createElement("canvas"); el.width = Math.round(w * (o.px ?? 240)); el.height = Math.round(h * (o.px ?? 240))
     const map = new T.CanvasTexture(el); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8
     const images = (o.images ?? []).map((f) => { const i = new Image(); i.src = `/house/${f}`; return i })
     const c = el.getContext("2d")!, again = () => { draw(c, el.width, el.height, images); map.needsUpdate = true; onPicture.fn() }
     draw(c, el.width, el.height, images)
     Promise.allSettled([document.fonts.load('700 20px "Google Sans Flex Variable"'), ...images.map((i) => i.decode())]).then(again)
-    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }))
+    const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: !!o.clear }))
     m.material.color = light.inside.value
     m.position.set(x, y + h / 2, z); m.rotation.set(...(o.r ?? [0, 0, 0]))
     this.pics.push(m)
@@ -149,11 +168,12 @@ export class Kit {
   build(where: keyof typeof fills = "inside") {
     const g = new T.Group()
     const f = mergeGeometries(this.fills)
-    g.add(new T.Mesh(f, hull), new T.Mesh(f, fills[where]))
-    if (this.lines.length) g.add(new T.LineSegments(mergeGeometries(this.lines), pen))
+    if (this.inked.length) g.add(new T.Mesh(mergeGeometries(this.inked), hull))
+    g.add(new T.Mesh(f, fills[where]))
+    if (this.lines.length) g.add(new LineSegments2(new LineSegmentsGeometry().setPositions(mergeGeometries(this.lines).attributes.position.array as Float32Array), pen))
     if (this.shadows.length) g.add(new T.Mesh(mergeGeometries(this.shadows), shadowInk))
     if (this.pics.length) g.add(...this.pics)
-    this.shadows = []; this.fills = []; this.lines = []; this.pics = []
+    this.shadows = []; this.inked = []; this.fills = []; this.lines = []; this.pics = []
     return g
   }
 }

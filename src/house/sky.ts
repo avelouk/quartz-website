@@ -84,6 +84,7 @@ export class Sky {
     ;[this.top, this.low, light.outside.value, light.inside.value].forEach((c, j) => c.copy(a.c[j]).lerp(b.c[j], f))
     light.glass.value.copy(this.top).lerp(this.low, .6)
     this.stars = lerp(a.s, b.s, f)
+    light.night.value = this.stars
     this.dots.uniforms.o.value = this.stars; this.dots.uniforms.t.value = now / 1000
     const s = (this.phase % .5) * 2
     this.sun.visible = !this.night; this.moon.visible = this.night

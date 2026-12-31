@@ -1,6 +1,6 @@
 import * as T from "three"
 import { paint } from "./colors"
-import { Kit, light, onPicture, uniforms } from "./ink"
+import { Kit, light, onPicture, pen, uniforms } from "./ink"
 import { Sky } from "./sky"
 import { DEPTH, H, MODELS, PLACES, ROOMS, STEP, W } from "./models"
 
@@ -135,7 +135,8 @@ export function start() {
       want.set(sel.home.x + (wide ? Math.min(432, vw) * wpp / 2 : 0), floorY(sel.floor) + sel.home.y + sel.top / 2 + (desk ? (wide ? -.6 : -.85) : .2) - (wide ? 0 : vh * .27 * wpp), zoom / (2 * TAN) + sel.home.z)
     }
     sky.frame(outX, outY, hOut, gy, vw, vh, wide && vh <= 512 ? introRight / vw + .07 : 0, wide ? 0 : introEnd - 22)
-    uniforms.width.value = T.MathUtils.lerp(1.1, 2.6, o)
+    const ink = clamp(vh / 700, .6, 1) // small screens get finer lines
+    uniforms.width.value = T.MathUtils.lerp(.8, 1.9 * ink, o); pen.linewidth = T.MathUtils.lerp(.5, 1.1 * ink, o)
     const at = s < .5 ? -1 : Math.round(s) - 1
     if (at !== active) {
       active = at

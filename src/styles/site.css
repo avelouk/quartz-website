@@ -58,7 +58,7 @@ html:has(.home) { scrollbar-width: none; }
 @keyframes in { from { translate: 2rem 0; opacity: 0 } }
 .panel h2 { font-size: 2rem; margin: .1rem 5.5rem 1.25rem 0; outline: none; }
 .panel img { display: block; width: 100%; max-height: 17rem; object-fit: contain; background: var(--c); border-radius: 20px; padding: 1rem; margin-bottom: 1.25rem; }
-.panel .role { font-weight: 500; color: var(--on); margin: 0 0 .75rem; } .panel ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.panel .date { color: var(--soft); font-size: .95rem; margin: -.95rem 0 1.1rem; } .panel .role { font-weight: 500; color: var(--on); margin: 0 0 .75rem; } .panel ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
 .panel li { background: var(--c); border-radius: 6px; padding: .8rem 1rem; line-height: 1.45; } .panel li:first-child { border-radius: 20px 20px 6px 6px; } .panel li:last-child { border-radius: 6px 6px 20px 20px; }
 .close { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--c); color: var(--on); border: 0; border-radius: 99px; padding: .45rem 1.1rem; font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.5rem 0 0; }

@@ -6,7 +6,7 @@ const floors = await house()
 ---
 <html lang="en">
   <head>
-    <Head title="Karen Galstyan" description="Karen Galstyan, product manager and former Android engineer. A house of projects: showcase, workplace, workshop, archive and graveyard." />
+    <Head title="Avelouk · Karen Galstyan" description="Avelouk is the handle Karen Galstyan, product manager and former Android engineer, uses to publish personal projects. A house of projects: showcase, workplace, workshop, archive and graveyard." />
     <script is:inline>document.documentElement.classList.add("js")</script>
   </head>
   <body class="home">
@@ -14,8 +14,8 @@ const floors = await house()
     <div class="edge up" aria-hidden="true"></div><div class="edge down" aria-hidden="true"></div>
     <main>
       <header class="intro">
-        <h1>Karen Galstyan</h1>
-        <p>Product manager and former Android engineer. This house holds the products I led at work and the ones I build myself.</p>
+        <h1>Avelouk</h1>
+        <p>I'm Karen Galstyan, a product manager and former Android engineer. Avelouk is the handle I use to publish my personal projects. They live in this house, along with the products I led at work.</p>
         <p class="links"><a href="/assets/Karen_Galstyan_resume.pdf">Resume</a> <a href="https://github.com/avelouk">GitHub</a> <a href="https://www.linkedin.com/in/karengalstyan/">LinkedIn</a></p>
         <button class="enter" type="button">Go inside</button>
       </header>
@@ -27,6 +27,7 @@ const floors = await house()
               <li>
                 <a class="tag" href={it.href ?? `#${it.id}`} data-id={it.id}>{it.name}</a>
                 <div class="detail" id={`d-${it.id}`}>
+                  {it.updated && <p class="date">Last updated <time datetime={it.updated}>{new Date(it.updated).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}</time></p>}
                   {it.pic && <img src={`/house/${it.pic}.webp`} alt="" loading="lazy" />}
                   {it.role && <p class="role">{it.role}</p>}
                   <p>{it.blurb}</p>

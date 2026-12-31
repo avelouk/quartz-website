@@ -11,6 +11,13 @@ const changed = (file: string) => {
   try { const d = execFileSync("git", ["log", "-1", "--format=%cI", "--", path.basename(file)], { cwd: path.dirname(file), encoding: "utf8" }).trim(); if (d) return new Date(d) } catch {}
   return fs.statSync(file).mtime
 }
+/** The day the text itself last changed. Moving the file or touching a line or two (a tag, a link) doesn't count. */
+const edited = (file: string) => {
+  try {
+    const log = execFileSync("git", ["log", "--follow", "--numstat", "--format=@%cs", "--", path.basename(file)], { cwd: path.dirname(file), encoding: "utf8" })
+    for (const part of log.split("@").slice(1)) { const [day, ...rest] = part.trim().split("\n"), m = rest.join("").match(/^(\d+)\t(\d+)/); if (m && +m[1] + +m[2] > 2) return day }
+  } catch {}
+}
 /** "a, b" or a list, as Quartz accepts both */
 const list = (v: unknown): string[] => (v == null ? [] : Array.isArray(v) ? v : String(v).split(",")).filter((x) => x != null).map((x) => String(x).trim()).filter(Boolean)
 const anchor = (h: string) => "#" + h.replace(/^#+/, "").trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-")
@@ -54,7 +61,7 @@ export function vault(): Loader {
           const tags = [...new Set(list(n.data.tags ?? n.data.tag))]
           const rendered = await renderMarkdown(convert(n.content))
           rendered.html = rendered.html.replace(/<a href="https?:\/\/(?!avelouk\.com)/g, (m) => m.replace("<a ", '<a target="_blank" rel="noopener" '))
-          store.set({ id: n.slug, data: { title: String(n.data.title ?? n.name), tags, changed: changed(n.file) }, rendered })
+          store.set({ id: n.slug, data: { title: String(n.data.title ?? n.name), tags, changed: changed(n.file), edited: edited(n.file) }, rendered })
           for (const a of list(n.data.aliases ?? n.data.alias)) redirects.set("/" + path.posix.join(path.posix.dirname(n.slug), slugify(a)), "/" + n.slug)
           if (typeof n.data.permalink === "string") redirects.set("/" + n.data.permalink.replace(/^\//, ""), "/" + n.slug)
           // Quartz had a page per folder and per tag; those addresses now lead to the house

@@ -1,12 +1,41 @@
 // Placeholder models, all built from simple shapes. Each one stands on y = 0 and faces the viewer (+z).
 // To swap in a Blender model later, replace the function for that id.
 import * as T from "three"
+import { paint } from "./colors"
 import { INK, Kit } from "./ink"
 
 const D = 0 // the objects of the workplace stand on the long desk
 const phone = (k: Kit, x: number, y: number, z: number, screen: string, tilt: number, s = 1) => {
   k.box(.62 * s, 1.15 * s, .1, "#2b2646", x, y, z, { r: [0, tilt, 0] })
   k.box(.5 * s, .95 * s, .02, screen, x + Math.sin(tilt) * .06, y + .1 * s, z + .06, { r: [0, tilt, 0], flat: true })
+}
+/** A phone or tablet with rounded corners and something drawn on its screen. `cam` is where the camera sits, as on iPhone ("pill") or Android ("dot"). */
+type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void
+const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "") => {
+  const R = .08, body: [number, number][] = [[1, 0, 0], [1, 1, 90], [0, 1, 180], [0, 0, 270]].flatMap(([a, b, from]) => [-90, -60, -30, 0].map((e): [number, number] => { const q = (from + e) * Math.PI / 180; return [(a ? w / 2 - R : R - w / 2) + Math.cos(q) * R, (b ? h - R : R) + Math.sin(q) * R] }))
+  k.card(body, .07, "#2b2646", x, y, z, { r: [0, turn, 0] })
+  k.screen(w - .07, h - .07, x + Math.sin(turn) * .08, y + .035, z + Math.cos(turn) * .08, (c, a, b) => {
+    c.clearRect(0, 0, a, b); c.save(); c.beginPath(); c.roundRect(0, 0, a, b, a * .07); c.clip(); draw(c, a, b); c.restore()
+    c.fillStyle = "#23263a"; if (cam) { c.beginPath(); if (cam === "pill") c.roundRect(a * .36, b * .025, a * .28, b * .035, b); else c.arc(a / 2, b * .045, a * .035, 0, 7); c.fill() }
+  }, { r: [0, turn, 0], clear: true, px: 420 })
+}
+const fill = (c: CanvasRenderingContext2D, q: string, x: number, y: number, w: number, h: number, round = 0) => { c.fillStyle = q; c.beginPath(); c.roundRect(x, y, w, h, round); c.fill() }
+const dot = (c: CanvasRenderingContext2D, q: string, x: number, y: number, r: number) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
+const poly = (c: CanvasRenderingContext2D, q: string, pts: number[][]) => { c.fillStyle = q; c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.closePath(); c.fill() }
+const label = (c: CanvasRenderingContext2D, q: string, text: string, x: number, y: number, size: number, font = '"Google Sans Flex Variable", sans-serif', align: CanvasTextAlign = "center") => { c.fillStyle = q; c.font = `700 ${size}px ${font}`; c.textAlign = align; c.textBaseline = "middle"; c.fillText(text, x, y) }
+/** Sunset over mountains: the photo in the editor. */
+const photo = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip()
+  fill(c, "#f7c0b4", x, y, w, h); fill(c, "#f9d9b0", x, y + h * .4, w, h * .6); dot(c, "#f2c768", x + w * .56, y + h * .46, h * .17)
+  poly(c, "#a99bdc", [[x, y + h * .75], [x + w * .22, y + h * .4], [x + w * .42, y + h * .7], [x + w * .7, y + h * .34], [x + w, y + h * .72], [x + w, y + h], [x, y + h]])
+  fill(c, "#7f9fd6", x, y + h * .78, w, h * .3); c.restore()
+}
+/** The home app: a listing with its photo, price and button. */
+const listing: Draw = (c, w, h) => {
+  fill(c, "#ffffff", 0, 0, w, h); fill(c, "#cfe0f7", 0, 0, w, h * .47); fill(c, "#a5c383", 0, h * .39, w, h * .08)
+  fill(c, "#fff", w * .27, h * .24, w * .46, h * .17); poly(c, "#5f7fc2", [[w * .2, h * .25], [w * .5, h * .12], [w * .8, h * .25]]); fill(c, "#e0876a", w * .45, h * .31, w * .1, h * .1)
+  label(c, "#23263a", "$850K", w * .08, h * .56, h * .085, undefined, "left"); fill(c, "#c9cde0", w * .08, h * .64, w * .7, h * .03, 9); fill(c, "#c9cde0", w * .08, h * .7, w * .5, h * .03, 9)
+  fill(c, "#23263a", w * .08, h * .81, w * .84, h * .11, h); label(c, "#fff", "Tour", w / 2, h * .868, h * .055)
 }
 const star = (n: number, r1: number, r2: number): [number, number][] => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI / 2 + (i / n) * Math.PI, r = i % 2 ? r1 : r2; return [Math.cos(a) * r, Math.sin(a) * r] })
 const heart: [number, number][] = [[0, -.24], [.26, .02], [.27, .16], [.18, .25], [.07, .23], [0, .13], [-.07, .23], [-.18, .25], [-.27, .16], [-.26, .02]]
@@ -47,6 +76,42 @@ const game = (c: CanvasRenderingContext2D, w: number, h: number) => {
   for (let i = 0; i < 8; i++) { box(i === 2 ? "#ffe9a3" : "#4c5f96", 3 + i * 7, 51, 6, 6); box(["#c9cde0", "#8a5a3c", "#f2c768", "#7fb069", "#d97264", "#9fe0e6", "#b98cf0", "#e8c7a2"][i], 5 + i * 7, 53, 2, 2) }
   for (let i = 0; i < 4; i++) sprite(c, px, 68 + i * 6.5, 51, ["r.r", "rrr", "rrr", ".r."].map((q) => q.replace(/(.)/g, "$1$1").slice(0, 5)), { r: i < 3 ? "#e2585a" : "#6b4a45" })
 }
+/** Dial, lens and lettering of a Garmin Instinct 2X, in the pixels of the app's store renders (center 800, 765; 1000 wide). The map is the app's real screen. */
+const dial = (c: CanvasRenderingContext2D, w: number, _: number, [map]: HTMLImageElement[]) => {
+  const pale = "#c3c8de", dark = "#2f3350", ring = (x: number, y: number, r: number, fill: string, line = 0) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); if (line) { c.lineWidth = line; c.strokeStyle = INK; c.stroke() } }
+  const text = (t: string, x: number, y: number, size: number, turn: number, fill: string) => { c.save(); c.translate(x, y); c.rotate(turn * Math.PI / 180); c.fillStyle = fill; c.font = `700 ${size}px "Google Sans Flex Variable", sans-serif`; c.fillText(t, 0, 0); c.restore() }
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, w); c.setTransform(w / 1000, 0, 0, w / 1000, -300 * w / 1000, -265 * w / 1000)
+  c.textAlign = "center"; c.textBaseline = "middle"; c.lineCap = "round"
+  ring(800, 765, 436, "#454a66", 9)
+  c.strokeStyle = "#5d6383"; c.lineWidth = 9 // the grip around the glass
+  for (let a = 0; a < 360; a += 5) { const q = a * Math.PI / 180, x = Math.cos(q), y = Math.sin(q); c.beginPath(); c.moveTo(800 + x * 396, 765 + y * 396); c.lineTo(800 + x * 414, 765 + y * 414); c.stroke() }
+  ring(800, 765, 376, dark, 8)
+  c.strokeStyle = pale; c.lineWidth = 5
+  for (const [a, b] of [[-122, -62], [-28, 14], [34, 50], [57, 123], [130, 146], [166, 174], [186, 193], [213, 230]]) { c.beginPath(); c.arc(800, 765, 346, a * Math.PI / 180, b * Math.PI / 180); c.stroke() }
+  text("LIGHT", 484, 628, 36, -66, pale); text("UP", 454, 765, 36, 90, pale); text("DOWN", 484, 906, 36, 66, pale); text("BACK", 1116, 906, 36, -66, pale); text("SOLAR", 800, 1080, 38, 0, pale)
+  text("CTRL", 402, 522, 40, -58, INK); text("MENU", 333, 765, 40, 90, INK); text("ABC", 402, 1008, 40, 58, INK); text("GPS", 1198, 522, 40, 58, INK); text("SET", 1198, 1008, 40, -58, INK)
+  // the screen: cut corners, and the round lens over the top right one
+  const glass = () => { c.beginPath(); [[668, 507], [1056, 507], [1056, 930], [944, 1035], [656, 1035], [542, 930], [542, 632]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath() }
+  const paper = "#e6ecd6", pixels = () => { c.imageSmoothingEnabled = false; if (map.naturalWidth) c.drawImage(map, 535, 507, 528, 528) }
+  c.save(); glass(); c.clip(); c.fillStyle = paper; c.fillRect(500, 480, 600, 600); pixels(); c.restore(); glass(); c.lineWidth = 7; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke()
+  ring(967, 600, 134, dark, 7); c.strokeStyle = pale; c.lineWidth = 6; for (const a of [0, 90, 180, 270]) { c.beginPath(); c.arc(967, 600, 112, (a - 28) * Math.PI / 180, (a + 28) * Math.PI / 180); c.stroke() }
+  ring(967, 600, 93, paper, 6); c.save(); c.beginPath(); c.arc(967, 600, 90, 0, 7); c.clip(); pixels(); c.restore()
+}
+/** The whole watch, `high` units tall, standing on y. */
+const watch = (k: Kit, high: number, y: number, px: number) => {
+  const u = high / 1310, at = (pts: [number, number][]) => pts.map(([a, b]): [number, number] => [(a - 800) * u, (1420 - b) * u]).reverse(), both = (half: [number, number][]) => at([...half, ...half.map(([a, b]): [number, number] => [1600 - a, b]).reverse()])
+  const d = (n: number) => n * u, cy = y + d(655)
+  k.card(both([[660, 112], [598, 172], [548, 330], [548, 1200], [585, 1330], [645, 1418]]), d(200), "#6a7090", 0, y, -d(110)) // strap
+  k.card(both([[545, 232], [482, 246], [432, 440], [420, 1090], [476, 1284], [545, 1298]]), d(150), "#454a66", 0, y, -d(90)) // case
+  k.box(d(230), d(76), d(20), "#454a66", 0, y + d(1150), d(92)).screen(d(210), d(60), 0, y + d(1158), d(104), words("#454a66", "#c3c8de", px * d(38), ["TORCH"]), { px })
+  for (const [q, w] of [[100, 405], [60, 355], [24, 310]]) k.box(d(w), d(7), d(4), INK, 0, y + d(q), d(91), { flat: true }) // ridges on the strap
+  for (const [a, w] of [[180, 150], [150, 105], [210, 105], [28, 105], [-28, 105]]) k.box(d(80), d(w), d(80), "#3a3e58", Math.cos(a * Math.PI / 180) * d(478), cy + Math.sin(a * Math.PI / 180) * d(478) - d(w / 2), -d(10), { r: [0, 0, (a > 90 ? a - 180 : a) * Math.PI / 180] })
+  // the bezel, with a gap for each screw
+  const rim = Array.from({ length: 180 }, (_, i): [number, number] => { const a = i * 2, near = Math.min(...[51, 129, 231, 309].map((q) => Math.abs(q - a))), e = near < 9 ? 446 : near < 13 ? 446 + (near - 9) * 13 : 498; return [Math.cos(a * Math.PI / 180) * d(e), Math.sin(a * Math.PI / 180) * d(e)] })
+  k.card(rim, d(70), "#8a90b0", 0, cy, d(70))
+  for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) k.add(new T.CylinderGeometry(d(36), d(36), d(40), 20), "#8a90b0", a * d(300), cy + b * d(375), d(90), { r: [Math.PI / 2, 0, 0] }).add(new T.CircleGeometry(d(17), 6), INK, a * d(300), cy + b * d(375), d(111), { flat: true })
+  k.screen(d(1000), d(1000), 0, cy - d(500), d(143), dial, { images: ["i2-screen.png"], px, clear: true })
+}
 /** Career, oldest first. The desk is one piece, and every company gets its own part of it. */
 const JOBS = [
   { years: "2016 – 2019", top: "#e8b87c" }, { years: "2019 – 2022", top: "#f3bccb" }, { years: "2022 – 2023", top: "#4b4468" }, { years: "2024 – 2025", top: "#d9a066" }, { years: "2026 – now", top: "#fff" },
@@ -80,79 +145,121 @@ const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, 
     c.beginPath(); c.arc(i * seg + .2 * u, y, .075 * u, 0, 7); c.fillStyle = ["#5cc9ce", "#d875c4", "#4b63e0", "#27a884", INK][i]; c.fill(); c.lineWidth = .025 * u; c.strokeStyle = INK; c.stroke()
   })
 }
-/** A round-topped shape, `r` half its width and `h` its straight part. */
-const vault = (r: number, h: number): [number, number][] => [[-r, 0], [r, 0], ...Array.from({ length: 17 }, (_, i): [number, number] => [Math.cos((i / 16) * Math.PI) * r, h + Math.sin((i / 16) * Math.PI) * r])]
+type Pt = [number, number]
+const arc = (r: number, from: number, to: number, n = 14): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const a = from + (i / n) * (to - from); return [Math.cos(a) * r, Math.sin(a) * r] })
 const arch: [number, number][] = [[-.8, 0], [.8, 0], [.8, 1.5], [.7, 1.85], [.42, 2.12], [0, 2.22], [-.42, 2.12], [-.7, 1.85], [-.8, 1.5]]
 
 export const MODELS: Record<string, (k: Kit) => unknown> = {
   i2maps(k) {
-    k.cyl(1.25, 1.4, .3, "#fff", 0, 0, 0).cyl(.85, .95, 1.2, "#fff", 0, .3, 0).cyl(1.1, 1.1, .2, "#fff", 0, 1.5, 0)
-    k.box(.62, .75, .16, "#3a3558", 0, 1.7, 0).box(.62, .75, .16, "#3a3558", 0, 3.5, 0)
-    k.add(new T.CylinderGeometry(.82, .82, .36, 20), "#4d4773", 0, 2.95, 0, { r: [Math.PI / 2, 0, 0] })
-    k.add(new T.CylinderGeometry(.62, .62, .1, 20), "#e9f2d8", 0, 2.95, .2, { r: [Math.PI / 2, 0, 0] })
-    k.pic("i2maps", 1.2, 1.2, 0, 2.35, .262, { disc: true })
-    for (const [x, y] of [[-.86, 3.2], [-.86, 2.7], [.86, 3.2], [.86, 2.95], [.86, 2.7]]) k.box(.12, .16, .16, "#ffc13b", x, y, 0)
+    k.cyl(1.25, 1.4, .3, "#fff", 0, 0, 0, {}, 48).cyl(.85, .95, 1.2, "#fff", 0, .3, 0, {}, 48).cyl(1.1, 1.1, .2, "#fff", 0, 1.5, 0, {}, 48)
+    watch(k, 2.75, 1.7, 420)
   },
-  // homes for sale, and the same app on two kinds of phone
+  // a family house, the sign in its garden, and the same app on iPhone and Android
   compass(k) {
-    k.box(1.05, .06, .8, "#8fc457", -.42, D, -.1).box(.72, .5, .5, "#fff", -.42, D + .06, -.12)
-    k.card([[-.48, 0], [.48, 0], [0, .42]], .64, "#5f7fc2", -.42, D + .56, -.44).box(.15, .28, .03, "#f0714d", -.3, D + .06, .15).box(.16, .15, .03, "glass", -.62, D + .24, .15)
-    k.box(.07, 1.5, .07, "#fff", .96, D, -.2).box(.85, .07, .07, "#fff", .6, D + 1.3, -.2).box(.68, .42, .05, "#2b2646", .52, D + .82, -.2).screen(.62, .36, .52, D + .85, -.165, words("#3a3e58", "#ffffff", 32, ["FOR", "SALE"]))
-    phone(k, .22, D, .4, "#8fe08a", .15, .55); phone(k, .62, D, .4, "#8fe08a", -.15, .55)
+    k.box(1.42, .06, 1.05, "#8fc457", -.42, D, -.1).box(.2, .012, .45, "#cdb98c", -.28, D + .062, .2, { flat: true })
+    const y = D + .06, x = -.5, z = -.2
+    k.box(1, .56, .56, "#fff", x, y, z).card([[-.6, 0], [.6, 0], [.42, .36], [-.42, .36]], .72, "#5f7fc2", x, y + .56, z - .36) // the house and its roof
+    k.box(.14, .36, .14, "#f0714d", x - .3, y + .74, z - .1).box(.18, .05, .18, "#fff", x - .3, y + 1.1, z - .1)
+    k.box(.44, .58, .16, "#fff", x + .22, y, z + .32).card([[-.29, 0], [.29, 0], [0, .3]], .26, "#5f7fc2", x + .22, y + .58, z + .2) // the front gable
+    k.box(.16, .32, .02, "#f0714d", x + .22, y, z + .41, { thin: true }).ball(.014, "#ffc13b", x + .27, y + .16, z + .43, { flat: true }).add(new T.CircleGeometry(.055, 16), "lit:.3", x + .22, y + .52, z + .405, { thin: true })
+    for (const [a, b] of [[-.33, .2], [-.1, .2]]) k.box(.17, .22, .02, "#fff", x + a, y + b, z + .285, { thin: true }).box(.13, .18, .01, "lit:.35", x + a, y + b + .02, z + .3, { flat: true }).box(.012, .18, .01, "#fff", x + a, y + b + .02, z + .31, { flat: true })
+    for (const [a, q] of [[-.46, .1], [-.32, .12], [-.12, .1]]) k.ball(q, "#3f9a5c", x + a, y + .07, z + .38)
+    k.cyl(.035, .045, .3, "#8a5a3c", -1.0, y, .1).ball(.2, "tree", -1.0, y + .42, .1, { s: [1, 1.15, 1] })
+    // a real estate sign hangs from its post
+    k.box(.08, 1.66, .08, "#fff", 1, D, -.3).ball(.06, "#fff", 1, D + 1.7, -.3).box(.86, .07, .07, "#fff", .6, D + 1.5, -.3)
+    for (const a of [.36, .74]) k.box(.02, .09, .02, INK, a, D + 1.41, -.3, { flat: true })
+    k.box(.64, .44, .05, "#2b2646", .55, D + .98, -.3).screen(.6, .4, .55, D + 1, -.27, (c, w, h) => { fill(c, "#2f3350", 0, 0, w, h); c.strokeStyle = "#fff"; c.lineWidth = w * .015; c.strokeRect(w * .05, h * .07, w * .9, h * .86); label(c, "#fff", "FOR", w / 2, h * .33, h * .26); label(c, "#fff", "SALE", w / 2, h * .66, h * .34) }, { px: 420 })
+    device(k, .37, D, .42, .42, .84, .14, listing, "pill"); device(k, .84, D, .42, .42, .84, -.14, listing, "dot")
   },
-  // Athena's owl on the books, and a history teacher stepping out of a phone
+  // a history lesson with Abraham Lincoln, and Athena's owl on the books
   trilogy(k) {
-    k.box(1.05, .2, .8, "#f0714d", .35, D, -.05).box(.92, .18, .74, "#58c4bf", .39, D + .2, -.05).box(1, .18, .74, "#ffc13b", .32, D + .38, -.05)
-    const y = D + .56
-    k.ball(.36, "#d9a066", .35, y + .4, 0, { s: [1, 1.15, .85] }).ball(.22, "#f7e3b5", .35, y + .3, .17, { s: [1, 1.1, .7], flat: true })
-    for (const s of [-1, 1]) k.ball(.13, "#fff", .35 + s * .14, y + .6, .24, { s: [1, 1, .5] }).ball(.055, INK, .35 + s * .13, y + .6, .32, { flat: true }).ball(.2, "#8a5a3c", .35 + s * .35, y + .36, 0, { s: [.4, 1.2, .8] })
-    k.cyl(0, .06, .13, "#e8a31c", .35, y + .43, .33, { r: [2.6, 0, 0] }, 4).cyl(.2, .24, .14, "#2b2646", .35, y + .76, 0).box(.62, .05, .62, "#2b2646", .35, y + .9, 0, { r: [0, .75, 0] }).box(.03, .24, .03, "#ffc13b", .72, y + .69, .1)
-    phone(k, -.55, D, .1, "#ffd97a", 0, 1.2)
-    k.cyl(.13, .24, .26, "#5f7fc2", -.55, D + .14, .22, { s: [1, 1, .5] }).ball(.16, "#8a5a3c", -.55, D + .5, .24, { s: [1, 1, .6] }).ball(.135, "#f7d79a", -.55, D + .56, .3, { s: [1, 1, .6], flat: true })
-    for (const s of [-1, 1]) k.ball(.022, INK, -.55 + s * .055, D + .57, .39, { flat: true })
-    k.cyl(.23, .23, .035, "#2b2646", -.55, D + .66, .26).cyl(.14, .14, .27, "#2b2646", -.55, D + .69, .26)
+    const px = -.56, book = (w: number, h: number, y: number, x: number, q: string) => k.box(w, h, .78, q, x, D + y, -.05).box(w - .05, h - .07, .03, "#fff", x + .04, D + y + .035, .35, { thin: true }).box(.05, h, .8, "#ffd97a", x - w * .32, D + y, -.05, { flat: true })
+    device(k, px, D, -.05, .96, 1.62, 0, (c, w, h) => {
+      fill(c, "#f4dfb6", 0, 0, w, h); fill(c, "#2c6f60", 0, 0, w, h * .56); c.strokeStyle = "#5f9c8c"; c.lineWidth = 3; for (const y of [.14, .24, .34]) { c.beginPath(); c.moveTo(w * .08, h * y); c.lineTo(w * .26, h * y); c.moveTo(w * .76, h * y); c.lineTo(w * .92, h * y); c.stroke() }
+      ;[["#fff", "1861"], ["#a4d1a2", "1863"]].forEach(([q, t], i) => { fill(c, q, w * .08, h * (.755 + i * .115), w * .84, h * .095, 99); label(c, "#23263a", t, w / 2, h * (.806 + i * .115), h * .065) })
+    }, "pill")
+    // Lincoln leans out of the screen
+    const y = D + .46, z = .1
+    k.cyl(.17, .33, .3, "#2b2646", px, y, z, { s: [1, 1, .55] }).card([[-.07, .3], [.07, .3], [0, .06]], .02, "#fff", px, y, z + .17, { flat: true })
+    for (const s of [-1, 1]) k.card([[0, -.015], [s * .1, -.05], [s * .1, .05], [0, .015]].slice()[s > 0 ? "slice" : "reverse"]() as Pt[], .02, "#f0714d", px, y + .27, z + .2, { thin: true })
+    k.ball(.185, "#8a5a3c", px, y + .46, z + .02, { s: [1.02, 1.12, .8] }).ball(.155, "#f7d79a", px, y + .52, z + .07, { s: [1, 1.02, .75], flat: true }).ball(.03, "#f7d79a", px, y + .49, z + .2, { s: [.8, 1.3, 1], flat: true })
+    for (const s of [-1, 1]) k.ball(.02, INK, px + s * .06, y + .55, z + .185, { flat: true }).box(.07, .018, .02, "#8a5a3c", px + s * .062, y + .59, z + .18, { r: [0, 0, s * -.15], flat: true }).ball(.045, "#f7d79a", px + s * .185, y + .52, z + .02)
+    k.box(.07, .015, .02, INK, px, y + .415, z + .17, { flat: true })
+    k.cyl(.27, .27, .035, "#2b2646", px, y + .65, z + .02).cyl(.17, .165, .36, "#2b2646", px, y + .68, z + .02).cyl(.176, .174, .07, "#f0714d", px, y + .69, z + .02, { flat: true })
+    book(1.08, .21, 0, .52, "#f0714d"); book(.94, .19, .21, .56, "#58c4bf"); book(1.02, .19, .4, .5, "#8d7fd6")
+    const o = .53, b = D + .59, wing = "#a17a62"
+    for (const s of [-1, 1]) k.ball(.05, "#e8a31c", o + s * .13, b + .03, .27, { s: [1.3, .7, 1.4] }).cyl(0, .09, .22, "#d9a066", o + s * .24, b + .76, .02, { r: [0, 0, -s * .5] })
+    k.ball(.37, "#d9a066", o, b + .42, 0, { s: [1, 1.15, .85] }).ball(.25, "#f7e3b5", o, b + .3, .15, { s: [1, 1.1, .75], flat: true })
+    for (const [a, e] of [[-.1, .36], [.1, .36], [0, .27], [-.15, .24], [.15, .24]]) k.add(new T.TorusGeometry(.035, .009, 4, 8, Math.PI), wing, o + a, b + e, .345 - Math.abs(a) * .25, { r: [0, 0, Math.PI], flat: true })
+    for (const s of [-1, 1]) k.ball(.15, "#fff", o + s * .145, b + .64, .23, { s: [1, 1, .5] }).ball(.075, "#ffc13b", o + s * .135, b + .64, .285, { s: [1, 1, .4], flat: true }).ball(.05, INK, o + s * .13, b + .64, .305, { s: [1, 1, .5], flat: true }).ball(.016, "#fff", o + s * .13 + .02, b + .665, .33, { flat: true }).ball(.2, wing, o + s * .36, b + .38, .02, { s: [.4, 1.3, .85], r: [0, 0, s * .12] })
+    k.cyl(0, .055, .13, "#e8a31c", o, b + .5, .33, { r: [2.7, 0, 0] }, 8)
+    k.cyl(.21, .25, .13, "#2b2646", o, b + .8, 0).box(.62, .045, .62, "#2b2646", o, b + .93, 0, { r: [0, .78, 0] }).ball(.03, "#ffc13b", o, b + .99, 0).box(.02, .24, .02, "#ffc13b", o + .37, b + .7, .1, { flat: true }).cyl(.02, .05, .1, "#ffc13b", o + .37, b + .63, .1)
   },
-  // an open book with a dragon and a planet coming out of it, and character cards
+  // out of the open book: a dragon against a spaceship
   mythrill(k) {
-    k.box(.86, .14, 1, "#fff", -.42, D + .08, 0, { r: [.2, 0, .14] }).box(.86, .14, 1, "#fff", .42, D + .08, 0, { r: [.2, 0, -.14] })
-    const c = "#8fc457", b = D + .3
-    const wing: [number, number][] = [[0, 0], [.35, .75], [.95, .95], [.82, .55], [.62, .5], [.55, .22], [.32, .2]]
-    k.card(wing, .05, "#8d7fd6", .1, b + .35, -.25).card(wing.map(([x, y]) => [-x, y] as [number, number]).reverse(), .05, "#8d7fd6", -.15, b + .35, -.25)
-    k.ball(.36, c, 0, b + .28, 0, { s: [1, 1.1, .9] }).ball(.23, "#f7e3b5", -.04, b + .24, .2, { s: [1, 1.2, .7], flat: true })
-    k.cyl(.13, .2, .55, c, -.12, b + .5, .05, { r: [0, 0, .25] }).ball(.21, c, -.24, b + 1.13, .1, { s: [1.15, .9, 1] }).box(.26, .14, .22, c, -.43, b + 1.0, .14)
-    k.cyl(0, .05, .2, "#ffc13b", -.12, b + 1.27, .02, { r: [0, 0, -.4] }).cyl(0, .05, .2, "#ffc13b", -.24, b + 1.3, 0, { r: [0, 0, -.1] }).ball(.04, INK, -.31, b + 1.18, .28, { flat: true })
-    k.cyl(0, .13, .75, c, .42, b - .02, .12, { r: [0, 0, -1.2] })
-    k.cyl(0, .13, .4, "#f0714d", -.76, b + .86, .16, { r: [0, 0, -1.45] }).cyl(0, .07, .25, "#ffc13b", -.68, b + .93, .22, { r: [0, 0, -1.45], flat: true })
-    k.ball(.17, "#ffc13b", .72, b + 1.4, -.05).add(new T.TorusGeometry(.28, .025, 5, 24), "#f0714d", .72, b + 1.4, -.05, { r: [1.2, .3, 0] })
-    k.box(.3, .44, .03, "#8d7fd6", .72, D, .52, { r: [-.25, -.25, 0] }).box(.3, .44, .03, "#f0714d", .52, D, .56, { r: [-.25, .1, .1] })
+    k.box(1.8, .05, 1.1, "#f0714d", 0, D, 0)
+    for (const s of [-1, 1]) { k.box(.88, .1, 1, "#fff", s * .43, D + .08, 0, { r: [0, 0, s * .1] }); for (let i = 0; i < 5; i++) k.box(.55, .008, .025, "#b9a89e", s * .5, D + .185, -.05 + i * .11, { r: [0, 0, s * .1], flat: true }) }
+    const c = "#8fc457", b = D + .2, x = .28, wing: [number, number][] = [[0, 0], [.3, .8], [.95, 1], [.84, .72], [.7, .6], [.68, .42], [.5, .4], [.42, .2], [.2, .14]]
+    k.card(wing, .04, "#8d7fd6", x + .1, b + .45, -.28).card(wing.map(([a, e]) => [-a * .72, e] as [number, number]).reverse(), .04, "#8d7fd6", x - .12, b + .45, -.28)
+    k.add(new T.TubeGeometry(new T.CatmullRomCurve3([[.1, .12, 0], [.42, .08, .22], [.6, .2, .3], [.62, .38, .28]].map((p) => new T.Vector3(...p as [number, number, number]))), 20, .075, 10), c, x, b, 0).cyl(0, .11, .2, "#f0714d", x + .62, b + .38, .28, {}, 4)
+    k.ball(.35, c, x, b + .36, 0, { s: [1, 1.15, .9] }).ball(.24, "#f7e3b5", x - .05, b + .32, .17, { s: [.95, 1.2, .7], flat: true })
+    for (let i = 0; i < 4; i++) k.box(.3 - Math.abs(i - 1.5) * .05, .012, .02, "#dba94a", x - .05, b + .18 + i * .1, .345 - Math.abs(i - 1.3) * .015, { flat: true })
+    for (const s of [-1, 1]) k.ball(.12, c, x + s * .22, b + .06, .2, { s: [1.1, .7, 1.4] })
+    k.cyl(.035, .06, .25, c, x - .3, b + .42, .2, { r: [0, 0, 1.1] })
+    k.cyl(.12, .2, .5, c, x - .12, b + .62, .05, { r: [0, 0, .3] }).ball(.2, c, x - .25, b + 1.2, .08, { s: [1.15, .95, 1] }).ball(.12, c, x - .45, b + 1.14, .1, { s: [1.35, .75, 1] })
+    for (const e of [[-.1, 1.36, -.5], [-.2, 1.38, -.25]]) k.cyl(0, .05, .24, "#ffc13b", x + e[0], b + e[1] - .06, .02, { r: [0, 0, e[2]] })
+    for (const [a, e] of [[.02, .98], [.08, .8], [-.03, 1.15]]) k.cyl(0, .06, .14, "#f0714d", x + a, b + e, -.05, { r: [0, 0, -1] }, 4)
+    k.ball(.055, "#fff", x - .3, b + 1.26, .26, { flat: true }).ball(.03, INK, x - .315, b + 1.26, .305, { flat: true }).ball(.018, INK, x - .56, b + 1.18, .2, { flat: true })
+    // fire
+    k.card([[0, -.03], [0, .05], [-.2, .17], [-.17, .08], [-.42, .16], [-.32, .04], [-.5, -.02], [-.3, -.05], [-.36, -.15], [-.14, -.1]], .06, "#f0714d", x - .6, b + 1.12, .08, { r: [0, 0, -.35] }).card([[0, 0], [-.12, .07], [-.28, .05], [-.2, -.01], [-.26, -.06], [-.08, -.05]], .03, "#ffc13b", x - .62, b + 1.12, .13, { r: [0, 0, -.35], flat: true })
+    // the ship fires back
+    const sx = -.72, sy = b + 1.72, tilt = -.2
+    k.ball(.17, "glass", sx - .01, sy + .09, 0).add(new T.CylinderGeometry(.16, .4, .12, 28), "#c9cde0", sx, sy + .03, 0, { r: [0, 0, tilt] }).add(new T.CylinderGeometry(.4, .2, .09, 28), "#8b8fa8", sx - .015, sy - .075, 0, { r: [0, 0, tilt] })
+    for (const a of [-.24, 0, .24]) k.ball(.032, "#ffc13b", sx + a, sy + .015 - a * .2, .32 - Math.abs(a) * .35, { flat: true })
+    for (const [a, e] of [[.36, -.2], [.62, -.33]]) k.box(.17, .035, .035, "#e2483d", sx + a + .08, sy + e, .1, { r: [0, 0, -.47], flat: true })
   },
-  // a photo being decorated with stickers
+  // photo editing, stickers for social media, and what paid for it
   picsart(k) {
-    k.box(1.6, 1.3, .1, "#fff", 0, D, -.1).box(1.36, 1.06, .03, "#ff9ec4", 0, D + .12, -.04, { flat: true })
-    k.ball(.24, "#ffc13b", .05, D + .72, -.02, { s: [1, 1, .15] }).card([[-.68, 0], [.68, 0], [.68, .3], [.35, .55], [.1, .3], [-.25, .62], [-.68, .22]], .03, "#8d7fd6", 0, D + .12, -.02).box(1.36, .16, .03, "#58c4bf", 0, D + .12, .03, { flat: true })
+    device(k, -.3, D, -.1, 1.4, 1.22, 0, (c, w, h) => {
+      fill(c, "#2f3350", 0, 0, w, h); const x = w * .06, y = h * .08, a = w * .88, b = h * .62
+      photo(c, x, y, a, b); c.save(); c.beginPath(); c.rect(x, y, a / 2, b); c.clip(); c.globalCompositeOperation = "saturation"; c.fillStyle = "#888"; c.fillRect(x, y, a, b); c.restore()
+      fill(c, "#fff", w / 2 - 2, y, 5, b); dot(c, "#fff", w / 2, y + b / 2, h * .055); poly(c, "#2f3350", [[w / 2 - 6, y + b / 2 - 8], [w / 2 - 16, y + b / 2], [w / 2 - 6, y + b / 2 + 8]]); poly(c, "#2f3350", [[w / 2 + 6, y + b / 2 - 8], [w / 2 + 16, y + b / 2], [w / 2 + 6, y + b / 2 + 8]])
+      ;[["#e79ad6", .7], ["#8fe3e6", .45]].forEach(([q, v], i) => { const e = h * (.79 + i * .1); fill(c, "#555a78", x, e, a, h * .025, 9); fill(c, q as string, x, e, a * (v as number), h * .025, 9); dot(c, "#fff", x + a * (v as number), e + h * .012, h * .03) })
+    })
     const sticker = (pts: [number, number][], color: string, x: number, y: number, r: number, s: number) => k.card(pts, .03, "#fff", x, y, .06, { r: [0, 0, r], s: [s * 1.35, s * 1.35, 1] }).card(pts, .03, color, x, y, .1, { r: [0, 0, r], s, flat: true })
-    sticker(heart, "#e2483d", -.72, D + 1.18, .25, 1); sticker(star(5, .13, .29), "#ffc13b", .74, D + 1.2, -.2, 1)
-    k.cyl(.26, .26, .05, "#ffc13b", .74, D + .42, .1, { r: [Math.PI / 2, 0, 0] }).ball(.035, INK, .66, D + .48, .14, { flat: true }).ball(.035, INK, .82, D + .48, .14, { flat: true }).add(new T.TorusGeometry(.12, .02, 4, 12, Math.PI), INK, .74, D + .41, .14, { r: [0, 0, Math.PI], flat: true })
-    k.cyl(.15, .13, .32, "#58c4bf", -.74, D, .36); for (const [a, q] of [[-.2, "#f0714d"], [.05, "#8d7fd6"], [.25, "#8fc457"]] as [number, string][]) k.cyl(.03, .03, .5, "#8a5a3c", -.74 - a * .5, D + .22, .36, { r: [0, 0, a] }).ball(.055, q, -.74 - a * 1.15, D + .74, .36)
+    sticker(heart, "#e2483d", -.92, D + 1.18, .25, 1); sticker(star(5, .13, .29), "#ffc13b", .38, D + .2, -.2, .8)
+    // likes
+    k.card([[-.34, 0], [-.12, 0], [-.2, -.14], [.02, 0], [.34, 0], [.34, .32], [-.34, .32]], .06, "#e2483d", .72, D + 1.36, -.05).screen(.6, .28, .72, D + 1.38, .02, (c, w, h) => { fill(c, "#d97264", 0, 0, w, h); c.save(); c.translate(w * .22, h * .5); poly(c, "#fff", heart.map(([a, b]) => [a * h * 1.15, -b * h * 1.15])); c.restore(); label(c, "#fff", "12K", w * .64, h * .54, h * .62) }, { px: 420 })
+    // gold coins with the premium crown on top
+    for (let i = 0; i < 5; i++) k.cyl(.27, .27, .12, i % 2 ? "#ffd97a" : "#ffc13b", .84 + (i % 3) * .015, D + i * .12, .12)
+    for (let i = 0; i < 2; i++) k.cyl(.2, .2, .1, i % 2 ? "#ffd97a" : "#ffc13b", .5, D + i * .1, .5)
+    k.card([[-.2, 0], [.2, 0], [.25, .3], [.1, .15], [0, .34], [-.1, .15], [-.25, .3]], .08, "#e8a31c", .85, D + .62, .08); for (const [a, e] of [[-.25, .3], [0, .34], [.25, .3]]) k.ball(.035, "#e2483d", .85 + a, D + .64 + e, .12)
   },
-  // the video editor on a laptop, a film clapper, and a letter for the font app
+  // code on the laptop, the mobile video editor, and letters for the font app
   picsartdev(k) {
-    k.box(1.35, .08, .8, "#c9cde0", -.2, D, .05).box(1.35, .95, .08, "#c9cde0", -.2, D + .08, -.37, { r: [-.15, 0, 0] }).box(1.05, .02, .38, "#8b8fa8", -.2, D + .08, 0, { flat: true })
-    k.screen(1.2, .8, -.2, D + .16, -.31, (c, w, h) => {
-      c.fillStyle = "#2a2d42"; c.fillRect(0, 0, w, h); c.fillStyle = "#cbd9f3"; c.fillRect(w * .2, h * .06, w * .6, h * .46)
-      ;[.3, .42, .54, .66].forEach((x, i) => { c.globalAlpha = .3 + i * .23; c.fillStyle = "#e0876a"; c.beginPath(); c.arc(w * x, h * (.38 - Math.sin((i / 3) * Math.PI) * .2), h * .07, 0, 7); c.fill() }); c.globalAlpha = 1
-      ;[["#f2c768", .06, .5], ["#86b3cf", .3, .62], ["#c1b5ea", .12, .4]].forEach(([q, x, l], i) => { c.fillStyle = q as string; c.fillRect(w * (x as number), h * (.6 + i * .125), w * (l as number), h * .09) })
-      c.fillStyle = "#fff"; c.fillRect(w * .5, h * .56, 3, h * .4)
-    }, { r: [-.15, 0, 0] })
-    k.box(.62, .42, .07, "#2b2646", .72, D, .32, { r: [0, -.2, 0] }).box(.62, .11, .07, "#fff", .7, D + .5, .32, { r: [0, -.2, .28] }).box(.62, .1, .07, "#fff", .72, D + .42, .32, { r: [0, -.2, 0] })
-    k.box(.42, .42, .42, "#ffc13b", -.72, D, .5, { r: [0, .25, 0] }).screen(.36, .36, -.665, D + .03, .72, words("#f2c768", "#2a2d42", 52, ["Aa"]), { r: [0, .25, 0] })
+    k.box(1.3, .06, .8, "#c9cde0", -.5, D, .02).box(1.3, .92, .05, "#c9cde0", -.5, D + .05, -.4, { r: [-.14, 0, 0] }).box(1.08, .012, .34, "#6f7492", -.5, D + .062, -.08, { flat: true }).box(.4, .012, .2, "#b4b9cf", -.5, D + .062, .26, { flat: true })
+    const v = "#c1b5ea", w = "#eef0fa", o = "#f2c768", b = "#9cc3dd", g = "#a4d1a2"
+    k.screen(1.2, .8, -.5, D + .12, -.365, term("VideoEditor.kt", [
+      [["class ", v], ["VideoEditor", o], [" {", w]],
+      [["  val ", v], ["clips", w], [" = ", b], ["load", o], ["()", w]],
+      [["  fun ", v], ["trim", o], ["(c: Clip) {", w]],
+      [["    c.end = ", w], ["playhead", g]],
+      [["    preview.", w], ["render", o], ["()", w]],
+      [["  }", w]],
+    ], 27), { r: [-.14, 0, 0], px: 420 })
+    device(k, .36, D, .3, .56, 1.12, -.08, (c, w, h) => {
+      fill(c, "#23263a", 0, 0, w, h); photo(c, w * .06, h * .1, w * .88, h * .42); dot(c, "#ffffffdd", w / 2, h * .31, w * .11); poly(c, "#23263a", [[w * .465, h * .28], [w * .465, h * .34], [w * .56, h * .31]])
+      for (let i = 0; i < 4; i++) { photo(c, w * (.06 + i * .225), h * .6, w * .21, h * .1) }
+      ;[["#e79ad6", .06, .5], ["#8fe3e6", .3, .62], ["#f2c768", .14, .4]].forEach(([q, x, l], i) => fill(c, q as string, w * (x as number), h * (.735 + i * .065), w * (l as number), h * .045, 6))
+      fill(c, "#fff", w * .52, h * .57, 4, h * .37); poly(c, "#fff", [[w * .47, h * .555], [w * .58, h * .555], [w * .525, h * .59]])
+    }, "dot")
+    const block = (x: number, y: number, z: number, size: number, q: string, t: string, font: string, r: number) => k.box(size, size, size, q, x, D + y, z, { r: [0, r, 0] }).screen(size - .06, size - .06, x + Math.sin(r) * (size / 2 + .006), D + y + .03, z + Math.cos(r) * (size / 2 + .006), (c, a, b) => { c.fillStyle = new T.Color(paint(q)).getStyle(); c.fillRect(0, 0, a, b); label(c, INK, t, a / 2, b * .54, b * .86, font) }, { r: [0, r, 0], px: 420 })
+    block(.9, 0, -.05, .42, "#ffc13b", "A", "Georgia, serif", -.12); block(.89, .42, -.05, .36, "#ff9ec4", "g", "Georgia, serif", .15); block(.9, .78, -.05, .3, "#58c4bf", "&", "Snell Roundhand, cursive", -.1)
   },
   // ---- workshop
   i2next(k) { // stands on the big desk
-    k.box(.95, .12, .7, "#fff", 0, 0, 0).box(.2, .55, .16, "#fff", 0, .1, -.16)
-    k.box(.42, .42, .12, "#3a3558", 0, .08, 0).box(.42, .42, .12, "#3a3558", 0, 1.12, 0)
-    k.add(new T.CylinderGeometry(.5, .5, .24, 20), "#4d4773", 0, .82, 0, { r: [Math.PI / 2, 0, 0] }).pic("i2maps", .74, .74, 0, .45, .135, { disc: true })
-    for (const [x, y] of [[-.53, .95], [-.53, .65], [.53, .95], [.53, .65]]) k.box(.08, .11, .11, "#ffc13b", x, y, 0)
+    k.box(.95, .12, .7, "#fff", 0, 0, 0)
+    watch(k, 1.42, .12, 480)
   },
   familytree(k) { // hangs on the wall
     k.box(2.5, 2.3, .08, "#f7e3b5", 0, 0, 0).box(.2, .95, .06, "#8a5a3c", 0, .12, .06)
@@ -236,52 +343,70 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(W, .3, .1, "#fff", 0, 0, -5.45)
     k.box(4.7, .03, DEPTH - .1, "#e8a31c", 0, -.05, -DEPTH / 2).box(4.3, .01, DEPTH - .1, "#d8413f", 0, -.02, -DEPTH / 2, { flat: true }).shadow(2.8, 2.8, 0, -2.3, { round: true, reach: .7 })
     for (const x of [-6.2, -3.25, 3.25, 6.2]) k.cyl(.28, .28, 5.25, "#fff", x, .45, -4.6).box(.85, .45, .85, "#fff", x, 0, -4.6).box(.85, .4, .85, "#fff", x, 5.7, -4.6).shadow(.85, .85, x, -4.6)
-    for (const x of [-4.72, 4.72]) {
-      const y = 1.75, z = -5.48, r = .68, h = 2.35
-      k.card(vault(r + .16, h + .1), .14, "#fff", x, y - .1, z).card(vault(r, h), .03, "glass", x, y, z + .14)
-      k.box(.07, h + r - .02, .05, "#fff", x, y, z + .2).box(r * 2, .07, .05, "#fff", x, y + h - .03, z + .2).box(r * 2, .06, .05, "#fff", x, y + h / 2, z + .2)
-      for (const a of [-.8, .8]) k.box(.055, r - .02, .05, "#fff", x + Math.sin(a) * r / 2, y + h + Math.cos(a) * r / 2 - r / 2, z + .2, { r: [0, 0, -a] })
-      k.box(1.95, .14, .34, "#fff", x, y - .22, z + .2).card([[-.13, 0], [.13, 0], [.19, .34], [-.19, .34]], .22, "#e8a31c", x, y + h + r - .08, z)
-      // curtains, tied back
-      k.cyl(.045, .045, 2.5, "#e8a31c", x, 3.95, z + .4, { r: [0, 0, Math.PI / 2] })
+    for (const x of [-4.88, 4.88]) { // a bit further out than the gap between the pillars, because they stand further back
+      const y = 1.75, z = -5.48, r = .6, h = 2.3, g = .035, m = (r - g) / 2 + g / 2
+      const pane = (cx: number, y0: number, y1: number): Pt[] => [[cx - m + g, y0], [cx + m - g, y0], [cx + m - g, y1], [cx - m + g, y1]]
+      // the glass above is cut like a fan: three panes around a small half circle
+      const fan = (a: number, b: number): Pt[] => [...arc(r - .02, a + .05, b - .05), ...arc(.2, b - .17, a + .17)].map(([q, w]) => [q, w + h + g])
+      const third = Math.PI / 3, half = h / 2
+      const holes = [pane(-m, g, half - g), pane(m, g, half - g), pane(-m, half + g, h - g), pane(m, half + g, h - g), ...[0, 1, 2].map((i) => fan(i * third, (i + 1) * third))]
+      const dome = (e: number, low: number): Pt[] => [[-r - e, low], [r + e, low], ...arc(r + e, 0, Math.PI, 28).map(([q, w]): Pt => [q, w + h])]
+      k.card(dome(.13, -.02), .03, "#fff", x, y, z).card(dome(.03, 0), .004, "glass", x, y, z + .04, { flat: true }).card(dome(.13, -.02), .03, "#fff", x, y, z + .06, { holes, thin: true })
+      k.box(1.62, .15, .3, "#fff", x, y - .17, z + .17).card([[-.1, 0], [.1, 0], [.15, .3], [-.15, .3]], .1, "#e8a31c", x, y + h + r - .06, z + .1)
+      // curtains, tied back to the wall
+      const top = 5.18, low = 1.4, tie = 2.95, out = .96
+      const inner = (e: number) => e > tie ? T.MathUtils.lerp(.8, .36, T.MathUtils.smoothstep(e, tie, top + .3)) : T.MathUtils.lerp(.68, .8, T.MathUtils.smoothstep(e, low, tie)) // how far the inner edge is from the middle
+      const rows = Array.from({ length: 25 }, (_, i) => low + (i / 24) * (top - low))
       for (const s of [-1, 1]) {
-        const c: [number, number][] = [[.98, 0], [1.2, 0], [1.2, 3.72], [.5, 3.72], [.62, 2.9], [.86, 1.95], [1, 1.55]]
-        k.ball(.1, "#e8a31c", x + s * 1.27, 5.2, z + .4).card(s < 0 ? c.map(([a, b]) => [-a, b] as [number, number]).reverse() : c, .1, "#d8413f", x, 1.48, z + .34)
-        k.box(.28, .1, .16, "#e8a31c", x + s * 1.1, 3, z + .36, { r: [0, 0, s * .3] })
+        const strip = (f: number, wide: number): Pt[] => { const at = (e: number) => T.MathUtils.lerp(inner(e), out, f); return [...rows.slice(1, -1).map((e): Pt => [s * at(e), e]), ...rows.slice(1, -1).map((e): Pt => [s * (at(e) + wide * Math.sin(((e - low) / (top - low)) * Math.PI)), e]).reverse()] }
+        const edge: Pt[] = [...rows.map((e): Pt => [s * inner(e), e]), [s * out, top], [s * out, low]]
+        const right = (p: Pt[]) => (s > 0 ? [...p].reverse() : p)
+        k.card(right(edge), .06, "#d8413f", x, 0, z + .32); for (const f of [.3, .62]) k.card(right(strip(f, .028)), .004, "#a94b48", x, 0, z + .383, { flat: true })
+        k.card(right([[s * .75, tie - .06], [s * 1, tie + .03], [s * 1, tie + .15], [s * .75, tie + .06]]), .1, "#e8a31c", x, 0, z + .31)
+        k.ball(.085, "#e8a31c", x + s * 1.06, top + .06, z + .36)
       }
+      k.cyl(.028, .028, 2.1, "#e8a31c", x, top + .06 - 1.05, z + .36, { r: [0, 0, Math.PI / 2] })
     }
-    for (const x of [-4.2, 4.2]) // waiting for the next ones
+    for (const x of [-4.28, 4.28]) // waiting for the next ones
       k.shadow(1.45, 1.45, x, -2.4, { round: true, reach: .5 }).cyl(.62, .72, .25, "#fff", x, 0, -2.4).cyl(.42, .48, 1.1, "#fff", x, .25, -2.4).cyl(.58, .58, .16, "#fff", x, 1.35, -2.4)
     for (const x of [-1.8, 1.8]) k.shadow(.56, .56, x, -.8, { round: true, reach: .25 }).cyl(.06, .06, 1.1, "#e8a31c", x, 0, -.8).ball(.14, "#e8a31c", x, 1.2, -.8).cyl(.28, .28, .08, "#e8a31c", x, 0, -.8)
-    k.add(new T.TorusGeometry(1.8, .06, 6, 24, Math.PI), "#d8413f", 0, 1.1, -.8, { r: [Math.PI, 0, 0], s: [1, .25, 1] })
+    k.add(new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-1.8, 1.08, -.8), new T.Vector3(0, .2, -.8), new T.Vector3(1.8, 1.08, -.8)), 32, .055, 14), "#d8413f", 0, 0, 0)
   },
   office(k) {
     wall(k, "office", "officeF")
-    for (const x of [-4.3, 0, 4.3]) { // the city outside
-      k.box(3.3, 2.7, .1, "#fff", x, 2.75, -5.46).box(3.06, 2.46, .04, "glass", x, 2.87, -5.4)
-      for (const [dx, w, h] of [[-1.25, .5, 1.1], [-.75, .45, 1.7], [-.25, .5, .9], [.3, .42, 2], [.75, .45, 1.3], [1.27, .5, 1.6]]) k.box(w, h, .02, dx * 4 % 2 ? "#a9bce6" : "#b9c9ec", x + (x > 0 ? -dx : dx), 2.87, -5.37, { flat: true })
-      k.box(.08, 2.5, .06, "#fff", x, 2.85, -5.34); for (let i = 0; i < 3; i++) k.box(3.1, .12, .1, "#fff", x, 5.22 - i * .19, -5.3)
-    }
-    // clock and board between the windows, plant in the corner
-    k.add(new T.CylinderGeometry(.36, .36, .1, 28), "#fff", 2.15, 4.75, -5.4, { r: [Math.PI / 2, 0, 0] }).box(.04, .24, .03, INK, 2.15, 4.75, -5.32, { flat: true }).box(.04, .18, .03, INK, 2.22, 4.7, -5.32, { flat: true, r: [0, 0, -1.6] })
-    k.box(.8, 1.5, .06, "#fff", -2.15, 3.85, -5.42); ["#ffc13b", "#ff9ec4", "#58c4bf", "#8fc457", "#ffc13b", "#8d7fd6"].forEach((q, i) => k.box(.27, .27, .02, q, -2.33 + (i % 2) * .36, 4.9 - Math.floor(i / 2) * .42, -5.37, { flat: true, r: [0, 0, (i % 3 - 1) * .08] }))
-    k.shadow(.7, .7, -6.35, -4.5, { round: true }).cyl(.38, .28, .8, "#f0714d", -6.35, 0, -4.5); for (const a of [-.55, -.2, .2, .55]) k.ball(.4, "#3f9a5c", -6.35 + a * 1.1, 1.75 - Math.abs(a) * .5, -4.5, { s: [.45, 2.2, .45], r: [0, 0, -a] })
-    for (const x of [-3.75, 0, 3.75]) k.cyl(.025, .025, .7, INK, x, H - .7, -2.8, { flat: true }).cyl(.1, .42, .3, "#5f7fc2", x, H - .95, -2.8).ball(.14, "#fff6c9", x, H - .98, -2.8)
-    // one long desk, a part for every company
-    const all = SEG * JOBS.length, front = -1.55
-    k.shadow(all, 1.7, 0, -2.4, { reach: .3 }).box(all - .1, 1.25, 1.4, "#fff", 0, .32, front - .75)
-    k.screen(all, 1.28, 0, .3, front, deskFront, { images: ["logo-picsart.webp", "logo-mythrill.webp", "logo-trilogy.webp", "logo-teachtap.webp", "logo-compass.svg"] })
-    JOBS.forEach((j, i) => {
-      const x = (i - 2) * SEG, legs = (f: (x: number, s: number) => unknown) => [-1, 1].forEach((s) => f(x + s * (SEG / 2 - .25), s))
-      k.box(SEG, i === 4 ? .1 : .17, 1.8, j.top, x, TOP - (i === 4 ? .1 : .17), -2.4).box(.06, 1.28, .06, INK, x - SEG / 2, .3, front - .02, { flat: true })
-      if (i === 4) k.box(SEG, .08, 1.7, "#2b2646", x, TOP - .18, -2.4, { flat: true })
-      if (i === 0) legs((q, s) => k.box(.1, .34, .1, "#8b8fa8", q, 0, front - .15, { r: [0, 0, s * .35] })) // steel trestles
-      if (i === 1) legs((q, s) => k.ball(.17, s < 0 ? "#ffc13b" : "#58c4bf", q, .16, front - .2)) // sticker-bright balls
-      if (i === 2) legs((q) => k.cyl(.16, .09, .3, "#4b4468", q, 0, front - .2, {}, 6)) // carved feet
-      if (i === 3) k.box(SEG - .2, .3, 1.2, "#8a5a3c", x, 0, front - .8) // a solid school desk
-      if (i === 4) legs((q) => k.box(.07, .32, .07, "#2b2646", q, 0, front - .15)) // thin and black
+    // one long window, and the city behind it: its lights come on one by one in the evening
+    const x0 = -6.3, wide = 12.6, y0 = 2.45, high = 3.1, z = -5.47, rnd = (i: number) => { const q = Math.sin(i * 127.1) * 43758.5453; return q - Math.floor(q) }
+    k.box(wide + .3, high + .3, .02, "#fff", 0, y0 - .15, z).box(wide, high, .004, "glass", 0, y0, z + .02, { flat: true })
+    const hills: Pt[] = [[0, 0], [wide, 0], [wide, 1.2], [11.6, 1.75], [10.7, 1.3], [9.6, 2], [8.5, 1.35], [7.2, 1.9], [6, 1.3], [4.7, 2.1], [3.4, 1.4], [2.2, 1.85], [1.1, 1.25], [0, 1.6]]
+    k.card(hills, .002, "city:1.35", x0, y0, z + .026, { flat: true })
+    const tile = (w: number, h: number, q: string, x: number, y: number, z: number) => k.add(new T.PlaneGeometry(w, h), q, x, y + h / 2, z, { flat: true })
+    for (let i = 0; i < 17; i++) tile(.62, .75 + rnd(i) * 1.05, "city:.95", x0 + .35 + i * .745, y0, z + .034)
+    // width, height, shape of the top
+    const city: [number, number, string][] = [[.95, 1.35, "tank"], [.75, 2.1, "step"], [1.05, 1.2, ""], [.7, 2.45, "mast"], [1.1, 1.55, "slant"], [.8, 1.95, ""], [1.15, 1.15, "tank"], [.72, 2.5, "spire"], [1, 1.7, "step"], [.85, 1.25, ""], [.78, 2.25, "slant"], [1.05, 1.4, "tank"], [.72, 1.9, "mast"]]
+    let at = x0 + .08
+    city.forEach(([w, h, top], n) => {
+      const q = `city:${n % 2 ? .32 : .5}`, mx = at + w / 2, zz = z + .042, up = y0 + h
+      if (top === "slant") k.card([[0, 0], [w, 0], [w, h + .28], [0, h]], .002, q, at, y0, zz, { flat: true }); else tile(w, h, q, mx, y0, zz)
+      if (top === "step") tile(w * .6, .16, q, mx, up, zz), tile(w * .3, .14, q, mx, up + .16, zz)
+      if (top === "mast") tile(.03, .36, q, mx, up, zz).ball(.025, "lit:.4", mx, up + .37, zz, { s: [1, 1, .1], flat: true })
+      if (top === "spire") k.card([[-w / 2, 0], [w / 2, 0], [.02, .42], [-.02, .42]], .002, q, mx, up, zz, { flat: true })
+      if (top === "tank") tile(.24, .16, q, mx + w * .15, up + .06, zz), tile(.03, .08, q, mx + w * .15 - .08, up, zz), tile(.03, .08, q, mx + w * .15 + .08, up, zz)
+      const cols = Math.round(w / .19), gap = w / cols
+      for (let c = 0; c < cols; c++) for (let f = 0; f < Math.floor((h - .1) / .21); f++) { const v = rnd(n * 97 + c * 13 + f * 7.3); tile(gap * .5, .1, `lit:${v < .4 ? 5 : (.2 + (v - .4) * 1.2).toFixed(2)}`, at + gap * (c + .5), up - .2 - f * .21, zz + .006) }
+      at += w + .035
     })
-    k.box(.06, 1.28, .06, INK, all / 2, .3, front - .02, { flat: true })
+    const pane = wide / 5, holes = Array.from({ length: 5 }, (_, i): Pt[] => { const a = i * pane + .05, b = (i + 1) * pane - .05; return [[a, .05], [b, .05], [b, high - .05], [a, high - .05]] })
+    k.card([[-.15, -.15], [wide + .15, -.15], [wide + .15, high + .15], [-.15, high + .15]], .05, "#fff", x0, y0, z + .06, { holes, thin: true }).box(wide + .5, .1, .26, "#fff", 0, y0 - .24, z + .13)
+    // one long desk. Every company has its own part, between two dividers; everything that holds it up is the same.
+    const all = SEG * JOBS.length, front = -1.55
+    k.shadow(all, 1.7, 0, -2.4, { reach: .3 }).box(all - .1, 1.25, 1.5, "#2b2646", 0, .32, front - .78, { flat: true })
+    k.screen(all, 1.28, 0, .3, front, deskFront, { images: ["logo-picsart.webp", "logo-mythrill.webp", "logo-trilogy.webp", "logo-teachtap.webp", "logo-compass.svg"] })
+    JOBS.forEach((j, i) => k.box(SEG - .1, .14, 1.86, j.top, (i - 2) * SEG, TOP - .14, -2.4))
+    for (let i = 0; i <= JOBS.length; i++) {
+      const x = (i - JOBS.length / 2) * SEG
+      k.box(.1, TOP + .22, 1.96, "#fff", x, .3, -2.4) // the divider
+      for (const q of [-3.2, -1.6]) k.box(.1, .3, .16, "#4d4773", x, 0, q)
+    }
   },
   workshop(k) { // my desk in the middle, the drawing corner on the right
     wall(k, "workshop", "workshopF")
