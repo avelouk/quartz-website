@@ -5,6 +5,7 @@ The plan, decisions and guidance are in the vault note "Personal website".
 
 - `npm run dev`: http://localhost:4400, reading the notes live from `../quartz-website/content` (what Obsidian edits)
 - `npm run build`: the whole site into `dist/`, from this branch's own `content/` (what GitHub does)
+- `npm test`: checks the publishing rules (drafts, excluded folders, ignored files, comments). Also runs before every deploy
 - `npm run pictures`: recrops the project pictures into `public/house/`
 
 | Where | What |
@@ -15,7 +16,7 @@ The plan, decisions and guidance are in the vault note "Personal website".
 | `src/house/colors.ts` | The palette at noon |
 | `src/house/sky.ts` | Sun, moon, stars, and the colours of each time of day (`TIMES`) |
 | `src/house/scene.ts` | Camera, scrolling, clicks, drag |
-| `src/lib/vault.ts` | Obsidian notes to pages; skips `draft: true` |
+| `src/lib/vault.ts` | Obsidian notes to pages, with Quartz's rules |
 | `src/lib/files.mjs` | Publishes the other files in `content/` unchanged (`/maps/*`, `/something-of-isaac/`, pictures) |
 
 Older looks: tags `house-v1-cartoon`, `house-v2-soft-3d`, `house-v3-palettes`.

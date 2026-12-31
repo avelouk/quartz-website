@@ -4,3 +4,10 @@ dist
 .astro
 .obsidian
 private/
+# Quartz ignored these too, and what git ignores is never published
+/content/**/public/
+/content/**/prof/
+.quartz-cache
+.replit
+replit.nix
+.vscode
