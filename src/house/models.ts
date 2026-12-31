@@ -137,9 +137,10 @@ const JOBS = [
   { years: "2016 – 2019", top: "#e8b87c" }, { years: "2019 – 2022", top: "#f3bccb" }, { years: "2022 – 2023", top: "#4b4468" }, { years: "2024 – 2025", top: "#d9a066" }, { years: "2026 – now", top: "#fff" },
 ]
 const SEG = 2.5, TOP = 1.75
-const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, mythrill, trilogy, teachtap, compass]: HTMLImageElement[]) => {
-  const u = w / (SEG * JOBS.length), strip = .4 * u, panel = h - strip, seg = SEG * u, mid = panel / 2
-  const put = (img: HTMLImageElement, x: number, high: number, round = 0) => {
+const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, mythrill, trilogy, teachtap, compass, plana]: HTMLImageElement[]) => {
+  const u = w / (SEG * JOBS.length), strip = .4 * u, panel = h - strip, seg = SEG * u
+  const put = (img: HTMLImageElement, x: number, high: number, round = 0, y = .5) => { // y: a share of the panel's height
+    const mid = panel * y
     if (!img.naturalWidth) return
     const a = high * u, b = a * img.naturalWidth / img.naturalHeight, left = x * u - b / 2
     c.save(); if (round) { c.beginPath(); c.roundRect(left, mid - a / 2, b, a, round * a); c.lineWidth = .07 * u; c.strokeStyle = "#fff"; c.stroke(); c.clip() }
@@ -153,7 +154,8 @@ const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, 
   for (let i = 0; i < 26; i++) { c.fillStyle = i % 4 ? "#5a6bb0" : "#c9d4ff"; c.beginPath(); c.arc(seg * 2 + frac(i, 127.1) * seg, frac(i, 311.7) * panel, u * (i % 4 ? .012 : .02), 0, 7); c.fill() }
   c.fillStyle = "#2c6f60"; c.fillRect(seg * 3, 0, seg, panel); c.fillStyle = "#fff"; c.fillRect(seg * 4, 0, seg, panel)
   put(picsart, SEG * .5, .72, .24); put(picsart, SEG * 1.5, .72, .24); put(mythrill, SEG * 2.5, 1)
-  put(trilogy, SEG * 3.32, .28); put(teachtap, SEG * 3.8, .62, .24); put(compass, SEG * 4.5, .25)
+  // the product, and in small below it the company I worked for
+  put(teachtap, SEG * 3.5, .48, .24, .37); put(trilogy, SEG * 3.5, .13, 0, .85); put(compass, SEG * 4.5, .25, 0, .39); put(plana, SEG * 4.5, .2, 0, .82)
   // the timeline runs along the bottom
   c.fillStyle = "#fffdf6"; c.fillRect(0, panel, w, strip); c.fillStyle = INK; c.fillRect(0, panel, w, .025 * u)
   const y = panel + strip * .52; c.fillRect(.2 * u, y - .015 * u, w - .45 * u, .03 * u)
@@ -424,7 +426,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     // one long desk. Every company has its own part, between two dividers; everything that holds it up is the same.
     const all = SEG * JOBS.length, front = -1.55
     k.shadow(all, 1.7, 0, -2.4, { reach: .3 }).box(all - .1, 1.25, 1.5, "#2b2646", 0, .32, front - .78, { flat: true })
-    k.screen(all, 1.28, 0, .3, front, deskFront, { images: ["logo-picsart.webp", "logo-mythrill.webp", "logo-trilogy.webp", "logo-teachtap.webp", "logo-compass.svg"] })
+    k.screen(all, 1.28, 0, .3, front, deskFront, { images: ["logo-picsart.webp", "logo-mythrill.webp", "logo-trilogy.webp", "logo-teachtap.webp", "logo-compass.svg", "logo-plana.webp"] })
     JOBS.forEach((j, i) => k.box(SEG - .1, .14, 1.86, j.top, (i - 2) * SEG, TOP - .14, -2.4))
     for (let i = 0; i <= JOBS.length; i++) {
       const x = (i - JOBS.length / 2) * SEG
