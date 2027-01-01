@@ -132,6 +132,30 @@ const donePoster: Draw = (c, w, h) => {
     ;[...t].forEach((l, i) => { const wide = c.measureText(l).width; label(c, l === ">" ? INK : [q[0], q[3], q[2], q[4]][i % 4], l, x, h * (y as number), size, undefined, "left"); x += wide })
   })
 }
+/** A closed box with the project's name on it. */
+const parcel = (k: Kit, color: string, name: string) => {
+  k.box(1.5, .68, 1, color, 0, 0, 0).box(1.58, .16, 1.08, color, 0, .68, 0)
+  k.screen(1.3, .4, 0, .14, .51, (c, w, h) => { fill(c, "#fffaf0", 0, 0, w, h); let f = h * .5; c.font = `700 ${f}px "Google Sans Flex Variable", sans-serif`; f *= Math.min(1, w * .92 / c.measureText(name).width); label(c, INK, name, w / 2, h * .53, f) }, { px: 420 })
+}
+const chart: Draw = (c, w, h) => {
+  fill(c, "#fffdf7", 0, 0, w, h); for (let i = 1; i < 5; i++) fill(c, "#e4e6ef", w * .07, h * i / 5, w * .86, h * .012)
+  const pts = [.2, .27, .25, .36, .42, .4, .55, .62, .78].map((v, i) => [w * (.07 + i * .1075), h * (.93 - v)])
+  poly(c, "#cfe3bb", [[w * .07, h * .93], ...pts, [w * .93, h * .93]])
+  c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.strokeStyle = "#6f9f5c"; c.lineWidth = h * .035; c.lineJoin = c.lineCap = "round"; c.stroke(); dot(c, "#6f9f5c", pts[8][0], pts[8][1], h * .045)
+}
+/** Three years of workouts, one square a day. Made up, in the colours of the real calendar. */
+const heatmap: Draw = (c, w, h) => {
+  const q = ["#e8955c", "#d97264", "#f2c768", "#7fab7a", "#5f9fb8", "#a67c5b", "#e5a0b8"], cols = 30, x0 = w * .05, cell = w * .9 / cols
+  fill(c, "#fffdf7", 0, 0, w, h)
+  const rnd = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v) }
+  for (let b = 0; b < 3; b++) {
+    const y = h * (.045 + b * .318); label(c, INK, String(2024 + b), x0, y + h * .03, h * .05, undefined, "left")
+    for (let i = 0; i < cols; i++) for (let j = 0; j < 7; j++) {
+      const n = b * 997 + i * 7 + j, busy = .2 + .16 * Math.sin(i / 3 + b * 2) + b * .07 // some months go better than others
+      fill(c, rnd(n) < busy ? q[Math.floor(rnd(n + 5000) ** 1.7 * 7)] : "#e6e7ee", x0 + i * cell, y + h * .068 + j * cell, cell * .84, cell * .84, cell * .2)
+    }
+  }
+}
 /** Career, oldest first. The desk is one piece, and every company gets its own part of it. */
 const JOBS = [
   { years: "2016 – 2019", top: "#e8b87c" }, { years: "2019 – 2022", top: "#f3bccb" }, { years: "2022 – 2023", top: "#4b4468" }, { years: "2024 – 2025", top: "#d9a066" }, { years: "2026 – now", top: "#fff" },
@@ -311,7 +335,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.pic("drawing", 1.02, 1.46, 0, 1.13, .19, { r: [-.08, 0, 0] })
   },
   kindle(k) {
-    k.box(1.4, 1.95, .14, "#2b2646", 0, 0, 0, { r: [-.08, 0, 0] }).pic("kindle", 1.14, 1.54, 0, .3, .085, { r: [-.08, 0, 0] })
+    k.box(1.82, 2.54, .16, "#2b2646", 0, 0, 0, { r: [-.06, 0, 0] }).pic("kindle", 1.48, 2, 0, .39, .1, { r: [-.06, 0, 0] })
   },
   isaac(k) {
     k.box(1.3, 1.3, 1.3, "#ffc13b", 0, .1, 0, { r: [0, .35, 0] })
@@ -319,19 +343,14 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     const c = Math.cos(.35), s = Math.sin(.35)
     for (const [x, y, w, h] of q) { const lx = x + w / 2 - .05; k.box(w, h, .05, INK, lx * c + .67 * s, y, -lx * s + .67 * c, { r: [0, .35, 0], flat: true }) }
   },
-  networth(k) {
-    const stack = (x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.cyl(.36, .36, .17, i % 2 ? "#ffc13b" : "#ffd97a", x + (i % 3) * .03, i * .17, z) }
-    stack(-.75, 0, 3); stack(0, -.1, 6); stack(.75, 0, 10)
+  networth(k) { // the spreadsheet's rising line, and the coins it counts
+    k.box(.5, .08, .4, "#2b2646", .1, 0, -.45).box(.12, .4, .08, "#2b2646", .1, .05, -.5).box(2.3, 1.4, .1, "#2b2646", .1, .36, -.5).screen(2.14, 1.24, .1, .44, -.44, chart, { px: 480 })
+    const stack = (x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.cyl(.25, .25, .12, i % 2 ? "#ffc13b" : "#ffd97a", x + (i % 3) * .02, i * .12, z) }
+    stack(-1.25, .2, 2); stack(-.68, .3, 4); stack(1.4, .15, 7)
   },
-  garmin(k) {
-    k.box(1.7, 1.6, .14, "#fff", 0, 0, 0).box(1.7, .3, .16, "#f0714d", 0, 1.5, 0)
-    const c = ["#dfe3ee", "#ffc13b", "#f0714d", "#8fc457", "#dfe3ee", "#58c4bf"]
-    for (let x = 0; x < 6; x++) for (let y = 0; y < 5; y++) k.box(.2, .2, .03, c[(x * 7 + y * 5 + x * y) % 6], -.62 + x * .25, .14 + y * .26, .08, { flat: true })
-  },
-  slack(k) {
-    k.cyl(.3, .72, .95, "#ffc13b", 0, .3, 0).ball(.3, "#ffc13b", 0, 1.25, 0).cyl(.85, .85, .14, "#ffc13b", 0, .22, 0).ball(.18, INK, 0, .14, 0)
-    k.ball(.3, "#e2483d", .62, 1.35, .3).box(.08, .28, .04, "#fff", .62, 1.21, .6, { flat: true })
-  },
+  garmin(k) { k.box(3.3, 3.1, .08, "#fff", 0, 0, 0).screen(3.18, 2.98, 0, .06, .05, heatmap, { px: 900 }) },
+  slack(k) { parcel(k, "#f7d79a", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
+  inventory(k) { parcel(k, "#58c4bf", "Inventory sheet") },
   grocery(k) { // the shopping bag, resting
     k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, 0, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
     k.screen(.9, .4, 0, 1.55, .155, words("#c3c9c4", "#5b6b66", 62, ["R.I.P."]))
@@ -353,7 +372,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
   interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [3.75, 2.75, -5.35], manifesto: [6.02, 3.7, -5.46], drawing: [5.65, 0, -4.15, -.62],
-  kindle: [-5.3, 1.85, -5.25], isaac: [-2.75, 0, -2.3], networth: [.2, 1.36, -3], slack: [2.6, 1.36, -3], garmin: [5.45, 2.15, -5.3],
+  kindle: [-5.25, 1.4, -5.2], isaac: [-2.3, 0, -2.3], networth: [1.3, 1.36, -3.1], garmin: [5, 2.4, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
 export const W = 14, H = 6.2, STEP = 7, DEPTH = 5.5
@@ -488,32 +507,33 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
   archive(k) {
     wall(k, "archive", "archiveF")
-    k.box(13.2, .14, .95, "#d9a066", 0, 4.5, -4.95); for (const x of [-6, -3, 0, 3, 6]) k.box(.12, .4, .7, "#8a5a3c", x, 4.1, -5.05)
-    const colors = ["#f7d79a", "#58c4bf", "#f7d79a", "#ff9ec4", "#8d7fd6", "#f7d79a", "#8fc457", "#58c4bf"]
-    ;[-6, -4.95, -3.9, -1.9, -.85, 1.6, 2.65, 5.6].forEach((x, i) => k.box(.92, .72, .75, colors[i], x, 4.64, -4.9).box(.98, .16, .8, colors[i], x, 5.3, -4.9).box(.42, .22, .02, "#fff", x, 4.85, -4.5))
-    for (let i = 0; i < 5; i++) k.box(.16, .85 - (i % 3) * .1, .6, ["#f0714d", "#fff", "#8d7fd6", "#ffc13b", "#58c4bf"][i], 3.75 + i * .18, 4.64, -4.9)
-    k.shadow(2.6, .85, -5.3, -4.8).shadow(1.2, 1.2, -5.2, -2.2, { round: true, reach: .15 }).shadow(4.9, 1.5, 1.45, -3.1, { reach: .5 }).shadow(.8, .8, 2.5, -2.1, { round: true, reach: .2 }).shadow(1.9, .5, 5.45, -4.7)
-    // living room: the Kindle hangs over the sideboard, and its robot vacuum is out
-    k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35).cyl(.18, .14, .3, "#fff", -6.2, 1.1, -4.7).ball(.3, "#3f9a5c", -6.2, 1.6, -4.7)
+    k.box(9.5, .14, .95, "#d9a066", -1.95, 4.5, -4.95); for (const x of [-6.2, -3.6, -.6, 2.2]) k.box(.12, .4, .7, "#8a5a3c", x, 4.1, -5.05)
+    const colors = ["#f7d79a", "#58c4bf", "#ff9ec4", "#8d7fd6", "#f7d79a", "#8fc457"]
+    ;[-5.1, -4.05, -1.7, -.65, .4, 2.1].forEach((x, i) => k.box(.92, .72, .75, colors[i], x, 4.64, -4.9).box(.98, .16, .8, colors[i], x, 5.3, -4.9).box(.42, .22, .02, "#fff", x, 4.85, -4.5))
+    for (let i = 0; i < 5; i++) k.box(.16, .85 - (i % 3) * .1, .6, ["#f0714d", "#fff", "#8d7fd6", "#ffc13b", "#58c4bf"][i], -3.25 + i * .18, 4.64, -4.9)
+    k.shadow(2.6, .85, -5.3, -4.8).shadow(1.2, 1.2, -5.2, -2.2, { round: true, reach: .15 }).shadow(3.5, 1.5, 1.35, -3.1, { reach: .5 }).shadow(1.5, 1, 4.1, -2.5).shadow(1.7, .5, 5.95, -4.7)
+    // living room: the Kindle stands on the sideboard, and its robot vacuum is out
+    k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35)
     k.cyl(.6, .6, .2, "#2b2646", -5.2, .03, -2.2).cyl(.2, .2, .05, "#8fe08a", -5.2, .23, -2.2).box(.6, .1, .06, "#c9cde0", -5.2, .08, -1.6)
-    // games: a rug, a TV and a controller
-    k.blob(1.6, .95, "#ff9ec4", -2.75, -2.2).shadow(1.7, 1.5, -2.75, -2.3).box(2.1, 1.3, .12, "#2b2646", -2.6, 2.3, -5.3)
-    k.screen(1.94, 1.14, -2.6, 2.38, -5.23, (c, w, h) => {
-      c.fillStyle = "#5b4a45"; c.fillRect(0, 0, w, h); c.fillStyle = "#8a7468"; c.fillRect(w * .09, h * .14, w * .82, h * .72)
-      const px = h / 22, row = (x: number, y: number, bits: string[], q: string) => { c.fillStyle = q; bits.forEach((r, j) => [...r].forEach((b, i) => { if (b === "1") c.fillRect(x + i * px, y + j * px, px + .5, px + .5) })) }
-      for (const i of [0, 1, 2]) row(w * .03 + i * px * 7, h * .02, ["01010", "11111", "01110", "00100"], "#d97264")
-    })
-    k.box(.5, .12, .3, "#c9cde0", -1.6, .03, -1.5, { r: [0, .4, 0] }).ball(.05, "#e2483d", -1.5, .17, -1.45)
-    // a desk for money and work things
-    k.box(4.9, .16, 1.5, "#f7e3b5", 1.45, 1.2, -3.1); for (const x of [-.85, 3.75]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)
-    k.box(1.1, 1.05, 1, "#8b8fa8", .1, .05, -3.2).box(.9, .85, .05, "#c9cde0", .1, .15, -2.67).cyl(.17, .17, .07, "#fff", .1, .5, -2.6, { r: [Math.PI / 2, 0, 0] })
-    k.box(.75, .06, .55, "#58c4bf", 1.45, 1.36, -2.75, { r: [0, .2, 0] })
-    k.cyl(.4, .4, .12, "#f0714d", 2.5, .85, -2.1).cyl(.05, .05, .7, INK, 2.5, .15, -2.1, { flat: true }).cyl(.38, .42, .1, "#2b2646", 2.5, .03, -2.1)
+    // games: a rug, a controller, and today's puzzle on the TV
+    k.blob(1.75, 1, "#ff9ec4", -2.3, -2.2).shadow(1.7, 1.5, -2.3, -2.3).box(2.9, 1.75, .12, "#2b2646", -2.05, 2.15, -5.3)
+    k.screen(2.72, 1.57, -2.05, 2.24, -5.23, (c, w, h) => {
+      const px = h / 30, row = (x: number, y: number, bits: string[], q: string) => { c.fillStyle = q; bits.forEach((r, j) => [...r].forEach((b, i) => { if (b === "1") c.fillRect(x + i * px, y + j * px, px + .5, px + .5) })) }
+      fill(c, "#5b4a45", 0, 0, w, h); fill(c, "#8a7468", w * .06, h * .2, w * .88, h * .7)
+      for (const i of [0, 1, 2]) row(w * .06 + i * px * 7, h * .04, ["01010", "11111", "01110", "00100"], "#d97264")
+      const tiles = ["ryrrg", "gyrgr", "ggygg", "ggggg"] // closer with every guess
+      tiles.forEach((t, j) => [...t].forEach((q, i) => fill(c, ({ r: "#b9a79b", y: "#f2c768", g: "#8fb573" } as Record<string, string>)[q], w * .5 + (i - 2.5) * px * 5.1, h * .235 + j * px * 5, px * 4.5, px * 4.4, px * .6)))
+    }, { px: 520 })
+    k.box(.5, .12, .3, "#c9cde0", -.95, .03, -1.5, { r: [0, .4, 0] }).ball(.05, "#e2483d", -.85, .17, -1.45)
+    // the money desk, with the safe under it
+    k.box(3.5, .16, 1.5, "#f7e3b5", 1.35, 1.2, -3.1); for (const x of [-.25, 2.95]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)
+    k.box(1.1, 1.05, 1, "#8b8fa8", .6, .05, -3.2).box(.9, .85, .05, "#c9cde0", .6, .15, -2.67).cyl(.17, .17, .07, "#fff", .6, .5, -2.6, { r: [Math.PI / 2, 0, 0] })
+    k.cyl(.4, .4, .12, "#f0714d", 2.05, .75, -2.2).cyl(.05, .05, .65, INK, 2.05, .1, -2.2, { flat: true }).cyl(.38, .42, .1, "#2b2646", 2.05, .03, -2.2)
     // sport: weights under the workout calendar
-    k.box(1.9, .1, 1.4, "#58c4bf", 5.4, 0, -2.6).box(1.9, .7, .5, "#2b2646", 5.45, 0, -4.7)
+    k.box(1.7, .7, .5, "#2b2646", 5.95, 0, -4.7)
     const bell = (x: number, y: number, z: number, q: string) => k.cyl(.05, .05, .6, "#8b8fa8", x, y - .3, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x - .28, y - .085, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x + .28, y - .085, z, { r: [0, 0, Math.PI / 2] })
-    bell(5, .89, -4.65, "#f0714d"); bell(5.95, .89, -4.65, "#ffc13b"); bell(5.1, .3, -2.4, "#8d7fd6")
-    k.ball(.3, "#e2483d", 6, .4, -2.7).add(new T.TorusGeometry(.17, .045, 6, 14), "#e2483d", 6, .75, -2.7)
+    bell(5.55, .89, -4.65, "#f0714d"); bell(6.35, .89, -4.65, "#ffc13b")
+    k.ball(.3, "#e2483d", 6, .3, -2.8).add(new T.TorusGeometry(.17, .045, 6, 14), "#e2483d", 6, .65, -2.8)
   },
   graveyard(k) {
     k.box(W, H, .3, "grave", 0, 0, -DEPTH - .15).box(W, .05, DEPTH, "graveF", 0, -.1, -DEPTH / 2, { flat: true })

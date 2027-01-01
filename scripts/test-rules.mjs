@@ -21,7 +21,7 @@ Before %%LEAK inline%% after.\n\n%%\nLEAK block\n%%\n\n==bright== and [[draft ye
   const kindle = path.join(C, "Projects/Kindle dashboard.md"); fs.writeFileSync(kindle, fs.readFileSync(kindle, "utf8").replace("---\n", "---\ndraft: true\n"))
   execFileSync("git", ["init", "-q"], { cwd: repo })
   execFileSync("git", ["add", "-f", "content/Rules/public/leakfile.txt"], { cwd: repo }) // tracked, but ignored
-  execFileSync("npx", ["astro", "build", "--outDir", out], { env: { ...process.env, CONTENT_DIR: C }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" })
+  execFileSync("npx", ["astro", "build", "--outDir", out], { env: { ...process.env, CONTENT_DIR: C, ASTRO_CACHE: path.join(tmp, "cache") }, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" })
 
   const files = fs.readdirSync(out, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(out, path.join(e.parentPath, e.name)))
   for (const f of files) {

@@ -211,7 +211,7 @@ export function start() {
   function open(id: string, focus = true) {
     const t = things.find((q) => q.id === id); if (!t) return
     sel = t; document.body.classList.add("open")
-    panel.querySelector("h2")!.textContent = t.tag.textContent
+    panel.querySelector("h2")!.textContent = t.tag.dataset.title ?? t.tag.textContent
     panel.querySelector(".body")!.innerHTML = $(`#d-${id}`).innerHTML
     panel.dataset.floor = sections[t.floor].dataset.floor
     panel.hidden = false; panel.scrollTop = 0
