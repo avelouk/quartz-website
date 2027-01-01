@@ -339,15 +339,21 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.box(.95, .12, .7, "#fff", 0, 0, 0)
     watch(k, 1.42, .12, 480)
   },
-  familytree(k) { // hangs on the wall
-    k.box(2.5, 2.3, .08, "#f7e3b5", 0, 0, 0)
-    // trunk and branches are one piece
-    k.card([[-.1, .12], [.1, .12], [.1, .72], [.62, 1.02], [.57, 1.12], [.07, .86], [.05, 1.75], [-.05, 1.75], [-.07, .86], [-.57, 1.12], [-.62, 1.02], [-.1, .72]], .05, "#8a5a3c", 0, 0, .05)
-    for (const [x, y, r] of [[-.78, 1.4, .36], [.78, 1.4, .36], [0, 1.75, .4], [-.4, 1.6, .34], [.42, 1.6, .34]]) k.ball(r, "tree", x, y, .06, { s: [1, .9, .15] })
-    const face = (x: number, y: number, hair: string, shirt: string) => k.box(.42, .48, .05, "#ffc13b", x, y, .14).box(.33, .39, .02, "#fff", x, y + .045, .17, { flat: true })
-      .ball(.085, "#f7d79a", x, y + .26, .19, { s: [1, 1.1, .3], flat: true }).ball(.095, hair, x, y + .32, .185, { s: [1, .6, .2], flat: true }).box(.22, .11, .02, shirt, x, y + .05, .185, { flat: true })
-    face(-.82, 1.35, "#8b8fa8", "#58c4bf"); face(-.28, 1.62, "#c9cde0", "#f0714d"); face(.28, 1.62, "#8b8fa8", "#8d7fd6"); face(.82, 1.35, "#c9cde0", "#8fc457")
-    face(-.42, .72, "#8a5a3c", "#ffc13b"); face(.42, .72, "#2b2646", "#e2483d"); face(0, .16, "#8a5a3c", "#ff9ec4")
+  familytree(k) { // a family chart on the wall: grandparents, parents, child. Nobody real.
+    k.box(2.5, 2.3, .08, "#fff", 0, 0, 0).screen(2.4, 2.2, 0, .05, .05, (c, w, h) => {
+      fill(c, "#fffaf0", 0, 0, w, h)
+      const r = w * .095, rows = [h * .19, h * .51, h * .82], top = [.14, .38, .62, .86].map((x) => x * w), mid = [.26, .74].map((x) => x * w)
+      c.strokeStyle = "#23263a"; c.lineWidth = w * .009; c.lineJoin = "round"
+      const couple = (a: number, b: number, y: number, to: number) => { c.beginPath(); c.moveTo(a, y); c.lineTo(b, y); c.moveTo((a + b) / 2, y); c.lineTo((a + b) / 2, to); c.stroke() }
+      couple(top[0], top[1], rows[0], rows[1]); couple(top[2], top[3], rows[0], rows[1]); couple(mid[0], mid[1], rows[1], rows[2])
+      const person = (x: number, y: number, back: string, shirt: string) => {
+        c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = back; c.fill(); c.clip()
+        dot(c, shirt, x, y + r * 1.02, r * .68); dot(c, "#fffaf0", x, y - r * .18, r * .36); c.restore()
+        c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke()
+      }
+      ;[["#9cc3dd", "#4d7fa0"], ["#f2b8c6", "#b9607a"], ["#a4d1a2", "#4f8a5a"], ["#f2c768", "#b07a1e"]].forEach(([a, b], n) => person(top[n], rows[0], a, b))
+      person(mid[0], rows[1], "#c1b5ea", "#7564b8"); person(mid[1], rows[1], "#f4b69f", "#c4603f"); person(w / 2, rows[2], "#8fd6d2", "#35857f")
+    }, { px: 640 })
   },
   interior(k) { // a model apartment on a stand: living room on the left, kitchen on the right
     k.box(1.96, .12, 1.56, "#d9a066", 0, .83, 0); for (const x of [-.84, .84]) for (const z of [-.64, .64]) k.box(.12, .83, .12, "#8a5a3c", x, 0, z)
