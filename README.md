@@ -10,7 +10,8 @@ The plan, decisions and guidance are in the vault note "Personal website".
 
 | Where | What |
 |---|---|
-| `src/house/data.ts` | What stands on which floor, short texts, work experience |
+| `src/house/data.ts` | What stands on which floor, work experience, short texts of projects without a note |
+| `src/lib/obsidian.ts` | Obsidian's own Markdown: callouts, embeds, line breaks (`scripts/everything.md` shows all of it) |
 | `src/house/models.ts` | Objects and rooms, made of simple shapes |
 | `src/house/ink.ts` | The drawn look: three tones, hatching, ink outline |
 | `src/house/colors.ts` | The palette at noon |

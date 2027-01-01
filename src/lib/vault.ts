@@ -4,25 +4,22 @@ import matter from "gray-matter"
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
+import { after, before, embed, minutes } from "./obsidian"
 import { CONTENT_DIR, listFiles, redirects, slugify } from "./files.mjs"
 
-/** Last change of a note: its git date, or the file's own date if it was never committed. */
-const changed = (file: string) => {
-  try { const d = execFileSync("git", ["log", "-1", "--format=%cI", "--", path.basename(file)], { cwd: path.dirname(file), encoding: "utf8" }).trim(); if (d) return new Date(d) } catch {}
-  return fs.statSync(file).mtime
-}
-/** The day the text itself last changed. Moving the file or touching a line or two (a tag, a link) doesn't count. */
-const edited = (file: string) => {
+/** The day a note was first published, and the day its text last changed. Moving the file or touching a line or two (a tag, the summary) doesn't count as a change. */
+const history = (file: string) => {
+  const days: string[] = []; let edited: string | undefined
   try {
     const log = execFileSync("git", ["log", "--follow", "--numstat", "--format=@%cs", "--", path.basename(file)], { cwd: path.dirname(file), encoding: "utf8" })
-    for (const part of log.split("@").slice(1)) { const [day, ...rest] = part.trim().split("\n"), m = rest.join("").match(/^(\d+)\t(\d+)/); if (m && +m[1] + +m[2] > 2) return day }
+    for (const part of log.split("@").slice(1)) { const [day, ...rest] = part.trim().split("\n"), m = rest.join("").match(/^(\d+)\t(\d+)/); days.push(day); if (!edited && m && +m[1] + +m[2] > 2) edited = day }
   } catch {}
+  return { created: days.at(-1) ?? fs.statSync(file).birthtime.toLocaleDateString("sv"), edited }
 }
+/** A date typed into the note's properties. It wins over git. */
+const typed = (...v: unknown[]) => { for (const d of v) if (d) { const t = new Date(d as string); if (+t) return t.toISOString().slice(0, 10) } }
 /** "a, b" or a list, as Quartz accepts both */
 const list = (v: unknown): string[] => (v == null ? [] : Array.isArray(v) ? v : String(v).split(",")).filter((x) => x != null).map((x) => String(x).trim()).filter(Boolean)
-const anchor = (h: string) => "#" + h.replace(/^#+/, "").trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-")
-/** Runs on the text only, never inside code. */
-const outsideCode = (md: string, fn: (s: string) => string) => md.split(/(^```[\s\S]*?^```|`[^`\n]+`)/m).map((s, i) => (i % 2 ? s : fn(s))).join("")
 
 export function vault(): Loader {
   return {
@@ -41,27 +38,19 @@ export function vault(): Loader {
         for (const n of notes) { name(n.name, n.slug); name(n.rel.replace(/\.md$/, ""), n.slug) }
         const find = (t: string) => link.get(t.trim().replace(/\.md$/, "").toLowerCase())
 
-        const convert = (raw: string) => outsideCode(raw.replace(/%%[\s\S]*?%%/g, ""), (s) => s
-          .replace(/(!?)\[\[([^[\]|#]+)?(#[^[\]|]+)?(?:\|([^[\]]*))?\]\]/g, (_, embed, target = "", head = "", label) => {
-            const href = target ? find(target) : ""
-            if (embed && href && /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(href)) return `<img src="${href}" alt="" loading="lazy"${/^\d+/.test(label ?? "") ? ` width="${parseInt(label)}"` : ""}>`
-            const text = label ?? (target || head.replace(/^#+/, ""))
-            if (href === undefined) return embed ? "" : text // not published: no link, and nothing embedded
-            return `[${text}](${href}${head ? anchor(head) : ""})`
-          })
-          .replace(/(\]\()(?![a-z]+:|\/|#|<)([^)\s]+)(\))/gi, (m, a, t, z) => { // [text](file.md) and [text](assets/file.pdf)
-            const [p, h] = decodeURI(t).split("#"), href = find(p) ?? find(path.basename(p))
-            return href ? a + href + (h ? anchor(h) : "") + z : m
-          })
-          .replace(/==([^=\n]+)==/g, "<mark>$1</mark>")
-          .replace(/^> *\[!\w+\][+-]?[ \t]*(.*)$/gm, (_, t) => (t.trim() ? `> **${t.trim()}**\n>` : ">")))
-
         store.clear(); redirects.clear()
+        const pages = new Map<string, { title: string; html: string }>(), done = new Map<string, Awaited<ReturnType<typeof renderMarkdown>>>()
+        for (const n of notes) {
+          const rendered = await renderMarkdown(before(n.content, find)); rendered.html = after(rendered.html)
+          done.set(n.slug, rendered); pages.set("/" + encodeURI(n.slug), { title: String(n.data.title ?? n.name), html: rendered.html })
+        }
         for (const n of notes) {
           const tags = [...new Set(list(n.data.tags ?? n.data.tag))]
-          const rendered = await renderMarkdown(convert(n.content))
-          rendered.html = rendered.html.replace(/<a href="https?:\/\/(?!avelouk\.com)/g, (m) => m.replace("<a ", '<a target="_blank" rel="noopener" '))
-          store.set({ id: n.slug, data: { title: String(n.data.title ?? n.name), tags, changed: changed(n.file), edited: edited(n.file) }, rendered })
+          const rendered = done.get(n.slug)!, d = n.data, git = history(n.file), created = typed(d.created, d.date) ?? git.created
+          rendered.html = embed(rendered.html, (href) => pages.get(href), ["/" + encodeURI(n.slug)])
+          const edited = typed(d.updated, d.modified, d.lastmod) ?? git.edited
+          const summary = typeof d.description === "string" ? d.description.trim() : ""
+          store.set({ id: n.slug, data: { title: String(d.title ?? n.name), summary, tags, created, edited: edited && edited > created ? edited : undefined, minutes: minutes(rendered.html) }, rendered })
           for (const a of list(n.data.aliases ?? n.data.alias)) redirects.set("/" + path.posix.join(path.posix.dirname(n.slug), slugify(a)), "/" + n.slug)
           if (typeof n.data.permalink === "string") redirects.set("/" + n.data.permalink.replace(/^\//, ""), "/" + n.slug)
           // Quartz had a page per folder and per tag; those addresses now lead to the house

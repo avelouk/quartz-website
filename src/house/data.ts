@@ -1,4 +1,4 @@
-// What stands where. A note's tag picks its floor; this file adds the object and the short text.
+// What stands where. A note's tag picks its floor; this file adds the object. The short text is the note's "description", or `blurb` here when there is no note.
 export type Floor = "hall" | "office" | "workshop" | "archive" | "graveyard"
 export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: string }[] = [
   { id: "hall", no: "3", name: "Showcase", line: "Successful projects that make money.", tag: "earning" },
@@ -8,7 +8,8 @@ export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: 
   { id: "graveyard", no: "-2", name: "Graveyard", line: "They had a good run.", tag: "dead" },
 ]
 export interface Item {
-  id: string; name: string; blurb: string; note?: string; floor?: Floor; pic?: string
+  id: string; name: string; blurb?: string // the card's text. With a note, it is the note's "description" property
+  note?: string; floor?: Floor; pic?: string
   role?: string; points?: string[]; link?: [string, string] // a button, or a link inside the blurb when the blurb contains its text
   title?: string // the card's heading, when the name on the label is a shorter one
   small?: boolean // a tiny project: a box in the archive with its name written on it, so no label
@@ -33,15 +34,15 @@ export const ITEMS: Item[] = [
     link: ["Gramps Web", "https://www.grampsweb.org/"] },
   { id: "interior", name: "Interior design", floor: "workshop", blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
   { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
-  { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
+  { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1" },
 
-  { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard", blurb: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum. Try it: it works on the one in this room too." },
-  { id: "isaac", name: "Something of Isaac", note: "Projects/isaac-mini-game", blurb: "A daily Wordle-style puzzle about The Binding of Isaac.", link: ["Play it", "https://somethingofisaac.com/"] },
-  { id: "networth", pic: "networth", name: "Net worth tracker", note: "Projects/Net-worth-tracker/Net-worth-tracker", blurb: "A spreadsheet that shows the big picture in 5 minutes a month." },
-  { id: "garmin", pic: "garmin", name: "Garmin sync", title: "Garmin sync and why I like heatmap calendars", note: "Projects/Garmin-sync-Obsidian", blurb: "Workouts go from my watch to my notes and fill in a heatmap calendar." },
-  { id: "slack", pic: "slack", name: "Phantom Slack", small: true, note: "Projects/App-that-makes-a-Slack-notification-sound-at-random-intervals", blurb: "Plays the Slack sound at random moments. Built for a Halloween costume." },
+  { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard" },
+  { id: "isaac", name: "Something of Isaac", note: "Projects/isaac-mini-game", link: ["Play it", "https://somethingofisaac.com/"] },
+  { id: "networth", pic: "networth", name: "Net worth tracker", note: "Projects/Net-worth-tracker/Net-worth-tracker" },
+  { id: "garmin", pic: "garmin", name: "Garmin sync", title: "Garmin sync and why I like heatmap calendars", note: "Projects/Garmin-sync-Obsidian" },
+  { id: "slack", pic: "slack", name: "Phantom Slack", small: true, note: "Projects/App-that-makes-a-Slack-notification-sound-at-random-intervals" },
   { id: "inventory", name: "Inventory sheet", floor: "archive", small: true, blurb: "A spreadsheet I made for my aunt to track stock between warehouses. Every move is one row, and the current stock works itself out." },
 
-  { id: "minis", pic: "minis", name: "Paper Minis", floor: "graveyard", note: "Projects/Printable-minis/Paper-minis", blurb: "Printable miniatures for tabletop games. Killed by AI image generators that got good enough on their own." },
-  { id: "grocery", pic: "grocery", name: "Grocery Agent", floor: "graveyard", note: "Projects/Grocery-agent/Grocery-Agent", blurb: "An AI agent that did our weekly groceries. A fun experiment, until AI agents could do it on their own, with no wrapper needed." },
+  { id: "minis", pic: "minis", name: "Paper Minis", floor: "graveyard", note: "Projects/Printable-minis/Paper-minis" },
+  { id: "grocery", pic: "grocery", name: "Grocery Agent", floor: "graveyard", note: "Projects/Grocery-agent/Grocery-Agent" },
 ]
