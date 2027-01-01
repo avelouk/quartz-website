@@ -4,8 +4,6 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "predev": "npm run dates",
-    "dates": "node scripts/dates.mjs",
     "dev": "CONTENT_DIR=../quartz-website/content astro dev --port 4400",
     "build": "astro build",
     "test": "node scripts/test-rules.mjs",

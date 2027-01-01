@@ -60,7 +60,7 @@ html:has(.home) { scrollbar-width: none; }
 @keyframes in { from { translate: 2rem 0; opacity: 0 } }
 .panel h2 { font-size: 2rem; margin: .1rem 5.5rem 1.25rem 0; outline: none; }
 .panel img { display: block; width: 100%; max-height: 17rem; object-fit: contain; background: var(--c); border-radius: 20px; padding: 1rem; margin-bottom: 1.25rem; }
-.panel .date { color: var(--soft); font-size: .95rem; margin: -.95rem 0 1.1rem; } .date span { display: block; } /* the dot hangs to the left of each part, and is cut off at the start of a line */ .meta { overflow: hidden; } .meta span { display: inline-block; position: relative; margin-right: 1.2em; } .meta span + span::before { content: "·"; position: absolute; left: -.75em; } .panel .role { font-weight: 500; color: var(--on); margin: 0 0 .75rem; } .panel ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.panel .date { color: var(--soft); font-size: .95rem; margin: -.95rem 0 1.1rem; } /* the dot hangs to the left of each part, and is cut off at the start of a line */ .meta { overflow: hidden; } .meta span { display: inline-block; position: relative; margin-right: 1.2em; } .meta span + span::before { content: "·"; position: absolute; left: -.75em; } .panel .role { font-weight: 500; color: var(--on); margin: 0 0 .75rem; } .panel ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
 .panel li { background: var(--c); border-radius: 6px; padding: .8rem 1rem; line-height: 1.45; } .panel li:first-child { border-radius: 20px 20px 6px 6px; } .panel li:last-child { border-radius: 6px 6px 20px 20px; }
 .close { position: absolute; top: 1.5rem; right: 1.5rem; background: var(--c); color: var(--on); border: 0; border-radius: 99px; padding: .45rem 1.1rem; font-weight: 500; }
 .press { display: none; } .js .press { display: flex; gap: .5rem; margin: 1rem 0 0; }
@@ -107,7 +107,7 @@ html:has(.home) { scrollbar-width: none; }
 .note header { padding: 1rem 1.25rem; } .note header a { display: inline-block; background: var(--c); color: var(--on); text-decoration: none; font-weight: 500; border-radius: 99px; padding: .5rem 1.2rem; }
 .note main { overflow-wrap: anywhere; max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem 6rem; }
 .note h1 { font-size: clamp(2.3rem, 6vw, 3.5rem); margin: 0 0 1rem; letter-spacing: -.03em; }
-.note .meta { color: var(--soft); font-size: .95rem; margin: 0 0 2.25rem; }
+.note .meta { color: var(--soft); font-size: .875rem; margin: 0 0 2.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
 .note h2 { font-size: 1.6rem; margin: 2.75rem 0 .75rem; } .note h3 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
 .note main a { color: var(--on); }
 .note h4 { font-size: 1.0625rem; line-height: 1.3; letter-spacing: 0; margin: 1.5rem 0 .35rem; }

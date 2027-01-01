@@ -1,5 +1,4 @@
 import { getCollection } from "astro:content"
-import dates from "../house/dates.json"
 import { FLOORS, ITEMS, type Floor } from "../house/data"
 export async function house() {
   const notes = new Map((await getCollection("notes")).map((n) => [n.id, n]))
@@ -11,11 +10,8 @@ export async function house() {
     }
     const floor = i.floor ?? (FLOORS.find((f) => f.tag && note?.data.tags.includes(f.tag))?.id as Floor)
     if (!floor) throw new Error(`${i.id}: its note needs one of the tags ${FLOORS.map((f) => f.tag).filter(Boolean).join(", ")}`)
-    // created: the note's own date, or its code's when it has no note. updated: the newest of its code or files (npm run dates) and its note
-    const files = (dates as Record<string, { created?: string; updated?: string }>)[i.id], created = i.role ? undefined : note?.data.created ?? files?.created
-    const updated = i.role ? undefined : [files?.updated, note?.data.edited].filter((d): d is string => !!d && d > (created ?? "")).sort().at(-1)
     if (note && !note.data.summary) console.warn(`[house] ${i.name} has no text on its card: add a "description" to the properties of ${i.note}`)
-    return [{ ...i, blurb: i.blurb ?? note?.data.summary ?? "", floor, created, updated, href: note ? "/" + note.id : i.link?.[1] }]
+    return [{ ...i, blurb: i.blurb ?? note?.data.summary ?? "", floor, created: note?.data.created ?? i.created, href: note ? "/" + note.id : i.link?.[1] }]
   })
   return FLOORS.map((f) => ({ ...f, items: placed.filter((p) => p.floor === f.id) }))
 }

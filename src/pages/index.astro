@@ -30,7 +30,7 @@ const floors = await house()
               <li>
                 <a class:list={["tag", { egg: it.go || it.small }]} href={it.href ?? `#${it.id}`} data-id={it.id} data-title={it.title} data-small={it.small} target={it.go && "_blank"} rel={it.go && "noopener"}>{it.name}</a>
                 <div class="detail" id={`d-${it.id}`}>
-                  {(it.created || it.updated) && <p class="date">{it.created && <span>Created <time datetime={it.created}>{long(it.created)}</time></span>}{it.updated && <span>Updated <time datetime={it.updated}>{long(it.updated)}</time></span>}</p>}
+                  {it.created && <p class="date">Created <time datetime={it.created}>{long(it.created)}</time></p>}
                   {it.pic && <img src={`/house/${it.pic}.webp`} alt="" loading="lazy" />}
                   {it.role && <p class="role">{it.role}</p>}
                   {it.link && it.blurb.includes(it.link[0])
