@@ -348,14 +348,28 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     face(-.82, 1.35, "#8b8fa8", "#58c4bf"); face(-.28, 1.62, "#c9cde0", "#f0714d"); face(.28, 1.62, "#8b8fa8", "#8d7fd6"); face(.82, 1.35, "#c9cde0", "#8fc457")
     face(-.42, .72, "#8a5a3c", "#ffc13b"); face(.42, .72, "#2b2646", "#e2483d"); face(0, .16, "#8a5a3c", "#ff9ec4")
   },
-  interior(k) { // a cutaway apartment on a stand
-    k.box(1.9, .12, 1.5, "#d9a066", 0, .95, 0); for (const x of [-.8, .8]) for (const z of [-.6, .6]) k.box(.12, .95, .12, "#8a5a3c", x, 0, z)
-    const y = 1.07
-    k.box(1.8, .08, 1.4, "#e8b87c", 0, y, 0).box(1.8, 1, .08, "#fff", 0, y + .08, -.66).box(.08, 1, 1.4, "#fff", -.86, y + .08, 0).box(.07, 1, .55, "#fff", .2, y + .08, -.36)
-    k.box(.5, .45, .04, "glass", -.35, y + .42, -.6).box(.36, .7, .04, "#58c4bf", .6, y + .08, -.6)
-    k.box(.8, .16, .34, "#f0714d", -.38, y + .08, -.36).box(.8, .2, .1, "#f0714d", -.38, y + .24, -.5).cyl(.2, .2, .04, "#fff", -.3, y + .24, .18).cyl(.03, .03, .16, INK, -.3, y + .08, .18, { flat: true })
-    k.box(.5, .14, .6, "#8d7fd6", .56, y + .08, .28).box(.5, .06, .16, "#fff", .56, y + .22, .08).cyl(.02, .02, .5, INK, -.72, y + .08, .1, { flat: true }).cyl(.06, .14, .16, "#ffc13b", -.72, y + .56, .1)
-    k.cyl(.07, .05, .12, "#fff", .02, y + .08, .5).ball(.13, "#3f9a5c", .02, y + .3, .5)
+  interior(k) { // a model apartment on a stand: living room on the left, kitchen on the right
+    k.box(1.96, .12, 1.56, "#d9a066", 0, .83, 0); for (const x of [-.84, .84]) for (const z of [-.64, .64]) k.box(.12, .83, .12, "#8a5a3c", x, 0, z)
+    const f = 1.03, back = -.62 // the floor, and the face of the back wall
+    k.box(1.8, .08, 1.4, "#e8b87c", 0, .95, 0).box(1.8, 1, .08, "#fff", 0, f, -.66).box(.08, 1, 1.32, "#fff", -.86, f, .04).box(.06, 1, .5, "#fff", .06, f, back + .25)
+    // living room: a sofa under the window, a rug with a coffee table, a plant in the corner
+    k.box(.5, .36, .03, "#fff", -.34, f + .5, back + .015).box(.44, .3, .01, "glass", -.34, f + .53, back + .036, { flat: true }).box(.02, .3, .01, "#fff", -.34, f + .53, back + .046, { flat: true })
+    k.box(.44, .3, .09, "#f0714d", -.34, f + .04, back + .06).box(.44, .13, .24, "#f0714d", -.34, f + .04, back + .225)
+    for (const s of [-1, 1]) k.box(.07, .21, .33, "#f0714d", -.34 + s * .255, f + .04, back + .18).box(.19, .05, .2, "#ffd9a0", -.34 + s * .105, f + .17, back + .235, { thin: true })
+    k.box(.66, .012, .5, "#8d7fd6", -.34, f, .24, { thin: true })
+    k.box(.34, .03, .2, "#fff", -.34, f + .13, .24); for (const a of [-.14, .14]) k.box(.025, .118, .16, "#8a5a3c", -.34 + a, f + .012, .24, { flat: true })
+    k.cyl(.055, .04, .1, "#fff", -.73, f, back + .1).ball(.085, "#3f9a5c", -.73, f + .2, back + .1, { s: [.9, 1.35, .9] })
+    // kitchen: counter with a sink and a stove, cabinets above, the fridge at the end
+    const teal = "#58c4bf", a = .375, w = .53, cz = back + .14
+    k.box(w, .3, .28, teal, a, f, cz).box(w, .035, .3, "#fff", a, f + .3, cz + .01)
+    for (const n of [-1, 0, 1]) k.box(.145, .22, .01, teal, a + n * .17, f + .04, cz + .145, { thin: true }).box(.05, .012, .012, INK, a + n * .17, f + .225, cz + .156, { flat: true })
+    k.box(w, .22, .15, teal, a, f + .7, back + .075); for (const n of [-.5, .5]) k.box(.012, .05, .012, INK, a + n * .07, f + .73, back + .156, { flat: true }).box(.235, .18, .01, teal, a + n * .255, f + .72, back + .15, { thin: true })
+    k.cyl(.07, .065, .085, "#f0714d", a + .15, f + .335, cz).cyl(.074, .074, .014, "#f0714d", a + .15, f + .42, cz).ball(.014, INK, a + .15, f + .443, cz, { flat: true })
+    k.cyl(.012, .012, .15, INK, a - .13, f + .335, cz - .07, { flat: true }).box(.016, .016, .1, INK, a - .13, f + .475, cz - .03, { flat: true })
+    k.box(.23, .78, .3, "#c9cde0", .765, f, back + .15).box(.23, .008, .01, INK, .765, f + .5, back + .302, { flat: true }); for (const [e, h] of [[.3, .15], [.55, .12]]) k.box(.016, h, .02, INK, .685, f + e, back + .31, { flat: true })
+    // a small table for two
+    k.cyl(.17, .17, .025, "#fff", .45, f + .24, .3).cyl(.02, .02, .24, INK, .45, f, .3, { flat: true }).cyl(.08, .09, .015, INK, .45, f, .3, { flat: true })
+    for (const s of [-1, 1]) k.cyl(.07, .07, .03, "#ffc13b", .45 + s * .27, f + .15, .3).cyl(.05, .065, .15, "#8a5a3c", .45 + s * .27, f, .3)
   },
   manifesto(k) { // taped to the wall; an easter egg that opens the Done Manifesto
     k.box(1.36, 2.06, .03, "#fff", 0, 0, 0).screen(1.3, 2, 0, .03, .025, donePoster, { px: 420 })

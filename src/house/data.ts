@@ -12,6 +12,7 @@ export interface Item {
   role?: string; points?: string[]; link?: [string, string]
   title?: string // the card's heading, when the name on the label is a shorter one
   small?: boolean // a tiny project: a box in the archive with its name written on it, so no label
+  quiet?: boolean // no label yet, but a click still opens the card
   go?: boolean // an easter egg, not a project: no label, and a click goes straight to the link
 }
 const RESUME: [string, string] = ["See resume", "/assets/Karen_Galstyan_resume.pdf"]
@@ -30,7 +31,7 @@ export const ITEMS: Item[] = [
 
   { id: "i2next", name: "I2 Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
   { id: "familytree", name: "Family tree", floor: "workshop", blurb: "Our family's history and old photos in one place. More soon." },
-  { id: "interior", name: "Interior design", floor: "workshop", blurb: "An apartment you can walk through in 3D. More soon." },
+  { id: "interior", name: "Interior design", floor: "workshop", quiet: true, blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
   { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
 
