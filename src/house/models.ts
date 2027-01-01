@@ -7,12 +7,12 @@ import { INK, Kit } from "./ink"
 const D = 0 // the objects of the workplace stand on the long desk
 /** A phone or tablet with rounded corners and something drawn on its screen. `cam` is where the camera sits, as on iPhone ("pill") or Android ("dot"). */
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void
-const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "", every = 0, lean = 0) => {
+const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "", every = 0, lean = 0, deep = .03) => {
   // turned to the side first, then leaned back around its own bottom edge
-  const q = new T.Quaternion().setFromEuler(new T.Euler(-lean, turn, 0, "YXZ")), e = new T.Euler().setFromQuaternion(q), spin: [number, number, number] = [e.x, e.y, e.z], mid = new T.Vector3(0, h / 2, .08).applyQuaternion(q)
-  const R = .08, body: [number, number][] = [[1, 0, 0], [1, 1, 90], [0, 1, 180], [0, 0, 270]].flatMap(([a, b, from]) => [-90, -60, -30, 0].map((e): [number, number] => { const q = (from + e) * Math.PI / 180; return [(a ? w / 2 - R : R - w / 2) + Math.cos(q) * R, (b ? h - R : R) + Math.sin(q) * R] }))
-  k.card(body, .07, "#2b2646", x, y, z, { r: spin })
-  k.screen(w - .07, h - .07, x + mid.x, y + mid.y - (h - .07) / 2, z + mid.z, (c, a, b) => {
+  const q = new T.Quaternion().setFromEuler(new T.Euler(-lean, turn, 0, "YXZ")), e = new T.Euler().setFromQuaternion(q), spin: [number, number, number] = [e.x, e.y, e.z], mid = new T.Vector3(0, h / 2, deep + .008).applyQuaternion(q)
+  const rim = .05, R = .08, body: [number, number][] = [[1, 0, 0], [1, 1, 90], [0, 1, 180], [0, 0, 270]].flatMap(([a, b, from]) => [-90, -75, -60, -45, -30, -15, 0].map((e): [number, number] => { const q = (from + e) * Math.PI / 180; return [(a ? w / 2 - R : R - w / 2) + Math.cos(q) * R, (b ? h - R : R) + Math.sin(q) * R] }))
+  k.card(body, deep, "#2b2646", x, y, z, { r: spin })
+  k.screen(w - rim, h - rim, x + mid.x, y + mid.y - (h - rim) / 2, z + mid.z, (c, a, b) => {
     c.clearRect(0, 0, a, b); c.save(); c.beginPath(); c.roundRect(0, 0, a, b, a * .07); c.clip(); draw(c, a, b); c.restore()
     c.fillStyle = "#23263a"; if (cam) { c.beginPath(); if (cam === "pill") c.roundRect(a * .36, b * .025, a * .28, b * .035, b); else c.arc(a / 2, b * .045, a * .035, 0, 7); c.fill() }
   }, { r: spin, clear: true, px: 420, every })
@@ -246,7 +246,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.box(.08, 1.66, .08, "#fff", 1, D, -.3).ball(.06, "#fff", 1, D + 1.7, -.3).box(.86, .07, .07, "#fff", .6, D + 1.5, -.3)
     for (const a of [.36, .74]) k.box(.02, .09, .02, INK, a, D + 1.41, -.3, { flat: true })
     k.box(.64, .44, .05, "#2b2646", .55, D + .98, -.3).screen(.6, .4, .55, D + 1, -.27, (c, w, h) => { fill(c, "#2f3350", 0, 0, w, h); c.strokeStyle = "#fff"; c.lineWidth = w * .015; c.strokeRect(w * .05, h * .07, w * .9, h * .86); label(c, "#fff", "FOR", w / 2, h * .33, h * .26); label(c, "#fff", "SALE", w / 2, h * .66, h * .34) }, { px: 420 })
-    device(k, .37, D, .42, .42, .84, .14, listing, "pill"); device(k, .84, D, .42, .42, .84, -.14, listing, "dot")
+    device(k, .44, D, .56, .4, .82, .14, listing, "pill"); device(k, .9, D, .56, .4, .82, -.14, listing, "dot")
   },
   // a history lesson with Abraham Lincoln, and a graduation cap on the books
   trilogy(k) {
@@ -323,7 +323,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
       [],
       [["val ", v], ["crop = box.corners.", w], ["map", o], ["(video::", w], ["project", g], [")", w]],
     ], 28), { r: [-.14, 0, 0], px: 700 })
-    device(k, .36, D, .3, .56, 1.12, -.08, (c, w, h) => {
+    device(k, .44, D, .5, .5, 1.04, -.08, (c, w, h) => {
       fill(c, "#23263a", 0, 0, w, h); photo(c, w * .06, h * .1, w * .88, h * .42); c.save(); c.beginPath(); c.rect(w * .06, h * .1, w * .88, h * .42); c.rect(w * .22, h * .17, w * .56, h * .28); c.fillStyle = "#23263a99"; c.fill("evenodd"); c.restore()
       c.strokeStyle = "#fff"; c.lineWidth = w * .014; c.strokeRect(w * .22, h * .17, w * .56, h * .28); for (const a of [.22, .78]) for (const e of [.17, .45]) dot(c, "#fff", w * a, h * e, w * .035) // the crop box
       for (let i = 0; i < 4; i++) { photo(c, w * (.06 + i * .225), h * .6, w * .21, h * .1) }
@@ -602,9 +602,9 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(1.5, .015, .42, "#6f7492", mx, y + .07, -2.98, { flat: true }).box(.55, .015, .3, "#b4b9cf", mx, y + .07, -2.5, { flat: true })
     k.box(1.72, 1.045, .004, "#15172a", mx, y + .078, -3.325, { r: [-.12, 0, 0], flat: true }).screen(1.66, .97, mx, y + .125, -3.315, editor, { r: [-.12, 0, 0], px: 560 }) // thin black edges
     // one phone on its stand
-    k.cyl(.15, .17, .05, "#8a5a3c", 1.32, y, -3.5).cyl(.035, .06, .24, "#8a5a3c", 1.34, y + .04, -3.56)
+    k.cyl(.15, .17, .05, "#8a5a3c", 1.35, y, -3.58).cyl(.035, .06, .19, "#8a5a3c", 1.35, y + .03, -3.6)
     device(k, 1.32, y + .2, -3.5, .42, .84, -.72, clock, "", 5, .28) // turned to the chair
-    sherma(k, -1, y, -3.8, .68, .55) // half behind the laptop
+    sherma(k, -1.47, y, -3.9, .68, .4)
     k.add(new T.TorusGeometry(.085, .026, 14, 28), "#f0714d", 2.03, y + .15, -2.55).cyl(.15, .135, .3, "#f0714d", 2.17, y, -2.55, {}, 40).cyl(.125, .125, .004, "#5a3d33", 2.17, y + .3, -2.55, { flat: true }, 40)
     mokaPot(k, 2.72, y, -2.85)
     { // my chair, turned to the side: I just got up
