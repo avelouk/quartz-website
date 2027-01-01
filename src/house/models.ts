@@ -143,17 +143,14 @@ const chart: Draw = (c, w, h) => {
   poly(c, "#cfe3bb", [[w * .07, h * .93], ...pts, [w * .93, h * .93]])
   c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x, y)); c.strokeStyle = "#6f9f5c"; c.lineWidth = h * .035; c.lineJoin = c.lineCap = "round"; c.stroke(); dot(c, "#6f9f5c", pts[8][0], pts[8][1], h * .045)
 }
-/** Three years of workouts, one square a day. Made up, in the colours of the real calendar. */
+/** A year of workouts, one square a day, January to June above July to December. Made up, in the colours of the real calendar. */
 const heatmap: Draw = (c, w, h) => {
-  const q = ["#e8955c", "#d97264", "#f2c768", "#7fab7a", "#5f9fb8", "#a67c5b", "#e5a0b8"], cols = 30, x0 = w * .05, cell = w * .9 / cols
-  fill(c, "#fffdf7", 0, 0, w, h)
+  const q = ["#e8955c", "#d97264", "#f2c768", "#7fab7a", "#5f9fb8", "#a67c5b", "#e5a0b8"], cols = 26, x0 = w * .05, cell = w * .9 / cols
   const rnd = (i: number) => { const v = Math.sin(i * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v) }
-  for (let b = 0; b < 3; b++) {
-    const y = h * (.045 + b * .318); label(c, INK, String(2024 + b), x0, y + h * .03, h * .05, undefined, "left")
-    for (let i = 0; i < cols; i++) for (let j = 0; j < 7; j++) {
-      const n = b * 997 + i * 7 + j, busy = .2 + .16 * Math.sin(i / 3 + b * 2) + b * .07 // some months go better than others
-      fill(c, rnd(n) < busy ? q[Math.floor(rnd(n + 5000) ** 1.7 * 7)] : "#e6e7ee", x0 + i * cell, y + h * .068 + j * cell, cell * .84, cell * .84, cell * .2)
-    }
+  fill(c, "#fffdf7", 0, 0, w, h); label(c, INK, "2026", x0, h * .1, h * .1, undefined, "left")
+  for (let b = 0; b < 2; b++) for (let i = 0; i < cols; i++) for (let j = 0; j < 7; j++) {
+    const n = b * 997 + i * 7 + j, busy = .24 + .17 * Math.sin(i / 3 + b * 2) // some months go better than others
+    fill(c, rnd(n) < busy ? q[Math.floor(rnd(n + 5000) ** 1.7 * 7)] : "#e6e7ee", x0 + i * cell, h * (.2 + b * .385) + j * cell, cell * .84, cell * .84, cell * .2)
   }
 }
 /** Career, oldest first. The desk is one piece, and every company gets its own part of it. */
@@ -337,18 +334,25 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   kindle(k) {
     k.box(1.82, 2.54, .16, "#2b2646", 0, 0, 0, { r: [-.06, 0, 0] }).pic("kindle", 1.48, 2, 0, .39, .1, { r: [-.06, 0, 0] })
   },
-  isaac(k) {
-    k.box(1.3, 1.3, 1.3, "#ffc13b", 0, .1, 0, { r: [0, .35, 0] })
-    const q: [number, number, number, number][] = [[-.2, 1.02, .5, .13], [.13, .82, .14, .3], [-.02, .62, .2, .2], [-.05, .34, .16, .14]]
-    const c = Math.cos(.35), s = Math.sin(.35)
-    for (const [x, y, w, h] of q) { const lx = x + w / 2 - .05; k.box(w, h, .05, INK, lx * c + .67 * s, y, -lx * s + .67 * c, { r: [0, .35, 0], flat: true }) }
+  isaac(k) { // the game's parchment and its red question mark, on a stone pedestal like the items in The Binding of Isaac
+    k.box(1.75, .22, 1.35, "#8b8fa8", 0, 0, 0).box(1.35, .38, 1, "#a9adc0", 0, .22, 0).box(1.6, .16, 1.25, "#8b8fa8", 0, .6, 0)
+    const t = .3, c = Math.cos(t), s = Math.sin(t), y = .78, side = (fx: number, fz: number) => [fx * c + fz * s, -fx * s + fz * c] as const
+    k.box(1.3, 1.3, 1.3, "#f3e7d2", 0, y, 0, { r: [0, t, 0] })
+    const face: Draw = (g, w, h) => {
+      const px = w / 20, edge = "#2a1a1a"
+      fill(g, edge, 0, 0, w, h); fill(g, "#f3e7d2", px, px, w - px * 2, h - px * 2); fill(g, "#d8c8a8", px * 2, px * 2, w - px * 4, h - px * 4); fill(g, "#fbf4e2", px * 2.6, px * 2.6, w - px * 5.2, h - px * 5.2)
+      for (const a of [1, 17]) for (const b of [1, 17]) fill(g, edge, a * px, b * px, px * 2, px * 2)
+      sprite(g, px, 5, 3, [" ######## ", "#orrrrrro#", "#rr####rr#", "#rd#  #rr#", "###  #orr#", "    #orrd#", "   #orrd# ", "   #rrd#  ", "   #rd#   ", "   ####   ", "   #or#   ", "   #rd#   ", "   ####   "], { "#": "#1c0f12", r: "#b3262a", o: "#dc4a44", d: "#7c161c" })
+    }
+    const [x1, z1] = side(0, .656), [x2, z2] = side(-.656, 0)
+    k.screen(1.3, 1.3, x1, y, z1, face, { r: [0, t, 0], px: 320 }).screen(1.3, 1.3, x2, y, z2, face, { r: [0, t - Math.PI / 2, 0], px: 320 })
   },
   networth(k) { // the spreadsheet's rising line, and the coins it counts
     k.box(.5, .08, .4, "#2b2646", .1, 0, -.45).box(.12, .4, .08, "#2b2646", .1, .05, -.5).box(2.3, 1.4, .1, "#2b2646", .1, .36, -.5).screen(2.14, 1.24, .1, .44, -.44, chart, { px: 480 })
     const stack = (x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.cyl(.25, .25, .12, i % 2 ? "#ffc13b" : "#ffd97a", x + (i % 3) * .02, i * .12, z) }
     stack(-1.25, .2, 2); stack(-.68, .3, 4); stack(1.4, .15, 7)
   },
-  garmin(k) { k.box(3.3, 3.1, .08, "#fff", 0, 0, 0).screen(3.18, 2.98, 0, .06, .05, heatmap, { px: 900 }) },
+  garmin(k) { k.box(2.7, 1.96, .07, "#fff", 0, 0, 0).screen(2.6, 1.86, 0, .05, .045, heatmap, { px: 400 }) },
   slack(k) { parcel(k, "#f7d79a", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
   inventory(k) { parcel(k, "#58c4bf", "Inventory sheet") },
   grocery(k) { // the shopping bag, resting
@@ -372,7 +376,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
   interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [3.75, 2.75, -5.35], manifesto: [6.02, 3.7, -5.46], drawing: [5.65, 0, -4.15, -.62],
-  kindle: [-5.25, 1.4, -5.2], isaac: [-2.3, 0, -2.3], networth: [1.3, 1.36, -3.1], garmin: [5, 2.4, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
+  kindle: [-5.25, 1.4, -5.2], isaac: [-2.2, 0, -2.7], networth: [1.3, 1.36, -3.1], garmin: [5.1, 2.65, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
 export const W = 14, H = 6.2, STEP = 7, DEPTH = 5.5
@@ -507,28 +511,23 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
   archive(k) {
     wall(k, "archive", "archiveF")
+    k.box(W, .26, .08, "#fff", 0, 0, -5.46)
     k.box(9.5, .14, .95, "#d9a066", -1.95, 4.5, -4.95); for (const x of [-6.2, -3.6, -.6, 2.2]) k.box(.12, .4, .7, "#8a5a3c", x, 4.1, -5.05)
     const colors = ["#f7d79a", "#58c4bf", "#ff9ec4", "#8d7fd6", "#f7d79a", "#8fc457"]
     ;[-5.1, -4.05, -1.7, -.65, .4, 2.1].forEach((x, i) => k.box(.92, .72, .75, colors[i], x, 4.64, -4.9).box(.98, .16, .8, colors[i], x, 5.3, -4.9).box(.42, .22, .02, "#fff", x, 4.85, -4.5))
     for (let i = 0; i < 5; i++) k.box(.16, .85 - (i % 3) * .1, .6, ["#f0714d", "#fff", "#8d7fd6", "#ffc13b", "#58c4bf"][i], -3.25 + i * .18, 4.64, -4.9)
-    k.shadow(2.6, .85, -5.3, -4.8).shadow(1.2, 1.2, -5.2, -2.2, { round: true, reach: .15 }).shadow(3.5, 1.5, 1.35, -3.1, { reach: .5 }).shadow(1.5, 1, 4.1, -2.5).shadow(1.7, .5, 5.95, -4.7)
+    k.shadow(2.6, .85, -5.3, -4.8).shadow(.8, .8, 2.05, -2.45, { round: true, reach: .15 }).shadow(3.5, 1.5, 1.35, -3.1, { reach: .5 }).shadow(1.5, 1, 4.1, -2.5).shadow(1.7, .5, 5.95, -4.7)
     // living room: the Kindle stands on the sideboard, and its robot vacuum is out
     k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35)
-    k.cyl(.6, .6, .2, "#2b2646", -5.2, .03, -2.2).cyl(.2, .2, .05, "#8fe08a", -5.2, .23, -2.2).box(.6, .1, .06, "#c9cde0", -5.2, .08, -1.6)
-    // games: a rug, a controller, and today's puzzle on the TV
-    k.blob(1.75, 1, "#ff9ec4", -2.3, -2.2).shadow(1.7, 1.5, -2.3, -2.3).box(2.9, 1.75, .12, "#2b2646", -2.05, 2.15, -5.3)
-    k.screen(2.72, 1.57, -2.05, 2.24, -5.23, (c, w, h) => {
-      const px = h / 30, row = (x: number, y: number, bits: string[], q: string) => { c.fillStyle = q; bits.forEach((r, j) => [...r].forEach((b, i) => { if (b === "1") c.fillRect(x + i * px, y + j * px, px + .5, px + .5) })) }
-      fill(c, "#5b4a45", 0, 0, w, h); fill(c, "#8a7468", w * .06, h * .2, w * .88, h * .7)
-      for (const i of [0, 1, 2]) row(w * .06 + i * px * 7, h * .04, ["01010", "11111", "01110", "00100"], "#d97264")
-      const tiles = ["ryrrg", "gyrgr", "ggygg", "ggggg"] // closer with every guess
-      tiles.forEach((t, j) => [...t].forEach((q, i) => fill(c, ({ r: "#b9a79b", y: "#f2c768", g: "#8fb573" } as Record<string, string>)[q], w * .5 + (i - 2.5) * px * 5.1, h * .235 + j * px * 5, px * 4.5, px * 4.4, px * .6)))
-    }, { px: 520 })
-    k.box(.5, .12, .3, "#c9cde0", -.95, .03, -1.5, { r: [0, .4, 0] }).ball(.05, "#e2483d", -.85, .17, -1.45)
+    k.cyl(.17, .13, .28, "#fff", -6.38, 1.1, -4.6).ball(.27, "#3f9a5c", -6.38, 1.55, -4.6)
+    k.box(.12, .5, .7, "#c9cde0", -6.75, 0, -3.2).box(.55, .03, .6, "#8b8fa8", -6.45, 0, -3.2) // the vacuum's dock (see vacuum.ts)
+    // games: the puzzle box on its rug, and three hearts left
+    k.blob(1.95, 1.1, "#ff9ec4", -2.2, -2.55).blob(1.7, .92, "#fbd3df", -2.2, -2.55).shadow(1.75, 1.35, -2.2, -2.7)
+    k.screen(2.1, .56, -2.2, 3.25, -5.46, (c, w, h) => { c.clearRect(0, 0, w, h); for (const i of [0, 1, 2]) sprite(c, h / 9, 1.5 + i * 11.5, .5, [" ##   ## ", "#rr# #rr#", "#rorrrrr#", "#rrrrrrd#", " #rrrrd# ", "  #rrd#  ", "   #d#   ", "    #    "], { "#": INK, r: "#d97264", o: "#fff", d: "#b9554c" }) }, { clear: true, px: 200 })
     // the money desk, with the safe under it
     k.box(3.5, .16, 1.5, "#f7e3b5", 1.35, 1.2, -3.1); for (const x of [-.25, 2.95]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)
     k.box(1.1, 1.05, 1, "#8b8fa8", .6, .05, -3.2).box(.9, .85, .05, "#c9cde0", .6, .15, -2.67).cyl(.17, .17, .07, "#fff", .6, .5, -2.6, { r: [Math.PI / 2, 0, 0] })
-    k.cyl(.4, .4, .12, "#f0714d", 2.05, .75, -2.2).cyl(.05, .05, .65, INK, 2.05, .1, -2.2, { flat: true }).cyl(.38, .42, .1, "#2b2646", 2.05, .03, -2.2)
+    k.cyl(.4, .4, .12, "#f0714d", 2.05, .75, -2.45).cyl(.05, .05, .65, INK, 2.05, .1, -2.45, { flat: true }).cyl(.38, .42, .1, "#2b2646", 2.05, .03, -2.45)
     // sport: weights under the workout calendar
     k.box(1.7, .7, .5, "#2b2646", 5.95, 0, -4.7)
     const bell = (x: number, y: number, z: number, q: string) => k.cyl(.05, .05, .6, "#8b8fa8", x, y - .3, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x - .28, y - .085, z, { r: [0, 0, Math.PI / 2] }).cyl(.19, .19, .17, q, x + .28, y - .085, z, { r: [0, 0, Math.PI / 2] })

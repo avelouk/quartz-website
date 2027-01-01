@@ -37,7 +37,7 @@ export const ITEMS: Item[] = [
   { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
 
-  { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard", blurb: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum." },
+  { id: "kindle", pic: "kindle", name: "Kindle dashboard", note: "Projects/Kindle-dashboard", blurb: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum. Try it: it works on the one in this room too." },
   { id: "isaac", name: "Something of Isaac", note: "Projects/isaac-mini-game", blurb: "A daily Wordle-style puzzle about The Binding of Isaac.", link: ["Play it", "https://somethingofisaac.com/"] },
   { id: "networth", pic: "networth", name: "Net worth tracker", note: "Projects/Net-worth-tracker/Net-worth-tracker", blurb: "A spreadsheet that shows the big picture in 5 minutes a month." },
   { id: "garmin", pic: "garmin", name: "Garmin sync", title: "Garmin sync and why I like heatmap calendars", note: "Projects/Garmin-sync-Obsidian", blurb: "Workouts go from my watch to my notes and fill in a heatmap calendar." },

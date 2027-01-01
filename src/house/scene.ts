@@ -1,6 +1,7 @@
 import * as T from "three"
 import { paint } from "./colors"
 import { Kit, light, onPicture, pen, uniforms } from "./ink"
+import { Vacuum } from "./vacuum"
 import { Sky } from "./sky"
 import { DEPTH, H, MODELS, PLACES, ROOMS, STEP, W } from "./models"
 
@@ -64,6 +65,32 @@ export function start() {
   scene.add(k.build("outside"))
   scene.add(k.box(1.7, 1, .1, "hall", 0, STEP + .95, .85).build()) // the attic light
   onPicture.fn = () => (dirty = true)
+
+  const archive = sections.findIndex((s) => s.dataset.floor === "archive"), vacuum = new Vacuum(k)
+  let vacDt = 0
+  rooms[archive].add(vacuum.group)
+  // The Kindle's two buttons. Each is a piece of its picture, [left, right] and [bottom, top]; pressed, it flashes the other way around, like e-ink.
+  const screen = things.find((t) => t.id === "kindle")?.g.children.find((m): m is T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> => m instanceof T.Mesh && !!(m.material as T.MeshBasicMaterial).map)
+  const BUTTONS = { start: [.047, .637], dock: [.65, .955] } as const, LOW = .038, HIGH = .158
+  const flash = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneMinusDstColorFactor, blendDst: T.ZeroFactor }))
+  flash.visible = false; screen?.add(flash)
+  function press(name: keyof typeof BUTTONS) {
+    if (still) vacuum.skip(name === "start"); else vacuum[name]()
+    if (sel) close() // step back to watch it
+    if (screen) {
+      const { width: w, height: h } = screen.geometry.parameters, [a, b] = BUTTONS[name]
+      flash.scale.set((b - a) * w, (HIGH - LOW) * h, 1); flash.position.set(((a + b) / 2 - .5) * w, ((LOW + HIGH) / 2 - .5) * h, .01)
+      flash.visible = true; setTimeout(() => { flash.visible = false; dirty = true }, 220)
+    }
+    dirty = true
+  }
+  /** Which button is under the pointer, with some room around it for fingers. */
+  function button(x: number, y: number): keyof typeof BUTTONS | null {
+    if (!screen || active !== archive) return null
+    caster.setFromCamera(ndc.set((x / vw) * 2 - 1, 1 - (y / vh) * 2), cam)
+    const uv = caster.intersectObject(screen, false)[0]?.uv
+    return uv && uv.y < HIGH + .03 ? (uv.x < .643 ? "start" : "dock") : null
+  }
 
   // ---- layout
   let vw = 1, vh = 1, aspect = 1, visH = 8, pan = 0
@@ -174,20 +201,22 @@ export function start() {
     const dt = Math.min((now - last) / 1000, .05); last = now
     const idle = !still && !document.hidden && now - lastIdle > 83
     const moving = pos.distanceToSquared(want) > 1e-5 || sway.distanceToSquared(mouse) > 1e-5
-    if (!dirty && !moving && !idle && stop >= 1) { skyDt += dt; return }
+    if (!dirty && !moving && !idle && stop >= 1 && !(vacuum.busy && Math.abs(stop - archive - 1) < .7)) { skyDt += dt; return }
     if (idle) lastIdle = now
     // the sky runs smoothly while you look at it, and at 12 drawings a second from inside the rooms
     skyDt += dt
-    const live = !document.hidden && (sky.held || (!still && (stop < 1 || idle)))
+    const live = !document.hidden && (sky.held || (!still && vacuum.busy && Math.abs(stop - archive - 1) < .7) || (!still && (stop < 1 || idle)))
     let pop = false
     for (const t of things) {
       const target = t === hot || t === sel ? 1 : 0
       if (Math.abs(t.hot - target) > .01) { t.hot += (target - t.hot) * (still ? 1 : 1 - Math.exp(-14 * dt)); pop = true }
-      t.g.scale.setScalar(1 + t.hot * .09)
+      if (t.tag.dataset.small !== undefined) t.g.position.z = t.home.z + t.hot * .4 // boxes in a stack slide out, so they don't run into each other
+      else t.g.scale.setScalar(1 + t.hot * .09)
     }
     if (!dirty && !moving && !pop && !live) return
     dirty = false
     sky.update(skyDt, now, !still); skyDt = 0
+    if (!still && rooms[archive].visible && stop > .5) vacuum.update((now - vacDt) / 1000); vacDt = now
     const e = first || still ? 1 : 1 - Math.exp(-9 * dt)
     first = false
     pos.lerp(want, e); sway.lerp(mouse, still ? 1 : 1 - Math.exp(-5 * dt))
@@ -268,6 +297,7 @@ export function start() {
       if (Math.abs(at.x) < W / 2 + 2 && i >= 0 && i < n) visit(i + 1)
       return
     }
+    const b = button(e.clientX, e.clientY); if (b) return press(b)
     const t = pick(e.clientX, e.clientY)
     if (t?.tag.target) t.tag.click(); else if (t) open(t.id); else close() // the poster is a plain link
   })
@@ -277,6 +307,7 @@ export function start() {
     t.tag.addEventListener("focus", () => { if (active !== t.floor || pan) scrollTo_(t.floor + 1, centred(t), true) }) // keyboard users ride along
   })
   $(".close").addEventListener("click", close)
+  panel.addEventListener("click", (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-press]"); if (b) press(b.dataset.press as keyof typeof BUTTONS) }) // the same buttons, for fingers and keyboards
   addEventListener("keydown", (e) => { if (e.key === "Escape") close() })
   $(".enter").addEventListener("click", () => visit(1))
   document.querySelectorAll<HTMLElement>("nav.floors button").forEach((b) => b.addEventListener("click", () => { close(); visit(+b.dataset.stop!) }))
@@ -300,5 +331,5 @@ export function start() {
   if (import.meta.env.DEV && q.has("at")) { const [a, b] = q.get("at")!.split(","); requestAnimationFrame(() => b ? scrollTo_(+a, +b, true) : visit(+a)) } // for testing: ?at=2,.3&time=.7
   if (import.meta.env.DEV && q.has("time")) sky.phase = +q.get("time")!
   aim(); requestAnimationFrame(frame)
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { stats, things, gl, sky, cam, light, scrollTo_, open, close } })
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("stats")) Object.assign(window, { house: { vacuum, stats, things, gl, sky, cam, light, scrollTo_, open, close } })
 }
