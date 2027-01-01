@@ -44,8 +44,6 @@ export class Vacuum {
     this.rim.frustumCulled = this.dust.frustumCulled = false
     this.group.add(this.body, this.rim, this.dust); this.show()
   }
-  /** Something to see: it needs every frame, not the 12 a second of a quiet room. */
-  get busy() { return this.way.length > 0 || this.rest < REST }
   /** Out to clean. If it is out already, it hurries up. */
   start() {
     const homing = this.stay || this.way.length < 3

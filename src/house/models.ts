@@ -369,19 +369,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   kindle(k) {
     k.box(1.82, 2.54, .16, "#2b2646", 0, 0, 0, { r: [-.06, 0, 0] }).pic("kindle", 1.48, 2, 0, .39, .1, { r: [-.06, 0, 0] })
   },
-  isaac(k) { // the game's parchment and its red question mark, on a stone pedestal like the items in The Binding of Isaac
-    k.box(1.75, .22, 1.35, "#8b8fa8", 0, 0, 0).box(1.35, .38, 1, "#a9adc0", 0, .22, 0).box(1.6, .16, 1.25, "#8b8fa8", 0, .6, 0)
-    const t = .3, c = Math.cos(t), s = Math.sin(t), y = .78, side = (fx: number, fz: number) => [fx * c + fz * s, -fx * s + fz * c] as const
-    k.box(1.3, 1.3, 1.3, "#f3e7d2", 0, y, 0, { r: [0, t, 0] })
-    const face: Draw = (g, w, h) => {
-      const px = w / 20, edge = "#2a1a1a"
-      fill(g, edge, 0, 0, w, h); fill(g, "#f3e7d2", px, px, w - px * 2, h - px * 2); fill(g, "#d8c8a8", px * 2, px * 2, w - px * 4, h - px * 4); fill(g, "#fbf4e2", px * 2.6, px * 2.6, w - px * 5.2, h - px * 5.2)
-      for (const a of [1, 17]) for (const b of [1, 17]) fill(g, edge, a * px, b * px, px * 2, px * 2)
-      sprite(g, px, 5, 3, [" ######## ", "#orrrrrro#", "#rr####rr#", "#rd#  #rr#", "###  #orr#", "    #orrd#", "   #orrd# ", "   #rrd#  ", "   #rd#   ", "   ####   ", "   #or#   ", "   #rd#   ", "   ####   "], { "#": "#1c0f12", r: "#b3262a", o: "#dc4a44", d: "#7c161c" })
-    }
-    const [x1, z1] = side(0, .656), [x2, z2] = side(-.656, 0)
-    k.screen(1.3, 1.3, x1, y, z1, face, { r: [0, t, 0], px: 320 }).screen(1.3, 1.3, x2, y, z2, face, { r: [0, t - Math.PI / 2, 0], px: 320 })
-  },
+  isaac(k) { k.box(.01, .01, .01, INK, 0, 0, 0, { flat: true }) }, // it moves, so it has its own file: puzzle.ts
   networth(k) { // the spreadsheet's rising line, and the coins it counts
     k.box(.5, .08, .4, "#2b2646", .1, 0, -.45).box(.12, .4, .08, "#2b2646", .1, .05, -.5).box(2.3, 1.4, .1, "#2b2646", .1, .36, -.5).screen(2.14, 1.24, .1, .44, -.44, chart, { px: 480 })
     const stack = (x: number, z: number, n: number) => { for (let i = 0; i < n; i++) k.cyl(.25, .25, .12, i % 2 ? "#ffc13b" : "#ffd97a", x + (i % 3) * .02, i * .12, z) }
@@ -556,9 +544,6 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35)
     k.cyl(.17, .13, .28, "#fff", -6.38, 1.1, -4.6).ball(.27, "#3f9a5c", -6.38, 1.55, -4.6)
     k.box(.12, .5, .7, "#c9cde0", -6.75, 0, -3.2).box(.5, .07, .36, "#8b8fa8", -6.45, 0, -3.25) // the vacuum's dock (see vacuum.ts)
-    // games: the puzzle box on its rug, and three hearts left
-    k.blob(1.95, 1.1, "#ff9ec4", -2.2, -2.55).add(new T.CircleGeometry(1, 32), "#fbd3df", -2.2, -.021, -2.55, { r: [-Math.PI / 2, 0, 0], s: [1.7, .92, 1], flat: true }).shadow(1.75, 1.35, -2.2, -2.7)
-    k.screen(2.1, .56, -2.2, 3.25, -5.46, (c, w, h) => { c.clearRect(0, 0, w, h); for (const i of [0, 1, 2]) sprite(c, h / 9, 1.5 + i * 11.5, .5, [" ##   ## ", "#rr# #rr#", "#rorrrrr#", "#rrrrrrd#", " #rrrrd# ", "  #rrd#  ", "   #d#   ", "    #    "], { "#": INK, r: "#d97264", o: "#fff", d: "#b9554c" }) }, { clear: true, px: 200 })
     // the money desk, with the safe under it
     k.box(3.5, .16, 1.5, "#f7e3b5", 1.35, 1.2, -3.1); for (const x of [-.25, 2.95]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)
     k.box(1.1, 1.05, 1, "#8b8fa8", .6, .05, -3.2).box(.9, .85, .05, "#c9cde0", .6, .15, -2.67).cyl(.17, .17, .07, "#fff", .6, .5, -2.6, { r: [Math.PI / 2, 0, 0] })
