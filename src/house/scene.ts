@@ -15,7 +15,7 @@ export function start() {
   const canvas = $<HTMLCanvasElement>("#scene"), panel = $(".panel"), intro = $(".intro"), bar = $("nav.floors")
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" })
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 2, 420), sky = new Sky(scene)
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 1, 2, 1500), sky = new Sky(scene)
 
   // ---- the building
   const sections = [...document.querySelectorAll<HTMLElement>(".floor")]

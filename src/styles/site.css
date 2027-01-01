@@ -29,10 +29,11 @@ html:has(.home) { scrollbar-width: none; }
 .js #scene { position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; display: block; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; }
 .js main { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
 .js .track { height: 760vh; }
-.js .intro { color: var(--on-sky); text-shadow: 0 0 .4em var(--sky), 0 0 .15em var(--sky); position: absolute; left: max(env(safe-area-inset-left), clamp(1.25rem, 6vw, 6rem)); bottom: 44%; width: min(27rem, 40vw); transition: opacity .25s, color .15s; }
-.intro h1 { font-size: clamp(2.75rem, min(6.2vw, 11vh), 5.6rem); margin: 0 0 1.25rem; line-height: 1; letter-spacing: -.035em; }
+.js .intro { color: var(--on-sky); text-shadow: 0 0 .4em var(--sky), 0 0 .15em var(--sky); position: absolute; left: max(env(safe-area-inset-left), clamp(1.25rem, 6vw, 6rem)); bottom: 44%; width: min(31rem, 42vw); transition: opacity .25s, color .15s; }
+.intro h1 { font-size: clamp(2.75rem, min(6.2vw, 10vh), 5.6rem); margin: 0 0 1.25rem; line-height: 1; letter-spacing: -.035em; }
 .intro p { margin: 0 0 1.25rem; font-size: 1.125rem; }
-.links a { margin-right: 1.1rem; font-weight: 500; display: inline-block; padding-block: .3rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; } .intro .links { display: flex; gap: 1.1rem; margin: 0; }
+.links a { font-weight: 500; display: inline-block; padding-block: .3rem; }
 .enter, .js .actions a { display: inline-block; background: var(--on); color: #fff; border: 0; border-radius: 99px; padding: .75rem 1.5rem; font-weight: 500; text-decoration: none; transition: border-radius .2s; }
 .enter:hover, .js .actions a:hover { border-radius: 14px; }
 .js .enter { background: var(--on-sky); color: var(--sky); text-shadow: none; transition: border-radius .2s, background .15s; }
@@ -71,7 +72,7 @@ html:has(.home) { scrollbar-width: none; }
 @media (max-aspect-ratio: 1/1) {
   .js .intro { top: max(1.5rem, env(safe-area-inset-top)); bottom: auto; width: auto; max-width: 40rem; right: 1.25rem; }
   .intro h1 { font-size: clamp(2.4rem, 10.5vw, 5rem); margin-bottom: .6rem; } .intro p { font-size: clamp(1rem, 2.4vw, 1.3rem); line-height: 1.45; margin-bottom: .7rem; }
-  .enter { padding: .65rem 1.35rem; }
+  .enter { padding: .65rem 1.1rem; } .go { column-gap: .6rem; margin-top: 1rem; } .intro .links { gap: .6rem; font-size: 1rem; }
   .js .track { height: 900vh; }
   .panel { top: auto; right: .5rem; left: .5rem; bottom: max(.5rem, env(safe-area-inset-bottom)); width: auto; max-width: 40rem; margin: auto; max-height: 56vh; max-height: 56svh; --pad: 1.25rem; }
   .panel h2 { font-size: 1.6rem; margin-bottom: 1rem; } .panel img { display: none; } .close { top: 1.1rem; right: 1.1rem; padding: .6rem 1.2rem; }
@@ -87,9 +88,9 @@ html:has(.home) { scrollbar-width: none; }
 @media (max-width: 24rem) { .floors button { min-width: 2.4rem; } }
 /* Phones held sideways */
 @media (max-height: 32rem) and (min-aspect-ratio: 1/1) {
-  .js .intro { top: 1rem; bottom: auto; width: 46vw; }
+  .js .intro { top: 1rem; bottom: auto; width: 48vw; }
   .intro h1 { font-size: clamp(1.9rem, 4.6vw, 2.6rem); margin-bottom: .5rem; white-space: nowrap; } .intro p { font-size: .95rem; line-height: 1.4; margin-bottom: .5rem; }
-  .enter { padding: .5rem 1.2rem; font-size: .95rem; }
+  .enter { padding: .5rem 1rem; font-size: .95rem; } .go { column-gap: .9rem; } .intro .links { gap: .8rem; }
   .js .head { padding: .4rem 1rem .45rem; top: .6rem; border-radius: 16px; } .head h2 { font-size: 1.25rem; } .head p { display: none; }
   .js .tag { font-size: .78rem; padding: .3rem .65rem; }
   .floors { bottom: max(.4rem, env(safe-area-inset-bottom)); padding: .2rem; } .floors button { padding: 0 .9rem; height: 2.5rem; font-size: .85rem; }
