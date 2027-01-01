@@ -340,8 +340,9 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     watch(k, 1.42, .12, 480)
   },
   familytree(k) { // hangs on the wall
-    k.box(2.5, 2.3, .08, "#f7e3b5", 0, 0, 0).box(.2, .95, .06, "#8a5a3c", 0, .12, .06)
-    for (const [x, y, w, r] of [[-.38, .95, .8, -.5], [.38, .95, .8, .5], [0, 1.25, .75, 1.57]]) k.box(w, .1, .06, "#8a5a3c", x, y, .06, { r: [0, 0, r] })
+    k.box(2.5, 2.3, .08, "#f7e3b5", 0, 0, 0)
+    // trunk and branches are one piece
+    k.card([[-.1, .12], [.1, .12], [.1, .72], [.62, 1.02], [.57, 1.12], [.07, .86], [.05, 1.75], [-.05, 1.75], [-.07, .86], [-.57, 1.12], [-.62, 1.02], [-.1, .72]], .05, "#8a5a3c", 0, 0, .05)
     for (const [x, y, r] of [[-.78, 1.4, .36], [.78, 1.4, .36], [0, 1.75, .4], [-.4, 1.6, .34], [.42, 1.6, .34]]) k.ball(r, "tree", x, y, .06, { s: [1, .9, .15] })
     const face = (x: number, y: number, hair: string, shirt: string) => k.box(.42, .48, .05, "#ffc13b", x, y, .14).box(.33, .39, .02, "#fff", x, y + .045, .17, { flat: true })
       .ball(.085, "#f7d79a", x, y + .26, .19, { s: [1, 1.1, .3], flat: true }).ball(.095, hair, x, y + .32, .185, { s: [1, .6, .2], flat: true }).box(.22, .11, .02, shirt, x, y + .05, .185, { flat: true })
@@ -377,8 +378,8 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   },
   drawing(k) {
     k.box(.12, 3, .12, "#8a5a3c", -.6, 0, 0, { r: [0, 0, -.16] }).box(.12, 3, .12, "#8a5a3c", .6, 0, 0, { r: [0, 0, .16] }).box(.12, 2.8, .12, "#8a5a3c", 0, 0, -.5, { r: [.25, 0, 0] })
-    k.box(1.7, .12, .3, "#8a5a3c", 0, .95, .1).box(1.65, 1.6, .1, "#fff", 0, 1.07, .12, { r: [-.08, 0, 0] })
-    k.pic("drawing", 1.02, 1.46, 0, 1.13, .19, { r: [-.08, 0, 0] })
+    k.box(1.7, .12, .3, "#8a5a3c", 0, .95, .1).box(1.34, 1.9, .08, "#fff", 0, 1.07, .12, { r: [-.08, 0, 0] })
+    k.pic("drawing", 1.3, 1.86, 0, 1.09, .165, { r: [-.08, 0, 0] }) // the sheet is the drawing, edge to edge
   },
   kindle(k) {
     k.box(1.82, 2.54, .16, "#2b2646", 0, 0, 0, { r: [-.06, 0, 0] }).pic("kindle", 1.48, 2, 0, .39, .1, { r: [-.06, 0, 0] })
@@ -447,7 +448,7 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
 /** Objects with their own place in the room: x, height, depth, and how far they are turned. The others stand in a row. */
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
-  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [3.75, 2.75, -5.35], manifesto: [6.02, 3.7, -5.46], drawing: [5.65, 0, -4.15, -.62],
+  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [-5.6, 2.85, -5.35], manifesto: [3.95, 3.1, -5.46], drawing: [5.65, 0, -4.15, -.62],
   kindle: [-5.25, 1.4, -5.2], isaac: [-2.2, 0, -2.7], networth: [1.3, 1.36, -3.1], garmin: [5.1, 2.65, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
@@ -532,12 +533,6 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
   workshop(k) { // my desk in the middle, the drawing corner on the right
     wall(k, "workshop", "workshopF")
     for (const z of [-4.6, -3.7, -2.8, -1.9, -1]) k.box(W, .01, .035, "#c98f6b", 0, -.05, z, { flat: true })
-    // tools on the wall, each on its own hook
-    k.box(2.15, 2.1, .12, "#f7d79a", -5.65, 3.1, -5.4); for (let x = 0; x < 7; x++) for (let y = 0; y < 6; y++) k.box(.05, .05, .01, "#d9a066", -6.6 + x * .32, 3.3 + y * .33, -5.33, { flat: true })
-    k.box(.13, 1, .1, "#8a5a3c", -6.3, 3.5, -5.27).box(.5, .25, .2, "#8b8fa8", -6.3, 4.45, -5.22)
-    k.box(.14, .9, .08, "#8b8fa8", -5.7, 3.65, -5.27).add(new T.TorusGeometry(.17, .075, 8, 18, 4.6), "#8b8fa8", -5.7, 4.68, -5.27, { r: [0, 0, 2.45] })
-    for (const [x, q] of [[-5.25, "#d8413f"], [-4.93, "#58c4bf"]] as [number, string][]) k.cyl(.035, .035, .5, "#c9cde0", x, 3.95, -5.25).cyl(.09, .07, .42, q, x, 4.45, -5.25)
-    k.add(new T.TorusGeometry(.18, .08, 10, 22), "#ffc13b", -5.1, 3.55, -5.24)
     // a window on the garden: this floor is at ground level
     const gx = -4.1, gyy = 2.75, gw = 2.05, gh = 2.35, gz = -5.47
     k.box(gw + .2, gh + .2, .03, "#fff", gx + gw / 2, gyy - .1, gz).box(gw, gh, .004, "glass", gx + gw / 2, gyy, gz + .035, { flat: true })
@@ -578,7 +573,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     for (const a of [-.32, .32]) { for (const b of [-.3, .3]) k.box(.09, .85, .09, "#8a5a3c", at(a, b)[0], 0, at(a, b)[1], { r: [0, t, 0] }); k.box(.09, .58, .09, "#8a5a3c", at(a, -.33)[0], .95, at(a, -.33)[1], { r: [0, t, 0] }) }
     k.box(.8, .2, .08, "#d9a066", at(0, -.33)[0], 1.38, at(0, -.33)[1], { r: [0, t, 0] })
     k.shadow(.65, .6, 4.1, -4.9).box(.65, .8, .6, "#d9a066", 4.1, 0, -4.9).cyl(.12, .1, .28, "#58c4bf", 4.2, .8, -4.85); for (const [a, q] of [[-.2, "#f0714d"], [.1, "#ffc13b"]] as [number, string][]) k.cyl(.025, .025, .4, q, 4.2 - a * .3, .95, -4.85, { r: [0, 0, a] })
-    lamp(k, -3.95, "#ffc13b"); lamp(k, 1.8, "#ffc13b")
+    lamp(k, -2.55, "#ffc13b"); lamp(k, 2.2, "#ffc13b")
   },
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
   archive(k) {
