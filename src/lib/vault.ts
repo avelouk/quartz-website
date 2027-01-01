@@ -4,6 +4,7 @@ import matter from "gray-matter"
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
+import sharp from "sharp"
 import { after, before, embed, minutes } from "./obsidian"
 import { CONTENT_DIR, listFiles, redirects, slugify } from "./files.mjs"
 
@@ -20,6 +21,25 @@ const history = (file: string) => {
 const typed = (...v: unknown[]) => { for (const d of v) if (d) { const t = new Date(d as string); if (+t) return t.toISOString().slice(0, 10) } }
 /** "a, b" or a list, as Quartz accepts both */
 const list = (v: unknown): string[] => (v == null ? [] : Array.isArray(v) ? v : String(v).split(",")).filter((x) => x != null).map((x) => String(x).trim()).filter(Boolean)
+
+/** Gives every picture its real size, so the page doesn't jump while it loads, and a thin edge unless it's cut out (transparent). */
+const sizes = new Map<string, Promise<{ w: number; h: number; cut: boolean } | null>>()
+const size = (file: string) => {
+  const key = file + fs.statSync(file).mtimeMs
+  if (!sizes.has(key)) sizes.set(key, (async () => {
+    const m = await sharp(file).metadata(), turned = (m.orientation ?? 1) > 4 // phone photos are often stored sideways
+    return { w: (turned ? m.height : m.width)!, h: (turned ? m.width : m.height)!, cut: !!m.hasAlpha && !(await sharp(file).stats()).isOpaque }
+  })().catch(() => null))
+  return sizes.get(key)!
+}
+async function pictures(html: string, files: Map<string, string>) {
+  const found = [...new Set([...html.matchAll(/<img src="(\/[^"]+)"/g)].map((m) => m[1]))], real = new Map(await Promise.all(found.map(async (u) => [u, files.has(u) ? await size(files.get(u)!) : null] as const)))
+  return html.replace(/<img src="(\/[^"]+)"([^>]*)>/g, (all, src, rest) => {
+    const r = real.get(src); if (!r) return all
+    const w = +(rest.match(/ width="(\d+)"/)?.[1] ?? r.w), own = / height="/.test(rest)
+    return `<img src="${src}"${rest.replace(/ width="\d+"/, "")} width="${w}"${own ? "" : ` height="${Math.round(w * r.h / r.w)}"`}${r.cut ? ' class="cut"' : ""}>`
+  })
+}
 
 export function vault(): Loader {
   return {
@@ -38,12 +58,13 @@ export function vault(): Loader {
         for (const n of notes) { name(n.name, n.slug); name(n.rel.replace(/\.md$/, ""), n.slug) }
         const find = (t: string) => link.get(t.trim().replace(/\.md$/, "").toLowerCase())
 
-        store.clear(); redirects.clear()
+        const shown = new Map(files.map((f) => ["/" + encodeURI(slugify(f)), path.join(CONTENT_DIR, f)]))
         const pages = new Map<string, { title: string; html: string }>(), done = new Map<string, Awaited<ReturnType<typeof renderMarkdown>>>()
         for (const n of notes) {
-          const rendered = await renderMarkdown(before(n.content, find)); rendered.html = after(rendered.html)
+          const rendered = await renderMarkdown(before(n.content, find)); rendered.html = await pictures(after(rendered.html), shown)
           done.set(n.slug, rendered); pages.set("/" + encodeURI(n.slug), { title: String(n.data.title ?? n.name), html: rendered.html })
         }
+        store.clear(); redirects.clear() // only now, so a page opened while this runs still finds its note
         for (const n of notes) {
           const tags = [...new Set(list(n.data.tags ?? n.data.tag))]
           const rendered = done.get(n.slug)!, d = n.data, git = history(n.file), created = typed(d.created, d.date) ?? git.created

@@ -6,6 +6,7 @@ updated: 2024-05-20
 ---
 First line, with **bold**, *italic*, ~~struck~~, ==highlighted== and `inline code`.
 Second line, right under it.  
+Kaomoji stay whole ( ˇ෴ˇ ), ( ^ - ^ ), and arrows -> work.  
 Third line, after two spaces. It costs $5 a month, or $25-30 a year.
 
 ## Links

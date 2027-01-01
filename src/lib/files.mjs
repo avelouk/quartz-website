@@ -28,6 +28,8 @@ const TYPES = { ".html": "text/html", ".png": "image/png", ".jpg": "image/jpeg",
 export const contentFiles = () => ({
   name: "content-files",
   hooks: {
+    // the local server loads the converter once, so a change to it needs a restart (a new build always has the latest)
+    "astro:config:setup": ({ addWatchFile }) => { for (const f of ["obsidian.ts", "vault.ts"]) addWatchFile(new URL(f, import.meta.url)) },
     "astro:server:setup": ({ server }) => {
       server.middlewares.use((req, res, next) => {
         let url; try { url = decodeURI((req.url ?? "/").split("?")[0]) } catch { return next() }

@@ -76,6 +76,8 @@ export function after(html: string) {
     // a new line in Obsidian is a new line here too
     .replace(/(<(p|li|td|dd)(?: [^>]*)?>)((?:(?!<\/?(?:p|li|ul|ol|d[ltd]|div|table|thead|tbody|t[rdh]|pre|blockquote|details|section|h[1-6]|hr)\b)[\s\S])*)/g, (_, open, _tag, text) => open + text.replace(/(\S)[ \t]*\n(?=[ \t]*\S)/g, (m: string, c: string, at: number) => (/<br\s*\/?>$/.test(text.slice(0, at + 1)) ? m : `${c}<br>\n`)))
     .replace(/(<img[^>]*>|<\/(?:video|audio|iframe)>)<br>/g, "$1") // these already end their line
+    .replace(/>[^<]+/g, (t) => t.replace(/-&gt;/g, "→").replace(/\( ([^\s()]{1,9}(?: [^\s()]{1,3}){0,3}) \)/g, (k) => k.replace(/ /g, "\u00a0"))) // arrows, like on the old site, and ( ^ - ^ ) stays on one line
+    .replace(/(<td[^>]*>\p{Extended_Pictographic}\uFE0F?) /gu, "$1\u00a0") // so does a coloured dot and its word
     .replace(/<table>[\s\S]*?<\/table>/g, '<div class="table">$&</div>')
     .replace(/<a href="https?:\/\/(?!avelouk\.com)/g, (m) => m.replace("<a ", '<a target="_blank" rel="noopener" ')))).join("")
 }
