@@ -261,11 +261,11 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     device(k, px, D, -.05, .96, 1.62, 0, (c, w, h) => {
       fill(c, "#f4dfb6", 0, 0, w, h); fill(c, "#2c6f60", 0, 0, w, h * .56); c.strokeStyle = "#5f9c8c"; c.lineWidth = 3; for (const y of [.14, .24, .34]) { c.beginPath(); c.moveTo(w * .08, h * y); c.lineTo(w * .26, h * y); c.moveTo(w * .76, h * y); c.lineTo(w * .92, h * y); c.stroke() }
       ;[["#fff", "1861"], ["#a4d1a2", "1863"]].forEach(([q, t], i) => { fill(c, q, w * .08, h * (.755 + i * .115), w * .84, h * .095, 99); label(c, "#23263a", t, w / 2, h * (.806 + i * .115), h * .065) })
-    }, "pill")
-    // Lincoln leans out of the screen
-    const y = D + .46, z = .1
-    k.cyl(.17, .33, .3, "#2b2646", px, y, z, { s: [1, 1, .55] }).card([[-.07, .3], [.07, .3], [0, .06]], .02, "#fff", px, y, z + .17, { flat: true })
-    for (const s of [-1, 1]) k.card([[0, -.015], [s * .1, -.05], [s * .1, .05], [0, .015]].slice()[s > 0 ? "slice" : "reverse"]() as Pt[], .02, "#f0714d", px, y + .27, z + .2, { thin: true })
+    }) // no camera: it would show behind the hat
+    // Lincoln leans out of the screen, far enough that it doesn't cut into him. His head moves, so it is in MOVING.
+    const y = D + .46, z = .2
+    k.cyl(.16, .33, .3, "#2b2646", px, y, z, { s: [1, 1, .45] }, 40).card([[-.075, .3], [.075, .3], [0, .05]], .02, "#fff", px, y, z + .13, { flat: true })
+    for (const s of [-1, 1]) k.card(s > 0 ? [[0, -.015], [.1, -.05], [.1, .05], [0, .015]] : [[0, .015], [-.1, .05], [-.1, -.05], [0, -.015]], .02, "#f0714d", px, y + .27, z + .16, { thin: true })
     book(1.1, .2, 0, .55, "#f0714d"); book(.94, .18, .202, .58, "#58c4bf", -.08); book(1.02, .18, .384, .53, "#8d7fd6", -.04)
     // a graduation cap on top, its tassel hanging free in front of the books
     const cx = .62, cy = D + .566, cz = .02, to = -1.05
@@ -420,12 +420,16 @@ const part = (k: Kit, x: number, y: number, z: number) => { const g = new T.Grou
 /** Small movements in the workplace: the moving parts, and how they move at t seconds. Keep them tiny. */
 export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void }> = {
   trilogy(k) { // Lincoln tells his story, with pauses
-    const px = -.56, y = D + .46, z = .1
-    k.ball(.185, "#8a5a3c", px, y + .46, z + .02, { s: [1.02, 1.12, .8] }).ball(.155, "#f7d79a", px, y + .52, z + .07, { s: [1, 1.02, .75], flat: true }).ball(.03, "#f7d79a", px, y + .49, z + .2, { s: [.8, 1.3, 1], flat: true })
-    for (const s of [-1, 1]) k.ball(.02, INK, px + s * .06, y + .55, z + .185, { flat: true }).box(.07, .018, .02, "#8a5a3c", px + s * .062, y + .59, z + .18, { r: [0, 0, s * -.15], flat: true }).ball(.045, "#f7d79a", px + s * .185, y + .52, z + .02)
-    k.cyl(.27, .27, .035, "#2b2646", px, y + .65, z + .02).cyl(.17, .165, .36, "#2b2646", px, y + .68, z + .02).cyl(.176, .174, .07, "#f0714d", px, y + .69, z + .02, { flat: true })
+    const px = -.56, y = D + .46, z = .2, hair = "#5f4030", black = "#2b2646", flat: [number, number, number] = [1, 1, .55]
+    // hair and a beard along the jaw, no mustache; the face sits in front of them
+    k.ball(.18, hair, px, y + .53, z, { s: [1, 1.05, .62] }).ball(.16, hair, px, y + .45, z + .01, { s: [1.04, 1, .62] })
+    for (const s of [-1, 1]) k.ball(.04, "#f7d79a", px + s * .182, y + .54, z + .01, { s: [.8, 1.2, .8] })
+    k.ball(.15, "#f7d79a", px, y + .56, z + .06, { s: [.95, .87, .7], flat: true }).ball(.026, "#e8b87c", px, y + .535, z + .165, { s: [.8, 1.5, .8], flat: true })
+    for (const s of [-1, 1]) k.ball(.018, INK, px + s * .055, y + .575, z + .156, { flat: true }).box(.066, .016, .02, hair, px + s * .058, y + .606, z + .145, { r: [0, 0, s * -.15], flat: true })
+    // the stovepipe hat: tall, a little wider at the top
+    k.cyl(.19, .165, .4, black, px, y + .67, z, { s: flat }, 40).cyl(.28, .28, .03, black, px, y + .645, z, { s: flat }, 40).cyl(.172, .168, .07, "#f0714d", px, y + .675, z, { s: flat, flat: true }, 40)
     const head = part(k, px, y + .3, z)
-    k.ball(.042, INK, px, y + .418, z + .168, { s: [1, 1, .4], flat: true }); const mouth = part(k, px, y + .418, z + .168); head.children[0].add(mouth); mouth.scale.y = .2
+    k.ball(.034, INK, px, y + .478, z + .142, { s: [1, 1, .4], flat: true }); const mouth = part(k, px, y + .478, z + .142); head.children[0].add(mouth); mouth.scale.y = .2
     return { parts: [head], move(t) {
       const c = t % 9, talk = Math.min(1, Math.max(0, c * 3)) * Math.min(1, Math.max(0, (5.5 - c) * 3)) // 5 seconds of talking, 4 of quiet
       mouth.scale.y = .2 + talk * .55 * Math.abs(Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1)); head.rotation.z = Math.sin(t * .9) * .03 * talk
