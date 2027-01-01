@@ -5,10 +5,6 @@ import { paint } from "./colors"
 import { INK, Kit } from "./ink"
 
 const D = 0 // the objects of the workplace stand on the long desk
-const phone = (k: Kit, x: number, y: number, z: number, screen: string, tilt: number, s = 1) => {
-  k.box(.62 * s, 1.15 * s, .1, "#2b2646", x, y, z, { r: [0, tilt, 0] })
-  k.box(.5 * s, .95 * s, .02, screen, x + Math.sin(tilt) * .06, y + .1 * s, z + .06, { r: [0, tilt, 0], flat: true })
-}
 /** A phone or tablet with rounded corners and something drawn on its screen. `cam` is where the camera sits, as on iPhone ("pill") or Android ("dot"). */
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void
 const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "") => {
@@ -54,27 +50,66 @@ const term = (title: string, rows: [string, string][][], font: number) => (c: Ca
 /** Pixel art: one letter per pixel, looked up in the colours. */
 const sprite = (c: CanvasRenderingContext2D, px: number, x: number, y: number, rows: string[], colors: Record<string, string>) =>
   rows.forEach((row, j) => [...row].forEach((q, i) => { if (colors[q]) { c.fillStyle = colors[q]; c.fillRect((x + i) * px, (y + j) * px, px + .6, px + .6) } }))
-/** What the big screen shows: this house, as a pixel game. */
-const game = (c: CanvasRenderingContext2D, w: number, h: number) => {
-  const px = w / 96, box = (q: string, x: number, y: number, a: number, b: number) => { c.fillStyle = q; c.fillRect(x * px, y * px, a * px + .6, b * px + .6) }
-  const rnd = (i: number) => { const q = Math.sin(i * 91.7) * 43758.5; return q - Math.floor(q) }
-  ;["#8fb4ee", "#a3c3f2", "#b9d2f6", "#d2e1f8", "#f1e4dc"].forEach((q, i) => box(q, 0, i * 6, 96, 6))
-  box("#ffd257", 12, 9, 8, 6); box("#ffd257", 13, 8, 6, 8); box("#ffe9a3", 14, 10, 3, 3)
-  for (const [x, y] of [[27, 6], [76, 9], [40, 12]]) { box("#fff", x, y, 11, 2); box("#fff", x + 2, y - 2, 6, 2) }
-  for (let x = 0; x < 96; x++) box("#9dbd9a", x, 26 - Math.round(3 * Math.sin(x / 9) + 2 * Math.sin(x / 4 + 1)), 1, 9)
-  box("#7fb069", 0, 30, 96, 2); box("#a5785a", 0, 32, 96, 26); box("#8f654b", 0, 42, 96, 16)
-  for (let i = 0; i < 70; i++) box(i % 3 ? "#7c5640" : "#c0956f", Math.floor(rnd(i) * 96), 33 + Math.floor(rnd(i + 99) * 20), 2, 1)
-  for (const [x, y, q] of [[6, 40, "#f2c768"], [80, 37, "#9fe0e6"], [24, 47, "#c79bf0"], [87, 46, "#f2c768"]] as [number, number, string][]) { box(q, x, y, 3, 2); box(q, x + 1, y - 1, 2, 4) }
-  for (const x of [8, 32, 84]) { box("#8a5a3c", x + 3, 22, 2, 8); box("#6fa15c", x, 14, 8, 8); box("#86b874", x + 1, 13, 5, 5) }
-  box("#5f7fc2", 47, 6, 22, 2); box("#5f7fc2", 49, 4, 18, 2); box("#5f7fc2", 51, 2, 14, 2); box("#ffe9a3", 56, 4, 4, 2)
-  ;["#f8dc98", "#c5d6f6", "#f4bfa6", "#cfc2f0", "#56766a"].forEach((q, i) => { box("#fff", 48, 8 + i * 8, 20, 8); box(q, 49, 9 + i * 8, 18, 7) })
-  box("#fff", 48, 48, 20, 1); box("#555a78", 57, 11, 3, 3); box("#fff", 56, 14, 5, 2)
-  ;["#b98cf0", "#f3bccb", "#6b5b8c", "#4f9c83", "#fff"].forEach((q, i) => box(q, 50 + i * 3.4, 22, 2.6, 2))
-  box("#fff", 53, 30, 10, 1); box("#23263a", 56, 26, 5, 3); box("#e8c7a2", 50, 36, 4, 4); box("#d97264", 60, 37, 5, 3); box("#c3c9c4", 52, 44, 3, 4); box("#c3c9c4", 60, 44, 3, 4)
-  sprite(c, px, 74, 20, [".hhhh.", "hhhhhh", "hsesse", ".ssss.", "tttttt", "sttttk", ".tttt.", ".pppp.", ".p..p.", ".b..b."], { h: "#4a342b", s: "#f4cfa8", e: "#23263a", t: "#d97264", p: "#4c5f96", b: "#23263a", k: "#f4cfa8" })
-  sprite(c, px, 20, 25, ["..ggg..", ".ggggg.", "ggeggeg", "ggggggg", "ggggggg"], { g: "#8fd6a0", e: "#23263a" })
-  for (let i = 0; i < 8; i++) { box(i === 2 ? "#ffe9a3" : "#4c5f96", 3 + i * 7, 51, 6, 6); box(["#c9cde0", "#8a5a3c", "#f2c768", "#7fb069", "#d97264", "#9fe0e6", "#b98cf0", "#e8c7a2"][i], 5 + i * 7, 53, 2, 2) }
-  for (let i = 0; i < 4; i++) sprite(c, px, 68 + i * 6.5, 51, ["r.r", "rrr", "rrr", ".r."].map((q) => q.replace(/(.)/g, "$1$1").slice(0, 5)), { r: i < 3 ? "#e2585a" : "#6b4a45" })
+/** My setup on the big screen: a terminal on the left, Obsidian on the right. Lines stand in for text. */
+const setup: Draw = (c, w, h) => {
+  const rnd = (i: number) => { const q = Math.sin(i * 91.7) * 43758.5; return q - Math.floor(q) }, u = h / 100, vio = "#9384cf", ink = "#4a4e68", soft = "#c4c7d6"
+  const bar = (q: string, x: number, y: number, len: number, t = 1.5) => fill(c, q, x, y * u, len, t * u, t * u / 2)
+  const lights = (x: number) => ["#d97264", "#f2c768", "#a5c383"].forEach((q, i) => dot(c, q, x + i * 3.4 * u, 3.6 * u, 1.1 * u))
+  // terminal
+  const t = w * .33; fill(c, "#23263a", 0, 0, t, h); fill(c, "#3a3e58", 0, 0, t, 7 * u); lights(3.5 * u)
+  let y = 12
+  ;[3, 2, 1, 4, 2].forEach((n, b) => {
+    dot(c, b % 2 ? "#a4d1a2" : "#eef0fa", 3.5 * u, (y + .8) * u, .9 * u)
+    for (let i = 0; i < n; i++, y += 3.6) bar(i || b % 2 ? "#aeb4cf" : "#eef0fa", 6.5 * u, y, (t - 10 * u) * (i === n - 1 ? .35 + rnd(b) * .3 : .8 + rnd(b * 7 + i) * .2))
+    if (b === 2) { y += 1.5; fill(c, "#343852", 0, (y - 1.4) * u, t, 4.4 * u); bar("#f2c768", 2.8 * u, y, 1.5 * u); bar("#eef0fa", 6.5 * u, y, t * .5); y += 4 }
+    y += 3
+  })
+  fill(c, "#555a78", 2.5 * u, 80 * u, t - 5 * u, .4 * u); bar("#f2c768", 2.8 * u, 83, 1.5 * u); fill(c, "#eef0fa", 6.5 * u, 82.2 * u, 1.6 * u, 3 * u); fill(c, "#555a78", 2.5 * u, 88 * u, t - 5 * u, .4 * u)
+  ;[["#9cc3dd", .16], ["#f2c768", .2], ["#a4d1a2", .24], [vio, .16]].reduce((x, [q, l]) => { bar(q as string, x, 92, (l as number) * t); return x + (l as number) * t + 2 * u }, 2.8 * u)
+  // Obsidian: the home note in the sidebar
+  const a = w * .51, b = w * .84; fill(c, "#f0f1f6", t, 0, w - t, h); fill(c, "#ffffff", a, 7 * u, b - a, h); lights(t + 3.5 * u)
+  for (const x of [a, b]) fill(c, "#dcdee8", x, 0, .4 * u, h); fill(c, "#dcdee8", t, 7 * u, w - t, .4 * u)
+  const s = t + 4 * u, sw = a - s - 4 * u
+  bar(ink, s, 13, sw * .8, 3); fill(c, vio, s, 20 * u, sw * .42, 6 * u, 1.2 * u); bar("#fff", s + 2 * u, 22.3, sw * .42 - 4 * u); bar(ink, s, 33, sw * .6, 2.6); fill(c, soft, s, 38.5 * u, sw, .4 * u)
+  for (let i = 0; i < 11; i++) { const done = [0, 1, 4, 7, 9].includes(i), v = 43 + i * 4.8; c.beginPath(); c.roundRect(s, v * u, 2.6 * u, 2.6 * u, .6 * u); c.fillStyle = done ? vio : "#fff"; c.fill(); if (!done) { c.strokeStyle = soft; c.lineWidth = .4 * u; c.stroke() } bar(done ? soft : i % 3 === 2 ? vio : "#8d91a8", s + 4.6 * u, v + .6, (sw - 4.6 * u) * (.5 + rnd(i + 40) * .5)) }
+  // a note, with its tag and a table
+  const n = a + 7 * u, nw = b - n - 7 * u
+  bar(ink, n, 15, nw * .62, 3.6); fill(c, "#e7e2f7", n, 23 * u, nw * .17, 4 * u, 2 * u); bar(vio, n + 1.6 * u, 24.3, nw * .17 - 3.2 * u)
+  for (let i = 0; i < 4; i++) bar("#8d91a8", n, 32 + i * 3.8, nw * (i === 3 ? .45 : .88 + rnd(i + 9) * .12))
+  bar(ink, n, 51, nw * .25, 2.8)
+  for (let r = 0; r <= 5; r++) fill(c, soft, n, (57 + r * 6.4) * u, nw, .35 * u); for (const f of [0, .24, .5, .7, 1]) fill(c, soft, n + nw * f, 57 * u, .35 * u, 32 * u)
+  for (let r = 0; r < 5; r++) [.02, .26, .52, .72].forEach((f, k) => { if (r || k) bar(!r ? ink : k ? "#a9adc0" : vio, n + nw * f + u, 59.5 + r * 6.4, nw * [.14, .13, .1, .18][k]) })
+  // the calendar
+  const d = b + 3.5 * u, step = (w - d - 2.5 * u) / 7
+  bar(ink, d, 13, step * 2, 2.8); bar(vio, d + step * 2.4, 13, step * 2, 2.8)
+  for (let i = 0; i < 35; i++) dot(c, i < 2 || i > 31 ? "#d8dae5" : i === 18 ? vio : "#8d91a8", d + (i % 7 + .5) * step, (23 + Math.floor(i / 7) * 5) * u, (i === 18 ? 1.3 : .75) * u)
+}
+/** The maps I draw for I2 Maps posts: one trail, the old map on the left and the new one on the right. */
+const beforeAfter: Draw = (c, w, h) => {
+  const m = h * .07, W2 = w - m * 2, H2 = h - m * 2, X = (x: number) => m + x * W2, Y = (y: number) => m + y * H2, ink = "#23263a"
+  const line = (q: string, t: number, pts: number[][], dash: number[] = []) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(X(x), Y(y))); c.strokeStyle = q; c.lineWidth = t * h; c.setLineDash(dash.map((v) => v * h)); c.lineJoin = c.lineCap = "round"; c.stroke(); c.setLineDash([]) }
+  fill(c, "#2f3350", 0, 0, w, h); c.save(); c.beginPath(); c.roundRect(m, m, W2, H2, h * .04); c.clip(); fill(c, "#fffdf7", 0, 0, w, h)
+  c.save(); c.beginPath(); c.rect(w / 2, 0, w / 2, h); c.clip() // only on the new map: forest, a lake and the shape of the mountain
+  fill(c, "#dbe8cd", X(.5), 0, w, h); c.fillStyle = "#fffdf7"; c.beginPath(); c.ellipse(X(.77), Y(.42), W2 * .27, H2 * .5, .3, 0, 7); c.fill()
+  c.fillStyle = "#b5cfe6"; c.beginPath(); c.ellipse(X(.58), Y(.87), W2 * .09, H2 * .09, -.2, 0, 7); c.fill()
+  for (let i = 1; i < 7; i++) { c.beginPath(); for (let a = 0; a <= 48; a++) { const q = a / 48 * Math.PI * 2, r = i * .068 * (1 + .16 * Math.sin(q * 3 + i * .35) + .08 * Math.sin(q * 5)); c.lineTo(X(.77 + Math.cos(q) * r * .72), Y(.42 + Math.sin(q) * r * 1.25)) } c.strokeStyle = i % 3 ? "#d3b595" : "#b98f68"; c.lineWidth = h * .009; c.stroke() }
+  poly(c, ink, [[X(.77), Y(.36)], [X(.79), Y(.44)], [X(.75), Y(.44)]])
+  for (const [x, y] of [[.95, .8], [.9, .9], [.97, .93], [.84, .93], [.96, .1], [.91, .06], [.54, .1], [.56, .22]]) poly(c, "#7fab7a", [[X(x), Y(y) - h * .045], [X(x) + h * .022, Y(y) + h * .01], [X(x) - h * .022, Y(y) + h * .01]])
+  c.restore()
+  line("#9a9eb3", .012, [[.03, .3], [.16, .36], [.24, .55], [.2, .8], [.28, 1]]); line("#9a9eb3", .012, [[.24, .55], [.4, .48], [.47, .2], [.44, 0]]); line("#9a9eb3", .012, [[.5, .62], [.66, .7], [.74, .98]])
+  const trail = [[.1, .86], [.17, .7], [.28, .68], [.33, .52], [.42, .58], [.5, .5], [.57, .55], [.62, .42], [.69, .5], [.72, .38], [.77, .4]]
+  line(ink, .04, trail); line("#e0876a", .024, trail)
+  dot(c, ink, X(.1), Y(.86), h * .034); dot(c, "#fff", X(.1), Y(.86), h * .018); c.restore()
+  fill(c, "#2f3350", w / 2 - h * .009, m, h * .018, H2)
+  for (const [t, x, bg, fg] of [["Before", X(.03), "#fff", ink], ["After", X(.97) - h * .27, ink, "#fff"]] as [string, number, string, string][]) { fill(c, ink, x, Y(.05), h * .27, h * .11, h); fill(c, bg, x + h * .008, Y(.05) + h * .008, h * .254, h * .094, h); label(c, fg, t, x + h * .135, Y(.05) + h * .058, h * .062) }
+}
+/** The same trail in the phone app. */
+const trip: Draw = (c, w, h) => {
+  fill(c, "#e3edd6", 0, 0, w, h); c.fillStyle = "#b5cfe6"; c.beginPath(); c.ellipse(w * .85, h * .2, w * .35, h * .12, .5, 0, 7); c.fill()
+  const line = (q: string, t: number, pts: number[][]) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(x * w, y * h)); c.strokeStyle = q; c.lineWidth = t * w; c.lineJoin = c.lineCap = "round"; c.stroke() }
+  line("#fff", .05, [[0, .35], [.4, .42], [1, .36]]); line("#fff", .05, [[.55, 0], [.4, .42], [.5, .8]])
+  const way = [[.2, .58], [.3, .45], [.48, .47], [.5, .32], [.7, .3], [.66, .17]]; line(INK, .1, way); line("#e0876a", .06, way); dot(c, INK, w * .2, h * .58, w * .075); dot(c, "#fff", w * .2, h * .58, w * .04)
+  fill(c, "#fff", 0, h * .68, w, h * .4, w * .1); fill(c, "#4a4e68", w * .1, h * .73, w * .5, h * .03, 9); fill(c, "#c4c7d6", w * .1, h * .79, w * .7, h * .022, 9); fill(c, INK, w * .1, h * .855, w * .8, h * .085, h)
 }
 /** Dial, lens and lettering of a Garmin Instinct 2X, in the pixels of the app's store renders (center 800, 765; 1000 wide). The map is the app's real screen. */
 const dial = (c: CanvasRenderingContext2D, w: number, _: number, [map]: HTMLImageElement[]) => {
@@ -479,28 +514,22 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     // the desk: a laptop, and the big screen above it
     const y = 1.55
     k.box(7, .18, 2, "#f7e3b5", .3, y - .18, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", 3.6, 0, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", -3, 0, -3.2).box(1.3, 1.2, 1.5, "#fff", 2.8, .1, -3.2).box(1.1, .5, .05, "#fff", 2.8, .72, -2.43).box(1.1, .5, .05, "#fff", 2.8, .16, -2.43).box(.3, .06, .06, INK, 2.8, .98, -2.38, { flat: true }).box(.3, .06, .06, INK, 2.8, .42, -2.38, { flat: true })
-    const d = "#8790b5", g = "#a4d1a2", w = "#eef0fa", o = "#f2c768", b = "#9cc3dd", mx = 0
-    k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, game)
+    const mx = 0
+    k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, setup, { px: 440 })
     k.box(1.75, .07, 1.05, "#c9cde0", mx, y, -2.8).box(1.75, 1.08, .06, "#c9cde0", mx, y + .06, -3.36, { r: [-.12, 0, 0] })
     k.box(1.5, .015, .42, "#6f7492", mx, y + .07, -2.98, { flat: true }).box(.55, .015, .3, "#b4b9cf", mx, y + .07, -2.5, { flat: true })
-    k.screen(1.6, .92, mx, y + .15, -3.315, term("Terminal", [
-      [["~/code ", b], ["$ ", o], ["claude", w]],
-      [["> ", o], ["build me a house", w]],
-      [["* ", g], ["Hanging the moon", d]],
-      [["5 floors, 0 elevators", g]],
-      [["> ", o], ["_", w]],
-    ], 23), { r: [-.12, 0, 0] })
-    phone(k, 1.55, y, -2.75, "#8fe08a", -.15, .72)
-    k.box(.66, .92, .07, "#2b2646", 2.4, y, -3, { r: [-.12, -.2, 0] }).box(.52, .68, .02, "#fff", 2.39, y + .16, -2.955, { r: [-.12, -.2, 0], flat: true })
-    for (const [q, l] of [[.6, .36], [.48, .4], [.38, .4], [.28, .26]]) k.box(l, .035, .01, INK, 2.39, y + q, -2.93 - q * .02, { r: [-.12, -.2, 0], flat: true })
-    k.cyl(.14, .12, .28, "#f0714d", -1.35, y, -2.5).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", -1.52, y + .14, -2.5)
-    { // a moka pot behind the cup: eight sides, narrow at the waist
-      const x = -1.38, z = -3.2, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
+    k.screen(1.6, .92, mx, y + .15, -3.315, beforeAfter, { r: [-.12, 0, 0], px: 440 })
+    // one phone on its stand
+    k.cyl(.27, .3, .06, "#c9cde0", 1.84, y, -2.8).box(.1, .42, .06, "#8b8fa8", 1.84, y + .05, -2.9).box(.42, .05, .16, "#c9cde0", 1.84, y + .2, -2.76)
+    device(k, 1.84, y + .25, -2.8, .6, 1.16, -.12, trip, "pill")
+    k.cyl(.17, .13, .26, "#fff", -1.4, y, -3.3).ball(.24, "#3f9a5c", -1.4, y + .42, -3.3)
+    k.cyl(.14, .12, .28, "#f0714d", 2.72, y, -2.6).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", 2.55, y + .14, -2.6)
+    { // a moka pot next to the cup, in the corner: eight sides, narrow at the waist
+      const x = 3.2, z = -2.95, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
       k.cyl(.19, .25, .34, m, x, y, z, turn, 8).cyl(.2, .2, .06, "#8b8fa8", x, y + .34, z, turn, 8).cyl(.25, .18, .36, m, x, y + .4, z, turn, 8).cyl(.05, .25, .1, m, x, y + .76, z, turn, 8).ball(.055, INK, x, y + .9, z)
       k.card([[0, 0], [.13, .17], [0, .17]], .1, m, x - .21, y + .58, z + .05, { r: [0, Math.PI, 0] }) // the spout
       k.card([[0, 0], [.2, .03], [.17, -.38], [.1, -.38], [.11, -.07], [0, -.08]], .08, "#2b2646", x + .21, y + .72, z - .04) // the handle
     }
-    k.cyl(.17, .13, .26, "#fff", 3.3, y, -3.4).ball(.24, "#3f9a5c", 3.3, y + .42, -3.4)
     // the drawing corner: sketches on both walls, and a chair turned to the easel
     k.shadow(1.7, 1.2, 5.7, -4.1, { turn: -.62 })
     for (const [z, h, q] of [[-4.6, 3.6, 0], [-3.7, 3.25, 1], [-2.7, 3.7, 2]]) {
