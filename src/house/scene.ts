@@ -24,7 +24,7 @@ export function start() {
   const sections = [...document.querySelectorAll<HTMLElement>(".floor")]
   const things: { id: string; floor: number; g: T.Group; tag: HTMLAnchorElement; box: T.Box3; top: number; home: T.Vector3; hot: number }[] = []
   const rooms: T.Group[] = []
-  const k = new Kit(), moves: { floor: number; move: (t: number) => void; busy?: () => boolean }[] = []
+  const k = new Kit(), moves: { floor: number; move: (t: number) => void }[] = []
   const animate = (key: string, floor: number, g: T.Group) => { const m = MOVING[key]?.(k); if (m) { g.add(...m.parts); moves.push({ floor, ...m }); m.move(0) } }
   sections.forEach((sec, i) => {
     const id = sec.dataset.floor!, room = new T.Group()
@@ -77,9 +77,6 @@ export function start() {
   const isaac = things.find((t) => t.id === "isaac"), puzzle = new Puzzle(k)
   if (isaac) { isaac.g.clear(); isaac.g.add(puzzle.group); isaac.box = puzzle.box; isaac.top = puzzle.box.max.y }
   const lamps = new Lamps(floorY(sections.findIndex((s) => s.dataset.floor === "workshop")))
-  /** What moves needs every frame, not the 12 a second of a quiet room. */
-  const office = sections.findIndex((s) => s.dataset.floor === "office"), near = (i: number) => Math.abs(stop - i - 1) < .7
-  const lively = () => !still && (near(archive) || near(office) || lamps.busy || moves.some((m) => near(m.floor) && m.busy?.()))
   // The Kindle's two buttons. Each is a piece of its picture, [left, right] and [bottom, top]; pressed, it flashes the other way around, like e-ink.
   const screen = things.find((t) => t.id === "kindle")?.g.children.find((m): m is T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> => m instanceof T.Mesh && !!(m.material as T.MeshBasicMaterial).map)
   const BUTTONS = { start: [.047, .637], dock: [.65, .955] } as const, LOW = .038, HIGH = .158
@@ -184,7 +181,7 @@ export function start() {
     }
   }
 
-  // ---- draw only when something changed; idle animation runs at 12 drawings a second, like a cartoon
+  // ---- every frame, on every floor in view. With reduced motion, only when something changed.
   let textDark: boolean | null = null, lastCss = -1e9
   const root = document.documentElement.style, mid = new T.Color(), hex = new T.Color()
   const edgeUp = $(".edge.up"), edgeDown = $(".edge.down")
@@ -205,18 +202,14 @@ export function start() {
     root.setProperty("--sky", "#" + hex.copy(mid).getHexString())
     if (dark !== textDark) { textDark = dark; root.setProperty("--on-sky", dark ? "#1b1c21" : "#f6f6ff") }
   }
-  let last = 0, skyDt = 0, lastIdle = 0, first = true
+  let last = 0, skyDt = 0, first = true
   const stats = { frames: 0, calls: 0, tris: 0, ms: 0 }
   function frame(now: number) {
     requestAnimationFrame(frame)
     const dt = Math.min((now - last) / 1000, .05); last = now
-    const idle = !still && !document.hidden && now - lastIdle > 83
     const moving = pos.distanceToSquared(want) > 1e-5 || sway.distanceToSquared(mouse) > 1e-5
-    if (!dirty && !moving && !idle && stop >= 1 && !lively()) { skyDt += dt; return }
-    if (idle) lastIdle = now
-    // the sky runs smoothly while you look at it, and at 12 drawings a second from inside the rooms
     skyDt += dt
-    const live = !document.hidden && (sky.held || lively() || (!still && (stop < 1 || idle)))
+    const live = !document.hidden && (sky.held || !still)
     let pop = false
     for (const t of things) {
       const target = t === hot || t === sel ? 1 : 0
@@ -229,7 +222,7 @@ export function start() {
     sky.update(skyDt, now, !still); lamps.update(skyDt, still); skyDt = 0
     if (!still && rooms[archive].visible && stop > .5) vacuum.update((now - vacDt) / 1000)
     if (rooms[archive].visible) puzzle.update(still || stop < .5 ? 0 : (now - vacDt) / 1000, isaac?.hot ?? 0) // without motion it still follows the light
-    if (!still) moves.forEach((m) => near(m.floor) && m.move(now / 1000))
+    if (!still && stop > .5) moves.forEach((m) => rooms[m.floor].visible && m.move(now / 1000))
     vacDt = now
     const e = first || still ? 1 : 1 - Math.exp(-9 * dt)
     first = false

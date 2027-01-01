@@ -432,8 +432,8 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
 const part = (k: Kit, x: number, y: number, z: number) => { const g = new T.Group(), inner = k.build(); inner.position.set(-x, -y, -z); g.position.set(x, y, z); g.add(inner); return g }
 /** Where the open grave is, on the floor of the graveyard. */
 const GRAVE = [3.4, -1.9] as const
-/** Small movements, by item or by room: the moving parts, and how they move at t seconds. `busy` asks for every frame. Keep them tiny. */
-export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void; busy?: () => boolean }> = {
+/** Small movements, by item or by room: the moving parts, and how they move at t seconds. Keep them tiny. */
+export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void }> = {
   graveyard(k) { // an easter egg: once in a while, if you are lucky, a ghost rises from the open grave, looks around and goes back
     const [x, z] = GRAVE, white = "#f6f7ff", r = .4
     const side = [[0, .16], [r * .9, .1], [r, .3], [r, .85], ...Array.from({ length: 12 }, (_, i) => { const a = ((i + 1) / 12) * Math.PI / 2; return [Math.cos(a) * r, .85 + Math.sin(a) * r] })].map(([a, b]) => new T.Vector2(a, b))
@@ -445,7 +445,7 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
     k.ball(.035, INK, x, .74, z + r * .985, { s: [1, 1.2, .5], flat: true })
     const ghost = part(k, x, 0, z), ease = (a: number) => T.MathUtils.smootherstep(a, 0, 1), TRY = 15, LUCK = .12 // every 15 seconds it may come out: about once in two minutes
     let start = 0, last = -9, out = false
-    return { parts: [ghost], busy: () => ghost.visible, move(t) {
+    return { parts: [ghost], move(t) {
       const entered = t - last > 1; last = t
       if (entered || t - start > TRY) { start = t; out = t > 0 && Math.random() < LUCK }
       const c = t - start - 4, up = out ? ease(c / 2.2) * (1 - ease((c - 7.6) / 1.6)) : 0

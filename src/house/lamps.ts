@@ -9,8 +9,6 @@ export class Lamps {
   private on = false
   private since = 9 // seconds since the last switch
   constructor(ground: number) { LAMPS.forEach((p, n) => light.lampAt.value[n].set(p.x, p.y + ground, p.z)) }
-  /** A lamp is changing right now, so every frame counts. */
-  get busy() { return this.since < 1.3 }
   update(dt: number, still: boolean) {
     const night = light.night.value
     light.dusk.value.copy(light.inside.value).lerp(DARK, T.MathUtils.smoothstep(night, .1, .8))
