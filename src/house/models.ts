@@ -501,14 +501,14 @@ const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number, turn
   }
   const gray = "#8b8fa8", gold = "#e8a31c", wine = "#8a3f5a"
   k.cyl(.31, .31, .05, "#d9a066", x, y, z, {}, 40).cyl(.235, .235, .13, "#8a5a3c", x, y + .05, z, {}, 36).cyl(.241, .241, .03, "#d9a066", x, y + .1, z, { flat: true }, 36)
-  k.cyl(.1, .22, .26, wine, x, y + .2, z - .05, { s: [1, 1, .6] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .03, {}, 32)
-  for (const e of [.235, .31]) k.cyl(.124 - (e - .18) * .1, .124 - (e - .18) * .1, .01, INK, x, y + e, z + .032, { flat: true }, 32)
+  k.cyl(.1, .215, .3, wine, x, y + .16, z - .03, { s: [1, 1, .7] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .045, { flat: true }, 32)
+  for (const e of [.235, .31]) k.cyl(.124 - (e - .18) * .1, .124 - (e - .18) * .1, .01, INK, x, y + e, z + .047, { flat: true }, 32)
   k.cyl(.014, .014, .24, "#6f7492", x + .185, y + .175, z + .1, { flat: true }).add(new T.TorusGeometry(.03, .012, 12, 24), "#6f7492", x + .185, y + .445, z + .1, { flat: true }).ball(.032, INK, x + .18, y + .3, z + .11, { flat: true }) // the staff
   k.ball(.045, gold, x - .075, y + .27, z + .17, { flat: true }).ball(.028, gold, x - .075, y + .335, z + .17, { flat: true }).ball(.032, INK, x - .12, y + .31, z + .15, { flat: true }) // the flask
   k.ball(.19, gray, x, y + .57, z).ball(.16, "#fff", x, y + .56, z + .075, { s: [1, .95, .8], flat: true })
-  for (const a of [-.065, .065]) k.ball(.036, INK, x + a, y + .565, z + .185, { s: [.75, 1.3, .5], flat: true })
-  // the hat is one shape, so its outline runs all the way around
-  k.add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .84, z).add(new T.LatheGeometry([[0, 0], [.285, 0], [.302, .018], [.02, .185], [0, .185]].map((p) => new T.Vector2(...p as [number, number])), 40), "#ffd97a", x, y + .63, z)
+  for (const a of [-.065, .065]) k.ball(.036, INK, x + a, y + .545, z + .185, { s: [.75, 1.3, .5], flat: true })
+  // the hat is open below, with a solid black underside: a closed one has an outline that dips into the face
+  k.add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .84, z).add(new T.LatheGeometry([[.3, 0], [.02, .185], [0, .185]].map((p) => new T.Vector2(...p as [number, number])), 40), "#ffd97a", x, y + .63, z).cyl(.328, .31, .04, INK, x, y + .6, z, { flat: true }, 40)
 }
 const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
 
