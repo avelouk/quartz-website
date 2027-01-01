@@ -305,16 +305,22 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   picsartdev(k) {
     k.box(1.3, .06, .8, "#c9cde0", -.5, D, .02).box(1.3, .92, .05, "#c9cde0", -.5, D + .05, -.4, { r: [-.14, 0, 0] }).box(1.08, .012, .34, "#6f7492", -.5, D + .062, -.08, { flat: true }).box(.4, .012, .2, "#b4b9cf", -.5, D + .062, .26, { flat: true })
     const v = "#c1b5ea", w = "#eef0fa", o = "#f2c768", b = "#9cc3dd", g = "#a4d1a2"
-    k.screen(1.2, .8, -.5, D + .12, -.365, term("VideoEditor.kt", [
-      [["class ", v], ["VideoEditor", o], [" {", w]],
-      [["  val ", v], ["clips", w], [" = ", b], ["load", o], ["()", w]],
-      [["  fun ", v], ["trim", o], ["(c: Clip) {", w]],
-      [["    c.end = ", w], ["playhead", g]],
-      [["    preview.", w], ["render", o], ["()", w]],
-      [["  }", w]],
-    ], 27), { r: [-.14, 0, 0], px: 420 })
+    // an easter egg: the video crop I had fun with. Each corner of the crop box is projected onto the video's own axes, so it works when the video is turned or scaled.
+    const gray = "#8790b5"
+    k.screen(1.2, .8, -.5, D + .12, -.365, term("VideoCrop.kt", [
+      [["// crop corner -> point on the video", gray]],
+      [["fun ", v], ["Video.", b], ["project", o], ["(p: ", w], ["Vec2", b], ["): ", w], ["Vec2", b], [" {", w]],
+      [["  val ", v], ["d = p - origin", w]],
+      [["  val ", v], ["x = (d ", w], ["dot", o], [" right) / (right ", w], ["dot", o], [" right)", w]],
+      [["  val ", v], ["y = (d ", w], ["dot", o], [" down) / (down ", w], ["dot", o], [" down)", w]],
+      [["  return ", v], ["Vec2", b], ["(x, y)", w]],
+      [["}", w]],
+      [],
+      [["val ", v], ["crop = box.corners.", w], ["map", o], ["(video::", w], ["project", g], [")", w]],
+    ], 28), { r: [-.14, 0, 0], px: 700 })
     device(k, .36, D, .3, .56, 1.12, -.08, (c, w, h) => {
-      fill(c, "#23263a", 0, 0, w, h); photo(c, w * .06, h * .1, w * .88, h * .42); dot(c, "#ffffffdd", w / 2, h * .31, w * .11); poly(c, "#23263a", [[w * .465, h * .28], [w * .465, h * .34], [w * .56, h * .31]])
+      fill(c, "#23263a", 0, 0, w, h); photo(c, w * .06, h * .1, w * .88, h * .42); c.save(); c.beginPath(); c.rect(w * .06, h * .1, w * .88, h * .42); c.rect(w * .22, h * .17, w * .56, h * .28); c.fillStyle = "#23263a99"; c.fill("evenodd"); c.restore()
+      c.strokeStyle = "#fff"; c.lineWidth = w * .014; c.strokeRect(w * .22, h * .17, w * .56, h * .28); for (const a of [.22, .78]) for (const e of [.17, .45]) dot(c, "#fff", w * a, h * e, w * .035) // the crop box
       for (let i = 0; i < 4; i++) { photo(c, w * (.06 + i * .225), h * .6, w * .21, h * .1) }
       ;[["#e79ad6", .06, .5], ["#8fe3e6", .3, .62], ["#f2c768", .14, .4]].forEach(([q, x, l], i) => fill(c, q as string, w * (x as number), h * (.735 + i * .065), w * (l as number), h * .045, 6))
       fill(c, "#fff", w * .52, h * .57, 4, h * .37); poly(c, "#fff", [[w * .47, h * .555], [w * .58, h * .555], [w * .525, h * .59]])
