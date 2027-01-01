@@ -38,7 +38,7 @@ const floors = await house()
                   {it.id === "kindle" && <p class="press"><button type="button" data-press="start">Start vacuum</button><button type="button" data-press="dock">Dock</button></p>}
                   <p class="actions">
                     {it.note && <a href={it.href}>Read the story</a>}
-                    {it.link && <a href={it.link[1]}>{it.link[0]}</a>}
+                    {it.link && <a href={it.link[1]} target={it.link[1].endsWith(".pdf") && "_blank"}>{it.link[0]}</a>}
                   </p>
                 </div>
               </li>
