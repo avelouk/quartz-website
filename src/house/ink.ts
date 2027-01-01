@@ -142,13 +142,14 @@ export class Kit {
     return this
   }
   /** A screen or sign drawn with canvas commands. `images` are files from public/house; it is drawn again when they and the font arrive. */
-  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[]; px?: number; clear?: boolean } = {}) {
+  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[]; px?: number; clear?: boolean; every?: number } = {}) {
     const el = document.createElement("canvas"); el.width = Math.round(w * (o.px ?? 240)); el.height = Math.round(h * (o.px ?? 240))
     const map = new T.CanvasTexture(el); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8
     const images = (o.images ?? []).map((f) => { const i = new Image(); i.src = `/house/${f}`; return i })
     const c = el.getContext("2d")!, again = () => { draw(c, el.width, el.height, images); map.needsUpdate = true; onPicture.fn() }
     draw(c, el.width, el.height, images)
     Promise.allSettled([document.fonts.load('700 20px "Google Sans Flex Variable"'), ...images.map((i) => i.decode())]).then(again)
+    if (o.every) setInterval(again, o.every * 1000) // a clock
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: !!o.clear }))
     m.material.color = light.inside.value
     m.position.set(x, y + h / 2, z); m.rotation.set(...(o.r ?? [0, 0, 0]))
