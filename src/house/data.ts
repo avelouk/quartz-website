@@ -9,7 +9,7 @@ export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: 
 ]
 export interface Item {
   id: string; name: string; blurb: string; note?: string; floor?: Floor; pic?: string
-  role?: string; points?: string[]; link?: [string, string]
+  role?: string; points?: string[]; link?: [string, string] // a button, or a link inside the blurb when the blurb contains its text
   title?: string // the card's heading, when the name on the label is a shorter one
   small?: boolean // a tiny project: a box in the archive with its name written on it, so no label
   go?: boolean // an easter egg, not a project: no label, and a click goes straight to the link
@@ -30,7 +30,7 @@ export const ITEMS: Item[] = [
 
   { id: "i2next", name: "I2 Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
   { id: "familytree", name: "Family tree", floor: "workshop", blurb: "I recently took an interest in collecting and keeping family history, since that's been historically difficult in my region. For now I've landed on Gramps Web, and a friend and I are making it easier and more fun, so relatives keep it up to date and never lose access. It will most likely become a guide, or a plugin that shows your data much better than anything on the market. More soon.",
-    link: ["See Gramps Web", "https://www.grampsweb.org/"] },
+    link: ["Gramps Web", "https://www.grampsweb.org/"] },
   { id: "interior", name: "Interior design", floor: "workshop", blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
   { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
