@@ -260,10 +260,6 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     const y = D + .46, z = .1
     k.cyl(.17, .33, .3, "#2b2646", px, y, z, { s: [1, 1, .55] }).card([[-.07, .3], [.07, .3], [0, .06]], .02, "#fff", px, y, z + .17, { flat: true })
     for (const s of [-1, 1]) k.card([[0, -.015], [s * .1, -.05], [s * .1, .05], [0, .015]].slice()[s > 0 ? "slice" : "reverse"]() as Pt[], .02, "#f0714d", px, y + .27, z + .2, { thin: true })
-    k.ball(.185, "#8a5a3c", px, y + .46, z + .02, { s: [1.02, 1.12, .8] }).ball(.155, "#f7d79a", px, y + .52, z + .07, { s: [1, 1.02, .75], flat: true }).ball(.03, "#f7d79a", px, y + .49, z + .2, { s: [.8, 1.3, 1], flat: true })
-    for (const s of [-1, 1]) k.ball(.02, INK, px + s * .06, y + .55, z + .185, { flat: true }).box(.07, .018, .02, "#8a5a3c", px + s * .062, y + .59, z + .18, { r: [0, 0, s * -.15], flat: true }).ball(.045, "#f7d79a", px + s * .185, y + .52, z + .02)
-    k.box(.07, .015, .02, INK, px, y + .415, z + .17, { flat: true })
-    k.cyl(.27, .27, .035, "#2b2646", px, y + .65, z + .02).cyl(.17, .165, .36, "#2b2646", px, y + .68, z + .02).cyl(.176, .174, .07, "#f0714d", px, y + .69, z + .02, { flat: true })
     book(1.08, .21, 0, .52, "#f0714d"); book(.94, .19, .21, .56, "#58c4bf"); book(1.02, .19, .4, .5, "#8d7fd6")
     const o = .53, b = D + .59, wing = "#a17a62"
     for (const s of [-1, 1]) k.ball(.05, "#e8a31c", o + s * .13, b + .03, .27, { s: [1.3, .7, 1.4] }).cyl(0, .09, .22, "#d9a066", o + s * .24, b + .76, .02, { r: [0, 0, -s * .5] })
@@ -277,8 +273,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   mythrill(k) {
     k.box(1.8, .05, 1.1, "#f0714d", 0, D, 0)
     for (const s of [-1, 1]) { k.box(.88, .1, 1, "#fff", s * .43, D + .08, 0, { r: [0, 0, s * .1] }); for (let i = 0; i < 5; i++) k.box(.55, .008, .025, "#b9a89e", s * .5, D + .185, -.05 + i * .11, { r: [0, 0, s * .1], flat: true }) }
-    const c = "#8fc457", b = D + .2, x = .28, wing: [number, number][] = [[0, 0], [.3, .8], [.95, 1], [.84, .72], [.7, .6], [.68, .42], [.5, .4], [.42, .2], [.2, .14]]
-    k.card(wing, .04, "#8d7fd6", x + .1, b + .45, -.28).card(wing.map(([a, e]) => [-a * .72, e] as [number, number]).reverse(), .04, "#8d7fd6", x - .12, b + .45, -.28)
+    const c = "#8fc457", b = D + .2, x = .28
     k.add(new T.TubeGeometry(new T.CatmullRomCurve3([[.1, .12, 0], [.42, .08, .22], [.6, .2, .3], [.62, .38, .28]].map((p) => new T.Vector3(...p as [number, number, number]))), 20, .075, 10), c, x, b, 0).cyl(0, .11, .2, "#f0714d", x + .62, b + .38, .28, {}, 4)
     k.ball(.35, c, x, b + .36, 0, { s: [1, 1.15, .9] }).ball(.24, "#f7e3b5", x - .05, b + .32, .17, { s: [.95, 1.2, .7], flat: true })
     for (let i = 0; i < 4; i++) k.box(.3 - Math.abs(i - 1.5) * .05, .012, .02, "#dba94a", x - .05, b + .18 + i * .1, .345 - Math.abs(i - 1.3) * .015, { flat: true })
@@ -288,13 +283,6 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     for (const e of [[-.1, 1.36, -.5], [-.2, 1.38, -.25]]) k.cyl(0, .05, .24, "#ffc13b", x + e[0], b + e[1] - .06, .02, { r: [0, 0, e[2]] })
     for (const [a, e] of [[.02, .98], [.08, .8], [-.03, 1.15]]) k.cyl(0, .06, .14, "#f0714d", x + a, b + e, -.05, { r: [0, 0, -1] }, 4)
     k.ball(.055, "#fff", x - .3, b + 1.26, .26, { flat: true }).ball(.03, INK, x - .315, b + 1.26, .305, { flat: true }).ball(.018, INK, x - .56, b + 1.18, .2, { flat: true })
-    // fire
-    k.card([[0, -.03], [0, .05], [-.2, .17], [-.17, .08], [-.42, .16], [-.32, .04], [-.5, -.02], [-.3, -.05], [-.36, -.15], [-.14, -.1]], .06, "#f0714d", x - .6, b + 1.12, .08, { r: [0, 0, -.35] }).card([[0, 0], [-.12, .07], [-.28, .05], [-.2, -.01], [-.26, -.06], [-.08, -.05]], .03, "#ffc13b", x - .62, b + 1.12, .13, { r: [0, 0, -.35], flat: true })
-    // the ship fires back
-    const sx = -.72, sy = b + 1.72, tilt = -.2
-    k.ball(.17, "glass", sx - .01, sy + .09, 0).add(new T.CylinderGeometry(.16, .4, .12, 28), "#c9cde0", sx, sy + .03, 0, { r: [0, 0, tilt] }).add(new T.CylinderGeometry(.4, .2, .09, 28), "#8b8fa8", sx - .015, sy - .075, 0, { r: [0, 0, tilt] })
-    for (const a of [-.24, 0, .24]) k.ball(.032, "#ffc13b", sx + a, sy + .015 - a * .2, .32 - Math.abs(a) * .35, { flat: true })
-    for (const [a, e] of [[.36, -.2], [.62, -.33]]) k.box(.17, .035, .035, "#e2483d", sx + a + .08, sy + e, .1, { r: [0, 0, -.47], flat: true })
   },
   // photo editing, stickers for social media, and what paid for it
   picsart(k) {
@@ -392,6 +380,41 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     k.box(.8, .08, .4, "#fff", 0, .22, .55)
     k.card([[-.28, 0], [.28, 0], [.34, .55], [.55, .95], [.34, .9], [.2, 1], [.2, 1.3], [-.2, 1.3], [-.2, 1], [-.36, .85], [-.34, .5]], .04, "#fff", 0, .3, .55)
     k.box(.05, 1.35, .04, "#f0714d", .55, .45, .6).ball(.05, INK, -.07, 1.42, .6, { flat: true }).ball(.05, INK, .08, 1.42, .6, { flat: true })
+  },
+}
+
+/** Turns what was just drawn into a part that moves around a point. */
+const part = (k: Kit, x: number, y: number, z: number) => { const g = new T.Group(), inner = k.build(); inner.position.set(-x, -y, -z); g.position.set(x, y, z); g.add(inner); return g }
+/** Small movements in the workplace: the moving parts, and how they move at t seconds. Keep them tiny. */
+export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void }> = {
+  trilogy(k) { // Lincoln tells his story, with pauses
+    const px = -.56, y = D + .46, z = .1
+    k.ball(.185, "#8a5a3c", px, y + .46, z + .02, { s: [1.02, 1.12, .8] }).ball(.155, "#f7d79a", px, y + .52, z + .07, { s: [1, 1.02, .75], flat: true }).ball(.03, "#f7d79a", px, y + .49, z + .2, { s: [.8, 1.3, 1], flat: true })
+    for (const s of [-1, 1]) k.ball(.02, INK, px + s * .06, y + .55, z + .185, { flat: true }).box(.07, .018, .02, "#8a5a3c", px + s * .062, y + .59, z + .18, { r: [0, 0, s * -.15], flat: true }).ball(.045, "#f7d79a", px + s * .185, y + .52, z + .02)
+    k.cyl(.27, .27, .035, "#2b2646", px, y + .65, z + .02).cyl(.17, .165, .36, "#2b2646", px, y + .68, z + .02).cyl(.176, .174, .07, "#f0714d", px, y + .69, z + .02, { flat: true })
+    const head = part(k, px, y + .3, z)
+    k.ball(.042, INK, px, y + .418, z + .168, { s: [1, 1, .4], flat: true }); const mouth = part(k, px, y + .418, z + .168); head.children[0].add(mouth); mouth.scale.y = .2
+    return { parts: [head], move(t) {
+      const c = t % 9, talk = Math.min(1, Math.max(0, c * 3)) * Math.min(1, Math.max(0, (5.5 - c) * 3)) // 5 seconds of talking, 4 of quiet
+      mouth.scale.y = .2 + talk * .55 * Math.abs(Math.sin(t * 5.3) * Math.sin(t * 2.1 + 1)); head.rotation.z = Math.sin(t * .9) * .03 * talk
+    } }
+  },
+  mythrill(k) { // the dragon breathes fire and stirs its wings, the ship hovers
+    const b = D + .2, x = .28, wing: [number, number][] = [[0, 0], [.3, .8], [.95, 1], [.84, .72], [.7, .6], [.68, .42], [.5, .4], [.42, .2], [.2, .14]]
+    k.card(wing, .04, "#8d7fd6", x + .1, b + .45, -.28); const right = part(k, x + .1, b + .45, -.28)
+    k.card(wing.map(([a, e]) => [-a * .72, e] as [number, number]).reverse(), .04, "#8d7fd6", x - .12, b + .45, -.28); const left = part(k, x - .12, b + .45, -.28)
+    k.card([[0, -.03], [0, .05], [-.2, .17], [-.17, .08], [-.42, .16], [-.32, .04], [-.5, -.02], [-.3, -.05], [-.36, -.15], [-.14, -.1]], .06, "#f0714d", x - .6, b + 1.12, .08, { r: [0, 0, -.35] }).card([[0, 0], [-.12, .07], [-.28, .05], [-.2, -.01], [-.26, -.06], [-.08, -.05]], .03, "#ffc13b", x - .62, b + 1.12, .13, { r: [0, 0, -.35], flat: true })
+    const fire = part(k, x - .6, b + 1.12, .08)
+    const sx = -.72, sy = b + 1.72, tilt = -.2
+    k.ball(.17, "glass", sx - .01, sy + .09, 0).add(new T.CylinderGeometry(.16, .4, .12, 28), "#c9cde0", sx, sy + .03, 0, { r: [0, 0, tilt] }).add(new T.CylinderGeometry(.4, .2, .09, 28), "#8b8fa8", sx - .015, sy - .075, 0, { r: [0, 0, tilt] })
+    for (const a of [-.24, 0, .24]) k.ball(.032, "#ffc13b", sx + a, sy + .015 - a * .2, .32 - Math.abs(a) * .35, { flat: true })
+    for (const [a, e] of [[.36, -.2], [.62, -.33]]) k.box(.17, .035, .035, "#e2483d", sx + a + .08, sy + e, .1, { r: [0, 0, -.47], flat: true })
+    const ship = part(k, sx, sy, 0)
+    return { parts: [right, left, fire, ship], move(t) {
+      right.rotation.z = Math.sin(t * .9) * .045; left.rotation.z = -Math.sin(t * .9) * .045
+      fire.scale.set(1 + Math.sin(t * 2.6) * .07 + Math.sin(t * 4.1) * .04, 1 + Math.sin(t * 3.3 + 1) * .07, 1)
+      ship.position.y = sy + Math.sin(t * .7) * .025
+    } }
   },
 }
 

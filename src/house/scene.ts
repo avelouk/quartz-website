@@ -4,7 +4,7 @@ import { Kit, light, onPicture, pen, uniforms } from "./ink"
 import { Vacuum } from "./vacuum"
 import { Puzzle } from "./puzzle"
 import { Sky } from "./sky"
-import { DEPTH, H, MODELS, PLACES, ROOMS, STEP, W } from "./models"
+import { DEPTH, H, MODELS, MOVING, PLACES, ROOMS, STEP, W } from "./models"
 
 const FOV = 24, TAN = Math.tan((FOV / 2) * Math.PI / 180)
 const X: Record<number, number[]> = { 1: [0], 2: [-4.4, 4.4], 3: [-4.8, 0, 4.8], 4: [-5, -1.7, 1.7, 5], 5: [-5.4, -2.7, 0, 2.7, 5.4] }
@@ -23,7 +23,7 @@ export function start() {
   const sections = [...document.querySelectorAll<HTMLElement>(".floor")]
   const things: { id: string; floor: number; g: T.Group; tag: HTMLAnchorElement; box: T.Box3; top: number; home: T.Vector3; hot: number }[] = []
   const rooms: T.Group[] = []
-  const k = new Kit()
+  const k = new Kit(), moves: ((t: number) => void)[] = []
   sections.forEach((sec, i) => {
     const id = sec.dataset.floor!, room = new T.Group()
     room.position.y = floorY(i)
@@ -34,7 +34,8 @@ export function start() {
     links.forEach((tag, n) => {
       const key = tag.dataset.id!
       ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
-      const g = k.build(), size = new T.Box3().setFromObject(g)
+      const g = k.build(), moving = MOVING[key]?.(k); if (moving) { g.add(...moving.parts); moves.push(moving.move) }
+      const size = new T.Box3().setFromObject(g)
       const [x, y, z, turn = 0] = PLACES[key] ?? [xs[n], 0, -2.3]
       g.position.set(x, y, z); g.rotation.y = turn
       if (id === "office") size.expandByPoint(new T.Vector3(-1.2, -y, 1)).expandByPoint(new T.Vector3(1.2, 0, 1)) // their part of the desk is clickable too
@@ -72,8 +73,9 @@ export function start() {
   rooms[archive].add(vacuum.group)
   const isaac = things.find((t) => t.id === "isaac"), puzzle = new Puzzle(k)
   if (isaac) { isaac.g.clear(); isaac.g.add(puzzle.group); isaac.box = puzzle.box; isaac.top = puzzle.box.max.y }
-  /** The vacuum and the cube need every frame, not the 12 a second of a quiet room. */
-  const lively = () => !still && Math.abs(stop - archive - 1) < .7
+  /** What moves needs every frame, not the 12 a second of a quiet room. */
+  const office = sections.findIndex((s) => s.dataset.floor === "office"), near = (i: number) => Math.abs(stop - i - 1) < .7
+  const lively = () => !still && (near(archive) || near(office))
   // The Kindle's two buttons. Each is a piece of its picture, [left, right] and [bottom, top]; pressed, it flashes the other way around, like e-ink.
   const screen = things.find((t) => t.id === "kindle")?.g.children.find((m): m is T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> => m instanceof T.Mesh && !!(m.material as T.MeshBasicMaterial).map)
   const BUTTONS = { start: [.047, .637], dock: [.65, .955] } as const, LOW = .038, HIGH = .158
@@ -223,6 +225,7 @@ export function start() {
     sky.update(skyDt, now, !still); skyDt = 0
     if (!still && rooms[archive].visible && stop > .5) vacuum.update((now - vacDt) / 1000)
     if (rooms[archive].visible) puzzle.update(still || stop < .5 ? 0 : (now - vacDt) / 1000, isaac?.hot ?? 0) // without motion it still follows the light
+    if (!still && near(office)) moves.forEach((m) => m(now / 1000))
     vacDt = now
     const e = first || still ? 1 : 1 - Math.exp(-9 * dt)
     first = false
