@@ -34,7 +34,7 @@ export function start() {
     links.forEach((tag, n) => {
       const key = tag.dataset.id!
       ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
-      const g = k.build(), moving = MOVING[key]?.(k); if (moving) { g.add(...moving.parts); moves.push(moving.move) }
+      const g = k.build(), moving = MOVING[key]?.(k); if (moving) { g.add(...moving.parts); moves.push(moving.move); moving.move(0) }
       const size = new T.Box3().setFromObject(g)
       const [x, y, z, turn = 0] = PLACES[key] ?? [xs[n], 0, -2.3]
       g.position.set(x, y, z); g.rotation.y = turn
