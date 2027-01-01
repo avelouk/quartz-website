@@ -494,6 +494,12 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(.66, .92, .07, "#2b2646", 2.4, y, -3, { r: [-.12, -.2, 0] }).box(.52, .68, .02, "#fff", 2.39, y + .16, -2.955, { r: [-.12, -.2, 0], flat: true })
     for (const [q, l] of [[.6, .36], [.48, .4], [.38, .4], [.28, .26]]) k.box(l, .035, .01, INK, 2.39, y + q, -2.93 - q * .02, { r: [-.12, -.2, 0], flat: true })
     k.cyl(.14, .12, .28, "#f0714d", -1.35, y, -2.5).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", -1.52, y + .14, -2.5)
+    { // a moka pot behind the cup: eight sides, narrow at the waist
+      const x = -1.38, z = -3.2, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
+      k.cyl(.19, .25, .34, m, x, y, z, turn, 8).cyl(.2, .2, .06, "#8b8fa8", x, y + .34, z, turn, 8).cyl(.25, .18, .36, m, x, y + .4, z, turn, 8).cyl(.05, .25, .1, m, x, y + .76, z, turn, 8).ball(.055, INK, x, y + .9, z)
+      k.card([[0, 0], [.13, .17], [0, .17]], .1, m, x - .21, y + .58, z + .05, { r: [0, Math.PI, 0] }) // the spout
+      k.card([[0, 0], [.2, .03], [.17, -.38], [.1, -.38], [.11, -.07], [0, -.08]], .08, "#2b2646", x + .21, y + .72, z - .04) // the handle
+    }
     k.cyl(.17, .13, .26, "#fff", 3.3, y, -3.4).ball(.24, "#3f9a5c", 3.3, y + .42, -3.4)
     // the drawing corner: sketches on both walls, and a chair turned to the easel
     k.shadow(1.7, 1.2, 5.7, -4.1, { turn: -.62 })
