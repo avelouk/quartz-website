@@ -454,7 +454,7 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
 /** Objects with their own place in the room: x, height, depth, and how far they are turned. The others stand in a row. */
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
-  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [-5.6, 3.1, -5.35], manifesto: [3.95, 3.1, -5.46], drawing: [5.65, 0, -4.15, -.62],
+  interior: [-5.4, 0, -2.3], i2next: [-2.1, 1.55, -2.9], familytree: [-5.6, 3.1, -5.35], manifesto: [5.9, 3.85, -5.46], drawing: [5.65, 0, -4.15, -.62],
   kindle: [-5.25, 1.4, -5.2], isaac: [-2.2, 0, -2.7], networth: [1.3, 1.36, -3.1], garmin: [5.1, 2.65, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
@@ -471,9 +471,9 @@ const books = (c: CanvasRenderingContext2D, w: number, h: number) => {
   label(c, "#23263a", "BOOKS", w / 2, h * .12, w * .17)
   ;[.85, .68, .9, .6, .78].forEach((to, i) => { const y = h * (.32 + i * .145); dot(c, "#23263a", w * .12, y, w * .022); fill(c, "#8b8fa8", w * .22, y - w * .015, w * (to - .22), w * .03, 9) })
 }
-/** The sheets next to the poster: x and y on the wall, tilt, and what is on them (nothing yet = empty). To make one clickable: take it out of this list, draw it
+/** The sheets on the right of the monitor: x and y on the wall, tilt, and what is on them (nothing yet = empty). To make one clickable: take it out of this list, draw it
  *  with `sheet` in MODELS, and give it a place in PLACES and an item in data.ts (`go` for a plain link, or a normal item with a card). */
-const SHEETS: [number, number, number, typeof books?][] = [[5.1, 4.32, -.03, books], [5.82, 4.42, .025], [6.5, 4.25, -.02]]
+const SHEETS: [number, number, number, typeof books?][] = [[2.1, 3.1, -.03, books], [2.82, 3.2, .025], [3.52, 3.06, -.02]]
 const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
 
 /** One static backdrop per floor, y = 0 is its ground. */
@@ -560,25 +560,34 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     for (const [x, y, q] of [[1.62, 1.35, .36], [1.4, 1.15, .24], [1.85, 1.15, .25]]) k.add(new T.CircleGeometry(q, 24), "out:#7fab7a", gx + x, gyy + y, gz + .064, { flat: true })
     const half = gw / 2, mid = 1.4, holes: Pt[][] = [[.05, half - .035, .05, mid - .035], [half + .035, gw - .05, .05, mid - .035], [.05, half - .035, mid + .035, gh - .05], [half + .035, gw - .05, mid + .035, gh - .05]].map(([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]])
     k.card([[-.1, -.1], [gw + .1, -.1], [gw + .1, gh + .1], [-.1, gh + .1]], .05, "#fff", gx, gyy, gz + .08, { holes, thin: true }).box(gw + .36, .1, .3, "#fff", gx + half, gyy - .2, gz + .17)
-    k.shadow(1.9, 1.5, -5.4, -2.3).shadow(6.8, 1.9, .3, -3.2, { reach: .5 })
+    k.shadow(1.9, 1.5, -5.4, -2.3).shadow(5.8, 1.9, .15, -3.2, { reach: .5 })
     // the desk: a laptop, and the big screen above it
     const y = 1.55
-    k.box(7, .18, 2, "#f7e3b5", .3, y - .18, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", 3.6, 0, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", -3, 0, -3.2).box(1.3, 1.2, 1.5, "#fff", 2.8, .1, -3.2).box(1.1, .5, .05, "#fff", 2.8, .72, -2.43).box(1.1, .5, .05, "#fff", 2.8, .16, -2.43).box(.3, .06, .06, INK, 2.8, .98, -2.38, { flat: true }).box(.3, .06, .06, INK, 2.8, .42, -2.38, { flat: true })
+    k.box(6, .18, 2, "#f7e3b5", .15, y - .18, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", 2.95, 0, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", -2.65, 0, -3.2).box(1.3, 1.2, 1.5, "#fff", 2.15, .1, -3.2).box(1.1, .5, .05, "#fff", 2.15, .72, -2.43).box(1.1, .5, .05, "#fff", 2.15, .16, -2.43).box(.3, .06, .06, INK, 2.15, .98, -2.38, { flat: true }).box(.3, .06, .06, INK, 2.15, .42, -2.38, { flat: true })
     const mx = 0
     k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, setup, { px: 440 })
     k.box(1.75, .07, 1.05, "#c9cde0", mx, y, -2.8).box(1.75, 1.08, .06, "#c9cde0", mx, y + .06, -3.36, { r: [-.12, 0, 0] })
     k.box(1.5, .015, .42, "#6f7492", mx, y + .07, -2.98, { flat: true }).box(.55, .015, .3, "#b4b9cf", mx, y + .07, -2.5, { flat: true })
     k.screen(1.6, .92, mx, y + .15, -3.315, beforeAfter, { r: [-.12, 0, 0], px: 440 })
     // one phone on its stand
-    k.cyl(.27, .3, .06, "#c9cde0", 1.84, y, -2.8).box(.1, .42, .06, "#8b8fa8", 1.84, y + .05, -2.9).box(.42, .05, .16, "#c9cde0", 1.84, y + .2, -2.76)
-    device(k, 1.84, y + .25, -2.8, .6, 1.16, -.12, trip, "pill")
-    k.cyl(.17, .13, .26, "#fff", -1.4, y, -3.3).ball(.24, "#3f9a5c", -1.4, y + .42, -3.3)
-    k.cyl(.14, .12, .28, "#f0714d", 2.72, y, -2.6).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", 2.55, y + .14, -2.6)
+    k.cyl(.27, .3, .06, "#c9cde0", 1.42, y, -2.8).box(.1, .42, .06, "#8b8fa8", 1.42, y + .05, -2.9).box(.42, .05, .16, "#c9cde0", 1.42, y + .2, -2.76)
+    device(k, 1.42, y + .25, -2.8, .6, 1.16, -.12, trip, "pill")
+    k.cyl(.17, .13, .26, "#fff", -1.22, y, -3.3).ball(.24, "#3f9a5c", -1.22, y + .42, -3.3)
+    k.cyl(.14, .12, .28, "#f0714d", 2.2, y, -2.6).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", 2.03, y + .14, -2.6)
     { // a moka pot next to the cup, in the corner: eight sides, narrow at the waist
-      const x = 3.2, z = -2.95, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
+      const x = 2.66, z = -2.95, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
       k.cyl(.19, .25, .34, m, x, y, z, turn, 8).cyl(.2, .2, .06, "#8b8fa8", x, y + .34, z, turn, 8).cyl(.25, .18, .36, m, x, y + .4, z, turn, 8).cyl(.05, .25, .1, m, x, y + .76, z, turn, 8).ball(.055, INK, x, y + .9, z)
       k.card([[0, 0], [.13, .17], [0, .17]], .1, m, x - .21, y + .58, z + .05, { r: [0, Math.PI, 0] }) // the spout
       k.card([[0, 0], [.2, .03], [.17, -.38], [.1, -.38], [.11, -.07], [0, -.08]], .08, "#2b2646", x + .21, y + .72, z - .04) // the handle
+    }
+    { // my chair, turned to the side: I just got up
+      const x = -.3, z = -1.15, t = 1.05, at = (a: number, b: number): [number, number] => [x + a * Math.cos(t) + b * Math.sin(t), z - a * Math.sin(t) + b * Math.cos(t)], q = "#58c4bf"
+      const on = (w: number, h: number, d: number, c: string, a: number, up: number, b: number, o = {}) => k.box(w, h, d, c, at(a, b)[0], up, at(a, b)[1], { r: [0, t, 0], ...o })
+      k.shadow(.9, .8, x, z, { round: true })
+      for (let i = 0; i < 5; i++) { const e = .3 + i * Math.PI * .4, dx = Math.cos(e), dz = Math.sin(e); k.box(.46, .06, .08, INK, x + dx * .22, .12, z + dz * .22, { r: [0, -e, 0], flat: true }).ball(.065, INK, x + dx * .43, .065, z + dz * .43, { flat: true }) }
+      k.cyl(.045, .045, .6, "#8b8fa8", x, .16, z).cyl(.09, .09, .05, INK, x, .72, z, { flat: true })
+      on(.86, .15, .82, q, 0, .77, 0); on(.2, .3, .05, INK, 0, .8, -.45); on(.78, .66, .12, q, 0, 1.03, -.44)
+      for (const s of [-1, 1]) { on(.05, .28, .07, INK, s * .46, .84, -.05); on(.1, .05, .46, INK, s * .46, 1.12, .02) }
     }
     // the drawing corner: sketches on both walls, and a chair turned to the easel
     k.shadow(1.7, 1.2, 5.7, -4.1, { turn: -.62 })
