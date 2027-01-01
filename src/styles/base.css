@@ -1,0 +1,72 @@
+/* Colours, type and defaults for every page */
+@import "@fontsource-variable/google-sans-flex/wght.css";
+:root {
+  --ink: #1b1c21;
+  --soft: #5a5d68;
+  --surface: #fff;
+  --line: #d9dce5;
+  --c: #dbe4fb;
+  --on: #274377;
+}
+/* Material-style pairs: a light container and the strong colour that goes on it */
+[data-floor="hall"] {
+  --c: #fbe3a6;
+  --on: #6a4f00;
+}
+[data-floor="office"] {
+  --c: #d3dffb;
+  --on: #274377;
+}
+[data-floor="workshop"] {
+  --c: #fbd6c4;
+  --on: #83391a;
+}
+[data-floor="archive"] {
+  --c: #e2d9f8;
+  --on: #51407f;
+}
+[data-floor="graveyard"] {
+  --c: #cfe0d3;
+  --on: #2c4a37;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    1.0625rem/1.6 "Google Sans Flex Variable",
+    system-ui,
+    sans-serif;
+  background: var(--sky, #eaf0fb);
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--on);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

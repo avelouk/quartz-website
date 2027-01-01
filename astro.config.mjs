@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config"
-import { contentFiles } from "./src/lib/files.mjs"
+import { contentFiles } from "./src/lib/files.ts"
 export default defineConfig({
   ...(process.env.ASTRO_CACHE && { cacheDir: process.env.ASTRO_CACHE }), // the rules test keeps its own, so it can run next to a build
   site: "https://avelouk.com",

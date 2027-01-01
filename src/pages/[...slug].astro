@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content"
-import "../styles/site.css"
+import "../styles/base.css"
+import "../styles/article.css"
 import Head from "../components/Head.astro"
 import { house, long } from "../lib/house"
 export async function getStaticPaths() {
@@ -12,14 +13,29 @@ const { Content } = await render(note)
 const floor = (await house()).find((f) => f.items.some((i) => i.note === note.id))
 const item = floor?.items.find((i) => i.note === note.id)
 ---
+
 <html lang="en">
   <head>
     <Head title={`${note.data.title} · Karen Galstyan`} description={note.data.summary || undefined} />
   </head>
   <body class="note" data-floor={floor?.id ?? "office"}>
-    <header><a href={item ? `/#${item.id}` : "/"}>Back to the {floor?.name.toLowerCase() ?? "house"}</a></header>
-    <main><h1>{note.data.title}</h1>
-      <p class="meta"><span>Created <time datetime={created}>{long(created)}</time></span>{edited && <span>Updated <time datetime={edited}>{long(edited)}</time></span>}<span>{minutes} min read</span></p>
-      <Content /></main>
+    <header>
+      <a href={item ? `/#${item.id}` : "/"}>Back to the {floor?.name.toLowerCase() ?? "house"}</a>
+    </header>
+    <main>
+      <h1>{note.data.title}</h1>
+      <p class="meta">
+        <span>
+          Created <time datetime={created}>{long(created)}</time>
+        </span>
+        {edited && (
+          <span>
+            Updated <time datetime={edited}>{long(edited)}</time>
+          </span>
+        )}
+        <span>{minutes} min read</span>
+      </p>
+      <Content />
+    </main>
   </body>
 </html>

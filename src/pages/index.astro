@@ -1,46 +1,113 @@
 ---
-import "../styles/site.css"
+import "../styles/base.css"
+import "../styles/house.css"
 import Head from "../components/Head.astro"
 import { house, long } from "../lib/house"
 const floors = await house()
 ---
+
 <html lang="en">
   <head>
-    <Head title="Avelouk · Karen Galstyan" description="Avelouk is the handle Karen Galstyan, product manager and former Android engineer, uses to publish personal projects. A house of projects: showcase, workplace, workshop, archive and graveyard." />
-    <script is:inline>document.documentElement.classList.add("js")</script>
+    <Head
+      title="Avelouk · Karen Galstyan"
+      description="Avelouk is the handle Karen Galstyan, product manager and former Android engineer, uses to publish personal projects. A house of projects: showcase, workplace, workshop, archive and graveyard."
+    />
+    <script is:inline>
+      document.documentElement.classList.add("js", "loading", ...(location.hash ? ["inside"] : [])) // inside: back from an article, straight to its object
+    </script>
   </head>
   <body class="home">
     <canvas id="scene" aria-hidden="true"></canvas>
-    <div class="edge up" aria-hidden="true"></div><div class="edge down" aria-hidden="true"></div>
+    <div class="edge up" aria-hidden="true"></div>
+    <div class="edge down" aria-hidden="true"></div>
     <main>
-      <header class="intro">
+      <header class="intro on">
         <h1>Avelouk</h1>
         <p>Hi, I'm Karen, a software engineer who decided to become a product manager for some reason.</p>
-        <p>This house holds what I've built, at work and under the handle Avelouk: what shipped, what's still on the workbench, what died, and what I learned.</p>
+        <p>
+          This house holds what I've built, at work and under the handle Avelouk: what shipped, what's still on the workbench, what died,
+          and what I learned.
+        </p>
         <div class="go">
-          <button class="enter" type="button">Go inside</button>
-          <p class="links"><a href="/assets/Karen_Galstyan_resume.pdf" target="_blank" rel="noopener">Resume</a> <a href="https://github.com/avelouk" target="_blank" rel="noopener">GitHub</a> <a href="https://www.linkedin.com/in/karengalstyan/" target="_blank" rel="noopener">LinkedIn</a></p>
+          <button class="enter" type="button">
+            Go inside
+          </button>
+          <p class="links">
+            <a href="/assets/Karen_Galstyan_resume.pdf" target="_blank" rel="noopener">
+              Resume
+            </a>{" "}
+            <a href="https://github.com/avelouk" target="_blank" rel="noopener">
+              GitHub
+            </a>{" "}
+            <a href="https://www.linkedin.com/in/karengalstyan/" target="_blank" rel="noopener">
+              LinkedIn
+            </a>
+          </p>
         </div>
       </header>
       {floors.map((f, i) => (
         <section class="floor" data-floor={f.id} data-index={i} aria-labelledby={`f-${f.id}`}>
-          <div class="head"><h2 id={`f-${f.id}`}>{f.name}</h2><p>{f.line}</p></div>
+          <div class="head">
+            <h2 id={`f-${f.id}`}>{f.name}</h2>
+            <p>{f.line}</p>
+          </div>
           <ul>
             {f.items.map((it) => (
               <li>
-                <a class:list={["tag", { egg: it.go || it.small }]} href={it.href ?? `#${it.id}`} data-id={it.id} data-title={it.title} data-small={it.small} target={it.go && "_blank"} rel={it.go && "noopener"}>{it.name}</a>
+                <a
+                  class:list={["tag", { egg: it.go || it.small }]}
+                  href={it.href ?? `#${it.id}`}
+                  data-id={it.id}
+                  data-title={it.title}
+                  data-small={it.small}
+                  target={it.go ? "_blank" : undefined}
+                  rel={it.go ? "noopener" : undefined}
+                >
+                  {it.name}
+                </a>
                 <div class="detail" id={`d-${it.id}`}>
-                  {it.created && <p class="date">Created <time datetime={it.created}>{long(it.created)}</time></p>}
+                  {it.created && (
+                    <p class="date">
+                      Created <time datetime={it.created}>{long(it.created)}</time>
+                    </p>
+                  )}
                   {it.pic && <img src={`/house/${it.pic}.webp`} alt="" loading="lazy" />}
                   {it.role && <p class="role">{it.role}</p>}
-                  {it.link && it.blurb.includes(it.link[0])
-                    ? <p>{it.blurb.split(it.link[0])[0]}<a href={it.link[1]} target="_blank" rel="noopener">{it.link[0]}</a>{it.blurb.split(it.link[0]).slice(1).join(it.link[0])}</p>
-                    : <p>{it.blurb}</p>}
-                  {it.points && <ul>{it.points.map((p) => <li>{p}</li>)}</ul>}
-                  {it.id === "kindle" && <p class="press"><button type="button" data-press="start">Start vacuum</button><button type="button" data-press="dock">Dock</button></p>}
+                  {it.link && it.blurb.includes(it.link[0]) ? (
+                    <p>
+                      {it.blurb.split(it.link[0])[0]}
+                      <a href={it.link[1]} target="_blank" rel="noopener">
+                        {it.link[0]}
+                      </a>
+                      {it.blurb.split(it.link[0]).slice(1).join(it.link[0])}
+                    </p>
+                  ) : (
+                    <p>{it.blurb}</p>
+                  )}
+                  {it.points && (
+                    <ul>
+                      {it.points.map((p) => (
+                        <li>{p}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {it.id === "kindle" && (
+                    <p class="press">
+                      <button type="button" data-press="start">
+                        Start vacuum
+                      </button>
+                      <button type="button" data-press="dock">
+                        Dock
+                      </button>
+                    </p>
+                  )}
                   <p class="actions">
                     {it.note && <a href={it.href}>Read the story</a>}
-                    {it.link && !it.blurb.includes(it.link[0]) && <a href={it.link[1]} target={it.link[1].endsWith(".pdf") && "_blank"} rel="noopener">{it.link[0]}</a>}
+                    {it.link && !it.blurb.includes(it.link[0]) && (
+                      <a href={it.link[1]} target={it.link[1].endsWith(".pdf") ? "_blank" : undefined} rel="noopener">
+                        {it.link[0]}
+                      </a>
+                    )}
                   </p>
                 </div>
               </li>
@@ -50,18 +117,43 @@ const floors = await house()
       ))}
     </main>
     <nav class="floors" aria-label="Floors">
-      <button type="button" data-stop="0"><span>House</span></button>
-      {floors.map((f, i) => <button type="button" data-stop={i + 1}><span>{f.name}</span></button>)}
+      <button type="button" data-stop="0">
+        <span>House</span>
+      </button>
+      {floors.map((f, i) => (
+        <button type="button" data-stop={i + 1}>
+          <span>{f.name}</span>
+        </button>
+      ))}
     </nav>
     <aside class="panel" role="dialog" aria-labelledby="panel-title" hidden>
-      <button class="close" type="button">Close</button>
-      <h2 id="panel-title" tabindex="-1"></h2><div class="body"></div>
+      <button class="close" type="button">
+        Close
+      </button>
+      <h2 id="panel-title" tabindex="-1"></h2>
+      <div class="body"></div>
     </aside>
     <div class="track" aria-hidden="true"></div>
+    <p class="building" role="status">
+      Building the house
+    </p>
     <script>
-      import("../house/scene").then((m) => m.start()).catch((e) => {
-        console.error(e); document.documentElement.classList.remove("js") // no WebGL: the plain list stays
-      })
+      const root = document.documentElement
+      let worked = performance.now()
+      /** Shows how far it is, and lets the page breathe when the last steps took long. */
+      const loading = async (share: number) => {
+        if (performance.now() - worked < 12) return
+        root.style.setProperty("--built", String(share))
+        await new Promise((next) => setTimeout(next))
+        worked = performance.now()
+      }
+      import("../house/scene")
+        .then((m) => m.start(loading))
+        .catch((e) => {
+          console.error(e)
+          root.classList.remove("js")
+        }) // no WebGL: the plain list stays
+        .finally(() => root.classList.remove("loading", "inside"))
     </script>
   </body>
 </html>

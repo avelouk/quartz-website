@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "CONTENT_DIR=../quartz-website/content astro dev --port 4400",
     "build": "astro build",
-    "test": "node scripts/test-rules.mjs",
+    "test": "astro check && node scripts/test-rules.mjs",
+    "format": "prettier --write src scripts astro.config.mjs",
     "preview": "astro preview --port 4401",
     "pictures": "node scripts/textures.mjs"
   },
@@ -14,7 +15,24 @@
     "@fontsource-variable/google-sans-flex": "^6.0.2",
     "astro": "^7.5.5",
     "gray-matter": "^4.0.3",
+    "satteri": "^0.11.7",
     "sharp": "^0.35.6",
+    "shiki": "^4.8.3",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3"
+  },
+  "prettier": {
+    "semi": false,
+    "printWidth": 140,
+    "plugins": [
+      "prettier-plugin-astro"
+    ]
   }
 }

@@ -49,9 +49,6 @@ const term = (title: string, rows: [string, string][][], font: number) => (c: Ca
   c.fillStyle = "#b9bed6"; c.textAlign = "center"; c.fillText(title, w / 2, font * .35); c.textAlign = "left"
   rows.forEach((r, i) => { let x = font * .8; for (const [t, q] of r) { c.fillStyle = q; c.fillText(t, x, font * (2.3 + i * 1.45)); x += c.measureText(t).width } })
 }
-/** Pixel art: one letter per pixel, looked up in the colours. */
-const sprite = (c: CanvasRenderingContext2D, px: number, x: number, y: number, rows: string[], colors: Record<string, string>) =>
-  rows.forEach((row, j) => [...row].forEach((q, i) => { if (colors[q]) { c.fillStyle = colors[q]; c.fillRect((x + i) * px, (y + j) * px, px + .6, px + .6) } }))
 /** My setup on the big screen: a terminal on the left, Obsidian on the right. Lines stand in for text. */
 const setup: Draw = (c, w, h) => {
   const rnd = (i: number) => { const q = Math.sin(i * 91.7) * 43758.5; return q - Math.floor(q) }, u = h / 100, vio = "#9384cf", ink = "#4a4e68", soft = "#c4c7d6"

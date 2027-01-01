@@ -4,14 +4,29 @@ export async function house() {
   const notes = new Map((await getCollection("notes")).map((n) => [n.id, n]))
   const placed = ITEMS.flatMap((i) => {
     const note = i.note ? notes.get(i.note) : undefined
-    if (i.note && !note) { // a draft, renamed or deleted: the object leaves the house too
+    if (i.note && !note) {
+      // a draft, renamed or deleted: the object leaves the house too
       console.warn(`[house] ${i.name} is hidden: no published note at ${i.note}`)
       return []
     }
     const floor = i.floor ?? (FLOORS.find((f) => f.tag && note?.data.tags.includes(f.tag))?.id as Floor)
-    if (!floor) throw new Error(`${i.id}: its note needs one of the tags ${FLOORS.map((f) => f.tag).filter(Boolean).join(", ")}`)
-    if (note && !note.data.summary) console.warn(`[house] ${i.name} has no text on its card: add a "description" to the properties of ${i.note}`)
-    return [{ ...i, blurb: i.blurb ?? note?.data.summary ?? "", floor, created: note?.data.created ?? i.created, href: note ? "/" + note.id : i.link?.[1] }]
+    if (!floor)
+      throw new Error(
+        `${i.id}: its note needs one of the tags ${FLOORS.map((f) => f.tag)
+          .filter(Boolean)
+          .join(", ")}`,
+      )
+    if (note && !note.data.summary)
+      console.warn(`[house] ${i.name} has no text on its card: add a "description" to the properties of ${i.note}`)
+    return [
+      {
+        ...i,
+        blurb: i.blurb ?? note?.data.summary ?? "",
+        floor,
+        created: note?.data.created ?? i.created,
+        href: note ? "/" + note.id : i.link?.[1],
+      },
+    ]
   })
   return FLOORS.map((f) => ({ ...f, items: placed.filter((p) => p.floor === f.id) }))
 }

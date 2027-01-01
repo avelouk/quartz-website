@@ -1,11 +1,11 @@
 // What stands where. A note's tag picks its floor; this file adds the object. The short text is the note's "description", or `blurb` here when there is no note.
 export type Floor = "hall" | "office" | "workshop" | "archive" | "graveyard"
-export const FLOORS: { id: Floor; no: string; name: string; line: string; tag?: string }[] = [
-  { id: "hall", no: "3", name: "Showcase", line: "Successful projects that make money.", tag: "earning" },
-  { id: "office", no: "2", name: "Workplace", line: "What I am paid to do.", },
-  { id: "workshop", no: "1", name: "Workshop", line: "What I'm currently working on.", tag: "ongoing" },
-  { id: "archive", no: "-1", name: "Archive", line: "Finished and in use. Not a business.", tag: "done" },
-  { id: "graveyard", no: "-2", name: "Graveyard", line: "They had a good run.", tag: "dead" },
+export const FLOORS: { id: Floor; name: string; line: string; tag?: string }[] = [
+  { id: "hall", name: "Showcase", line: "Successful projects that make money.", tag: "earning" },
+  { id: "office", name: "Workplace", line: "What I am paid to do.", },
+  { id: "workshop", name: "Workshop", line: "What I'm currently working on.", tag: "ongoing" },
+  { id: "archive", name: "Archive", line: "Finished and in use. Not a business.", tag: "done" },
+  { id: "graveyard", name: "Graveyard", line: "They had a good run.", tag: "dead" },
 ]
 export interface Item {
   id: string; name: string; blurb?: string // the card's text. With a note, it is the note's "description" property
