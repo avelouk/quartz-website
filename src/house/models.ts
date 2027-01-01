@@ -340,7 +340,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     watch(k, 1.42, .12, 480)
   },
   familytree(k) { // a family chart on the wall: grandparents, parents, child. Nobody real.
-    k.box(2.5, 2.3, .08, "#fff", 0, 0, 0).screen(2.4, 2.2, 0, .05, .05, (c, w, h) => {
+    k.box(2, 1.84, .07, "#fff", 0, 0, 0).screen(1.92, 1.76, 0, .04, .045, (c, w, h) => {
       fill(c, "#fffaf0", 0, 0, w, h)
       const r = w * .095, rows = [h * .19, h * .51, h * .82], top = [.14, .38, .62, .86].map((x) => x * w), mid = [.26, .74].map((x) => x * w)
       c.strokeStyle = "#23263a"; c.lineWidth = w * .009; c.lineJoin = "round"
@@ -454,7 +454,7 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
 /** Objects with their own place in the room: x, height, depth, and how far they are turned. The others stand in a row. */
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
-  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [-5.6, 2.85, -5.35], manifesto: [3.95, 3.1, -5.46], drawing: [5.65, 0, -4.15, -.62],
+  interior: [-5.4, 0, -2.3], i2next: [-2.45, 1.55, -2.9], familytree: [-5.6, 3.1, -5.35], manifesto: [3.95, 3.1, -5.46], drawing: [5.65, 0, -4.15, -.62],
   kindle: [-5.25, 1.4, -5.2], isaac: [-2.2, 0, -2.7], networth: [1.3, 1.36, -3.1], garmin: [5.1, 2.65, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
@@ -462,6 +462,18 @@ export const W = 14, H = 6.2, STEP = 7, DEPTH = 5.5
 const wall = (k: Kit, color: string, floor: string) => {
   k.box(W, H, .3, color, 0, 0, -DEPTH - .15).box(W, .05, DEPTH, floor, 0, -.1, -DEPTH / 2, { flat: true })
 }
+/** A white sheet of paper taped to the wall. */
+const sheet = (k: Kit, x: number, y: number, z: number, tilt: number, draw?: (c: CanvasRenderingContext2D, w: number, h: number) => void, w = .6, h = .84) => {
+  k.box(w, h, .015, "#fff", x, y, z, { r: [0, 0, tilt] }).box(.2, .07, .01, "#ffd97a", x - Math.sin(tilt) * h / 2, y + h - .035, z + .018, { r: [0, 0, tilt + .06], flat: true })
+  if (draw) k.screen(w * .9, h * .8, x - Math.sin(tilt) * -.05 * h, y + h * .06, z + .012, draw, { r: [0, 0, tilt], px: 260, clear: true })
+}
+const books = (c: CanvasRenderingContext2D, w: number, h: number) => {
+  label(c, "#23263a", "BOOKS", w / 2, h * .12, w * .17)
+  ;[.85, .68, .9, .6, .78].forEach((to, i) => { const y = h * (.32 + i * .145); dot(c, "#23263a", w * .12, y, w * .022); fill(c, "#8b8fa8", w * .22, y - w * .015, w * (to - .22), w * .03, 9) })
+}
+/** The sheets next to the poster: x and y on the wall, tilt, and what is on them (nothing yet = empty). To make one clickable: take it out of this list, draw it
+ *  with `sheet` in MODELS, and give it a place in PLACES and an item in data.ts (`go` for a plain link, or a normal item with a card). */
+const SHEETS: [number, number, number, typeof books?][] = [[5.1, 4.32, -.03, books], [5.82, 4.42, .025], [6.5, 4.25, -.02]]
 const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
 
 /** One static backdrop per floor, y = 0 is its ground. */
@@ -579,6 +591,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     for (const a of [-.32, .32]) { for (const b of [-.3, .3]) k.box(.09, .85, .09, "#8a5a3c", at(a, b)[0], 0, at(a, b)[1], { r: [0, t, 0] }); k.box(.09, .58, .09, "#8a5a3c", at(a, -.33)[0], .95, at(a, -.33)[1], { r: [0, t, 0] }) }
     k.box(.8, .2, .08, "#d9a066", at(0, -.33)[0], 1.38, at(0, -.33)[1], { r: [0, t, 0] })
     k.shadow(.65, .6, 4.1, -4.9).box(.65, .8, .6, "#d9a066", 4.1, 0, -4.9).cyl(.12, .1, .28, "#58c4bf", 4.2, .8, -4.85); for (const [a, q] of [[-.2, "#f0714d"], [.1, "#ffc13b"]] as [number, string][]) k.cyl(.025, .025, .4, q, 4.2 - a * .3, .95, -4.85, { r: [0, 0, a] })
+    for (const [x, y, tilt, draw] of SHEETS) sheet(k, x, y, -5.46, tilt, draw)
     lamp(k, -2.55, "#ffc13b"); lamp(k, 2.2, "#ffc13b")
   },
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
