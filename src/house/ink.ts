@@ -17,14 +17,36 @@ export const uniforms = { dpr: { value: 1 }, px: { value: 0.01 }, width: { value
 export const light = {
   dpr: uniforms.dpr, outside: { value: new T.Color(1, 1, 1) }, inside: { value: new T.Color(1, 1, 1) }, glass: { value: new T.Color("#dcebfb") }, night: { value: 0 },
   dir: { value: new T.Vector3(-.45, .75, .6).normalize() },
+  // the workshop: its light without the lamps, where the two lamps hang, and how far each is on
+  dusk: { value: new T.Color(1, 1, 1) }, lampAt: { value: [new T.Vector3(), new T.Vector3()] }, lampOn: { value: new T.Vector2() },
 }
-const fillWith = (tint: { value: T.Color }, dir: { value: T.Vector3 }) => new T.ShaderMaterial({
-  uniforms: { dpr: uniforms.dpr, tint, dir, glass: light.glass, outside: light.outside, night: light.night }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-  vertexShader: `attribute vec3 color; varying vec3 c; varying vec3 n;
-    void main(){ c=color; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `varying vec3 c; varying vec3 n; uniform float dpr; uniform vec3 tint; uniform vec3 dir; uniform vec3 glass; uniform vec3 outside; uniform float night;
+/** Lamplight falls in a cone, in two crisp bands like all the shading here. */
+const lampLight = `uniform vec3 dusk; uniform vec3 lampAt[2]; uniform vec2 lampOn;
+    vec3 lampLight(vec3 w){
+      float g=0.;
+      for(int i=0;i<2;i++){
+        vec3 d=w-lampAt[i]; float e=length(vec2(d.x,d.z*.4))/(.75+max(-d.y,0.)*.62), s=fwidth(e)+1e-4;
+        float p=d.y>.02 ? 0. : .5*(1.-smoothstep(.66-s,.66+s,e))+.5*(1.-smoothstep(1.-s,1.+s,e));
+        if(length(d)<.75) p=1.; // the shade itself
+        g=max(g,p*lampOn[i]);
+      }
+      return mix(dusk,vec3(1.,.94,.8),g);
+    }`
+const fillWith = (tint: { value: T.Color }, dir: { value: T.Vector3 }, lamps = false) => new T.ShaderMaterial({
+  defines: lamps ? { LAMPS: 1 } : {}, uniforms: { dusk: light.dusk, lampAt: light.lampAt, lampOn: light.lampOn, dpr: uniforms.dpr, tint, dir, glass: light.glass, outside: light.outside, night: light.night }, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  vertexShader: `attribute vec3 color; varying vec3 c; varying vec3 n; varying vec3 w;
+    void main(){ c=color; w=(modelMatrix*vec4(position,1.)).xyz; n=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `varying vec3 c; varying vec3 n; uniform float dpr; uniform vec3 tint; uniform vec3 dir; uniform vec3 glass; uniform vec3 outside; uniform float night; varying vec3 w;
+    ${lampLight}
     void main(){
+      #ifdef LAMPS
+      if(c.r<-3.5 && c.r>-5.){ float on=c.g<.5 ? lampOn.x : lampOn.y; gl_FragColor=vec4(mix(vec3(.86,.84,.8)*dusk,vec3(1.,.93,.6),on),1.);
+        #include <colorspace_fragment>
+        return; }
+      vec3 base=c*lampLight(w);
+      #else
       vec3 base=c*tint;
+      #endif
       if(c.r<0.){
         vec3 city=mix(vec3(.33,.44,.74),vec3(.56,.69,.92),c.g)*outside;
         base = c.r<-5. ? vec3(c.r+10.,c.g,c.b)*outside : c.r>-1.5 ? glass : c.r>-2.5 ? city : mix(vec3(.5,.62,.88)*outside,vec3(1.,.72,.3),smoothstep(c.g-.06,c.g+.06,night));
@@ -52,6 +74,7 @@ const front = { value: new T.Vector3(0, .5, 1).normalize() }
 /** Rooms keep their lamps on, the outside follows the sky, and the sun and moon shine by themselves. */
 const fills = {
   inside: fillWith(light.inside, { value: light.dir.value.clone() }),
+  lamps: fillWith(light.inside, { value: light.dir.value.clone() }, true),
   outside: fillWith(light.outside, light.dir),
   glow: fillWith({ value: new T.Color(1, 1, 1) }, front),
 }
@@ -82,7 +105,7 @@ export class Kit {
   private pics: T.Mesh[] = []
   private shadows: T.BufferGeometry[] = []
   /** Any geometry, centred on x, y, z. `flat` leaves out the ink, `thin` only the thick outline.
-   *  Colours that follow the sky: "glass", "city:shade", "out:colour" (anything seen through a window) and "lit:when" (a window whose lamp comes on when the night is that far along, 0 to 1). */
+   *  Colours that follow the sky: "glass", "city:shade", "out:colour" (anything seen through a window) and "bulb:0 or 1" (the workshop lamps) and "lit:when" (a window whose lamp comes on when the night is that far along, 0 to 1). */
   add(geo: T.BufferGeometry, color: string, x: number, y: number, z: number, o: Opt = {}) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone()
     g.deleteAttribute("uv")
@@ -92,7 +115,7 @@ export class Kit {
     g.applyMatrix4(m)
     const n = g.attributes.position.count, pos = g.attributes.position, nor = g.attributes.normal
     const [live, amount] = color.split(":")
-    const c = live === "glass" ? { r: -1, g: 0, b: 0 } : live === "city" ? { r: -2, g: +amount, b: 0 } : live === "lit" ? { r: -3, g: +amount, b: 0 } : live === "out" ? outdoors(paint(amount)) : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
+    const c = live === "glass" ? { r: -1, g: 0, b: 0 } : live === "city" ? { r: -2, g: +amount, b: 0 } : live === "bulb" ? { r: -4, g: +amount, b: 0 } : live === "lit" ? { r: -3, g: +amount, b: 0 } : live === "out" ? outdoors(paint(amount)) : new T.Color(paint(color)), col = new Float32Array(n * 3), out = new Float32Array(n * 3)
     const sides = new Map<string, T.Vector3[]>() // the directions of the faces that meet in each corner
     const key = (i: number) => `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`
     for (let i = 0; i < n; i++) {
@@ -142,7 +165,7 @@ export class Kit {
     return this
   }
   /** A screen or sign drawn with canvas commands. `images` are files from public/house; it is drawn again when they and the font arrive. */
-  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[]; px?: number; clear?: boolean; every?: number } = {}) {
+  screen(w: number, h: number, x: number, y: number, z: number, draw: (c: CanvasRenderingContext2D, w: number, h: number, images: HTMLImageElement[]) => void, o: Opt & { images?: string[]; px?: number; clear?: boolean; every?: number; glow?: boolean } = {}) {
     const el = document.createElement("canvas"); el.width = Math.round(w * (o.px ?? 240)); el.height = Math.round(h * (o.px ?? 240))
     const map = new T.CanvasTexture(el); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8
     const images = (o.images ?? []).map((f) => { const i = new Image(); i.src = `/house/${f}`; return i })
@@ -153,7 +176,7 @@ export class Kit {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: !!o.clear }))
     m.material.color = light.inside.value
     m.position.set(x, y + h / 2, z); m.rotation.set(...(o.r ?? [0, 0, 0]))
-    this.pics.push(m)
+    m.userData.glow = o.glow; this.pics.push(m)
     return this
   }
   /** A round patch of colour on the ground, like a rug. */
@@ -175,6 +198,15 @@ export class Kit {
     g.add(new T.Mesh(f, fills[where]))
     if (this.lines.length) g.add(new LineSegments2(new LineSegmentsGeometry().setPositions(mergeGeometries(this.lines).attributes.position.array as Float32Array), pen))
     if (this.shadows.length) g.add(new T.Mesh(mergeGeometries(this.shadows), shadowInk))
+    if (where === "lamps") for (const m of this.pics) if (!m.userData.glow) { // paper gets the lamplight, screens shine by themselves
+      const mat = m.material as T.MeshBasicMaterial; mat.color = new T.Color(1, 1, 1)
+      mat.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, { dusk: light.dusk, lampAt: light.lampAt, lampOn: light.lampOn })
+        s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 w;\nvoid main() {\n w=(modelMatrix*vec4(position,1.)).xyz;")
+        s.fragmentShader = s.fragmentShader.replace("void main() {", `varying vec3 w;\n${lampLight}\nvoid main() {`).replace("#include <opaque_fragment>", "outgoingLight*=lampLight(w);\n#include <opaque_fragment>")
+      }
+      mat.customProgramCacheKey = () => "lamps"
+    }
     if (this.pics.length) g.add(...this.pics)
     this.shadows = []; this.inked = []; this.fills = []; this.lines = []; this.pics = []
     return g

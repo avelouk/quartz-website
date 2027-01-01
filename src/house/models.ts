@@ -15,7 +15,7 @@ const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, t
   k.screen(w - rim, h - rim, x + mid.x, y + mid.y - (h - rim) / 2, z + mid.z, (c, a, b) => {
     c.clearRect(0, 0, a, b); c.save(); c.beginPath(); c.roundRect(0, 0, a, b, a * .07); c.clip(); draw(c, a, b); c.restore()
     c.fillStyle = "#23263a"; if (cam) { c.beginPath(); if (cam === "pill") c.roundRect(a * .36, b * .025, a * .28, b * .035, b); else c.arc(a / 2, b * .045, a * .035, 0, 7); c.fill() }
-  }, { r: spin, clear: true, px: 420, every })
+  }, { r: spin, clear: true, px: 420, every, glow: true })
 }
 const fill = (c: CanvasRenderingContext2D, q: string, x: number, y: number, w: number, h: number, round = 0) => { c.fillStyle = q; c.beginPath(); c.roundRect(x, y, w, h, round); c.fill() }
 const dot = (c: CanvasRenderingContext2D, q: string, x: number, y: number, r: number) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
@@ -510,7 +510,9 @@ const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number, turn
   // the black disc under the brim hides the cone's own lower outline, which dips toward the middle
   k.add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .84, z).cyl(.02, .3, .18, "#ffd97a", x, y + .635, z, {}, 40).cyl(.325, .312, .036, INK, x, y + .597, z, { flat: true }, 40)
 }
-const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
+/** The workshop lamps: they switch on when it gets dark (lamps.ts). */
+export const LAMPS = [-2.55, 2.2].map((x) => new T.Vector3(x, H - 1.72, -2.6))
+const lamp = (k: Kit, x: number, c: string, n: number) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, `bulb:${n}`, x, H - 1.75, -2.6)
 
 /** One static backdrop per floor, y = 0 is its ground. */
 export const ROOMS: Record<string, (k: Kit) => unknown> = {
@@ -602,10 +604,10 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(6, .18, 2, "#f7e3b5", .15, y - .18, -3.2).box(.18, 1.37, 1.7, "#fff", -2.65, 0, -3.2).box(1.3, 1.37, 1.7, "#fff", 2.35, 0, -3.2)
     for (const e of [.12, .74]) k.box(1.1, .54, .01, INK, 2.35, e, -2.34, { flat: true }).box(1.07, .51, .01, "#d9a066", 2.35, e + .015, -2.33, { flat: true }).box(.2, .07, .01, INK, 2.35, e + .44, -2.32, { flat: true }) // oak drawers
     const mx = 0
-    k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, setup, { px: 440 })
+    k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, setup, { px: 440, glow: true })
     k.box(1.75, .07, 1.05, "#c9cde0", mx, y, -2.8).box(1.75, 1.08, .06, "#c9cde0", mx, y + .06, -3.36, { r: [-.12, 0, 0] })
     k.box(1.5, .015, .42, "#6f7492", mx, y + .07, -2.98, { flat: true }).box(.55, .015, .3, "#b4b9cf", mx, y + .07, -2.5, { flat: true })
-    k.box(1.72, 1.045, .004, "#15172a", mx, y + .078, -3.325, { r: [-.12, 0, 0], flat: true }).screen(1.66, .97, mx, y + .125, -3.315, editor, { r: [-.12, 0, 0], px: 560 }) // thin black edges
+    k.box(1.72, 1.045, .004, "#15172a", mx, y + .078, -3.325, { r: [-.12, 0, 0], flat: true }).screen(1.66, .97, mx, y + .125, -3.315, editor, { r: [-.12, 0, 0], px: 560, glow: true }) // thin black edges
     // one phone on its stand
     k.cyl(.15, .17, .05, "#8a5a3c", 1.35, y, -3.58).cyl(.035, .06, .19, "#8a5a3c", 1.35, y + .03, -3.6)
     device(k, 1.32, y + .2, -3.5, .42, .84, -.72, clock, "", 5, .28) // turned to the chair
@@ -629,7 +631,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(.8, .2, .08, "#d9a066", at(0, -.33)[0], 1.38, at(0, -.33)[1], { r: [0, t, 0] })
     k.shadow(.65, .6, 4.1, -4.9).box(.65, .8, .6, "#d9a066", 4.1, 0, -4.9).cyl(.12, .1, .28, "#58c4bf", 4.2, .8, -4.85); for (const [a, q] of [[-.2, "#f0714d"], [.1, "#ffc13b"]] as [number, string][]) k.cyl(.025, .025, .4, q, 4.2 - a * .3, .95, -4.85, { r: [0, 0, a] })
     for (const [x, y, tilt, draw] of SHEETS) sheet(k, x, y, -5.4, tilt, draw)
-    lamp(k, -2.55, "#ffc13b"); lamp(k, 2.2, "#ffc13b")
+    LAMPS.forEach((p, n) => lamp(k, p.x, "#ffc13b", n))
   },
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
   archive(k) {
