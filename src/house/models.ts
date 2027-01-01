@@ -336,8 +336,8 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   },
   // ---- workshop
   i2next(k) { // stands on the big desk
-    k.box(.95, .12, .7, "#fff", 0, 0, 0)
-    watch(k, 1.42, .12, 480)
+    k.box(.6, .08, .46, "#fff", 0, 0, 0)
+    watch(k, .88, .08, 760)
   },
   familytree(k) { // a family chart on the wall: grandparents, parents, child. Nobody real.
     k.box(2, 1.84, .07, "#fff", 0, 0, 0).screen(1.92, 1.76, 0, .04, .045, (c, w, h) => {
@@ -379,7 +379,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     for (const s of [-1, 1]) k.cyl(.07, .07, .03, "#ffc13b", .45 + s * .27, f + .15, .3).cyl(.05, .065, .15, "#8a5a3c", .45 + s * .27, f, .3)
   },
   manifesto(k) { // taped to the wall; an easter egg that opens the Done Manifesto
-    k.box(1.36, 2.06, .03, "#fff", 0, 0, 0).screen(1.3, 2, 0, .03, .025, donePoster, { px: 420 })
+    k.box(1.36, 2.06, .03, "#fbf6ea", 0, 0, 0).screen(1.3, 2, 0, .03, .025, donePoster, { px: 420 })
     for (const s of [-1, 1]) k.box(.3, .1, .015, "#ffd97a", s * .64, 1.95, .045, { r: [0, 0, s * -.7], flat: true })
   },
   drawing(k) {
@@ -454,7 +454,7 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
 /** Objects with their own place in the room: x, height, depth, and how far they are turned. The others stand in a row. */
 export const PLACES: Record<string, [x: number, y: number, z: number, turn?: number]> = {
   picsartdev: [-SEG * 2, TOP, -2.4], picsart: [-SEG, TOP, -2.4], mythrill: [0, TOP, -2.4], trilogy: [SEG, TOP, -2.4], compass: [SEG * 2, TOP, -2.4],
-  interior: [-5.4, 0, -2.3], i2next: [-2.1, 1.55, -2.9], familytree: [-5.6, 3.1, -5.35], manifesto: [5.9, 3.85, -5.46], drawing: [5.65, 0, -4.15, -.62],
+  interior: [-5.4, 0, -2.3], i2next: [-2.1, 1.55, -2.9], familytree: [-5.6, 3.1, -5.35], manifesto: [4.7, 3.85, -5.38], drawing: [5.65, 0, -4.15, -.62],
   kindle: [-5.25, 1.4, -5.2], isaac: [-2.2, 0, -2.7], networth: [1.3, 1.36, -3.1], garmin: [5.1, 2.65, -5.42], inventory: [4.1, 0, -2.5, -.06], slack: [4.05, .85, -2.5, .1],
   minis: [-2, 0, -2.3], grocery: [.75, 0, -2.3],
 }
@@ -474,6 +474,27 @@ const books = (c: CanvasRenderingContext2D, w: number, h: number) => {
 /** The sheets on the right of the monitor: x and y on the wall, tilt, and what is on them (nothing yet = empty). To make one clickable: take it out of this list, draw it
  *  with `sheet` in MODELS, and give it a place in PLACES and an item in data.ts (`go` for a plain link, or a normal item with a card). */
 const SHEETS: [number, number, number, typeof books?][] = [[2.1, 3.1, -.03, books], [2.82, 3.2, .025], [3.52, 3.06, -.02]]
+/** A moka pot on its wooden trivet. The body is one eight-sided shape, so its outline has no seams. */
+const mokaPot = (k: Kit, x: number, y: number, z: number) => {
+  const steel = "#c9cde0", b = y + .05, turn: [number, number, number] = [0, Math.PI / 8, 0]
+  k.cyl(.33, .33, .05, "#d9a066", x, y, z, {}, 40)
+  const body = new T.LatheGeometry([[0, 0], [.24, 0], [.175, .36], [.24, .76], [.05, .86], [0, .86]].map((p) => new T.Vector2(...p as [number, number])), 8).toNonIndexed(); body.computeVertexNormals()
+  k.card([[0, .2], [.02, 0], [.26, .2]], .09, steel, x - .15, b + .55, z + .045, { r: [0, Math.PI, 0] }) // the spout
+  k.card([[0, 0], [.3, 0], [.25, -.42], [.16, -.42], [.18, -.1], [0, -.1]], .08, "#2b2646", x + .14, b + .73, z - .04) // the handle
+  k.add(body, steel, x, b, z, { r: turn }).cyl(.196, .196, .05, "#8b8fa8", x, b + .335, z, { r: turn, flat: true }, 8).ball(.05, "#2b2646", x, b + .89, z)
+}
+/** Sherma from Hollow Knight: Silksong, after the figurine on my desk: straw hat, white face, wine-red cape, a staff and a flask, on a barrel. */
+const sherma = (k: Kit, x: number, y: number, z: number) => {
+  const gray = "#8b8fa8", gold = "#e8a31c", wine = "#8a3f5a"
+  k.cyl(.31, .31, .05, "#d9a066", x, y, z, {}, 40).cyl(.235, .235, .13, "#8a5a3c", x, y + .05, z, {}, 36).cyl(.241, .241, .03, "#d9a066", x, y + .1, z, { flat: true }, 36)
+  k.cyl(.1, .22, .26, wine, x, y + .2, z - .05, { s: [1, 1, .6] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .03, {}, 32)
+  for (const e of [.235, .31]) k.cyl(.124 - (e - .18) * .1, .124 - (e - .18) * .1, .01, INK, x, y + e, z + .032, { flat: true }, 32)
+  k.cyl(.014, .014, .3, "#6f7492", x + .24, y + .18, z + .12, { flat: true }).add(new T.TorusGeometry(.03, .012, 12, 24), "#6f7492", x + .24, y + .515, z + .12, { flat: true }).ball(.035, INK, x + .235, y + .33, z + .13, { flat: true }) // the staff
+  k.ball(.045, gold, x - .075, y + .27, z + .17, { flat: true }).ball(.028, gold, x - .075, y + .335, z + .17, { flat: true }).ball(.032, INK, x - .12, y + .31, z + .15, { flat: true }) // the flask
+  k.ball(.19, gray, x, y + .57, z).ball(.16, "#fff", x, y + .56, z + .075, { s: [1, .95, .8], flat: true })
+  for (const a of [-.065, .065]) k.ball(.036, INK, x + a, y + .565, z + .185, { s: [.75, 1.3, .5], flat: true })
+  k.cyl(.02, .31, .17, "#ffd97a", x, y + .64, z, {}, 40).cyl(.313, .313, .016, gold, x, y + .635, z, { flat: true }, 40).add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .845, z)
+}
 const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
 
 /** One static backdrop per floor, y = 0 is its ground. */
@@ -563,23 +584,19 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.shadow(1.9, 1.5, -5.4, -2.3).shadow(5.8, 1.9, .15, -3.2, { reach: .5 })
     // the desk: a laptop, and the big screen above it
     const y = 1.55
-    k.box(6, .18, 2, "#f7e3b5", .15, y - .18, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", 2.95, 0, -3.2).box(.18, 1.37, 1.7, "#8a5a3c", -2.65, 0, -3.2).box(1.3, 1.2, 1.5, "#fff", 2.15, .1, -3.2).box(1.1, .5, .05, "#fff", 2.15, .72, -2.43).box(1.1, .5, .05, "#fff", 2.15, .16, -2.43).box(.3, .06, .06, INK, 2.15, .98, -2.38, { flat: true }).box(.3, .06, .06, INK, 2.15, .42, -2.38, { flat: true })
+    k.box(6, .18, 2, "#f7e3b5", .15, y - .18, -3.2).box(.18, 1.37, 1.7, "#fff", -2.65, 0, -3.2).box(1.3, 1.37, 1.7, "#fff", 2.35, 0, -3.2)
+    for (const e of [.12, .74]) k.box(1.1, .54, .01, INK, 2.35, e, -2.34, { flat: true }).box(1.07, .51, .01, "#d9a066", 2.35, e + .015, -2.33, { flat: true }).box(.2, .07, .01, INK, 2.35, e + .44, -2.32, { flat: true }) // oak drawers
     const mx = 0
     k.box(1, .06, .6, "#2b2646", mx, y, -3.75).box(.16, 1.6, .1, "#2b2646", mx, y, -3.95).box(3.06, 1.86, .12, "#2b2646", mx, y + 1.2, -3.8).screen(2.9, 1.7, mx, y + 1.28, -3.73, setup, { px: 440 })
     k.box(1.75, .07, 1.05, "#c9cde0", mx, y, -2.8).box(1.75, 1.08, .06, "#c9cde0", mx, y + .06, -3.36, { r: [-.12, 0, 0] })
     k.box(1.5, .015, .42, "#6f7492", mx, y + .07, -2.98, { flat: true }).box(.55, .015, .3, "#b4b9cf", mx, y + .07, -2.5, { flat: true })
     k.screen(1.6, .92, mx, y + .15, -3.315, beforeAfter, { r: [-.12, 0, 0], px: 440 })
     // one phone on its stand
-    k.cyl(.27, .3, .06, "#c9cde0", 1.42, y, -2.8).box(.1, .42, .06, "#8b8fa8", 1.42, y + .05, -2.9).box(.42, .05, .16, "#c9cde0", 1.42, y + .2, -2.76)
+    k.cyl(.24, .27, .07, "#8a5a3c", 1.42, y, -2.8).cyl(.05, .09, .3, "#8a5a3c", 1.42, y + .06, -2.88)
     device(k, 1.42, y + .25, -2.8, .6, 1.16, -.12, trip, "pill")
-    k.cyl(.17, .13, .26, "#fff", -1.22, y, -3.3).ball(.24, "#3f9a5c", -1.22, y + .42, -3.3)
-    k.cyl(.14, .12, .28, "#f0714d", 2.2, y, -2.6).add(new T.TorusGeometry(.09, .025, 5, 12), "#f0714d", 2.03, y + .14, -2.6)
-    { // a moka pot next to the cup, in the corner: eight sides, narrow at the waist
-      const x = 2.66, z = -2.95, m = "#c9cde0", turn = { r: [0, Math.PI / 8, 0] as [number, number, number] }
-      k.cyl(.19, .25, .34, m, x, y, z, turn, 8).cyl(.2, .2, .06, "#8b8fa8", x, y + .34, z, turn, 8).cyl(.25, .18, .36, m, x, y + .4, z, turn, 8).cyl(.05, .25, .1, m, x, y + .76, z, turn, 8).ball(.055, INK, x, y + .9, z)
-      k.card([[0, 0], [.13, .17], [0, .17]], .1, m, x - .21, y + .58, z + .05, { r: [0, Math.PI, 0] }) // the spout
-      k.card([[0, 0], [.2, .03], [.17, -.38], [.1, -.38], [.11, -.07], [0, -.08]], .08, "#2b2646", x + .21, y + .72, z - .04) // the handle
-    }
+    sherma(k, -1.24, y, -2.95)
+    k.add(new T.TorusGeometry(.085, .026, 14, 28), "#f0714d", 2.03, y + .15, -2.55).cyl(.15, .135, .3, "#f0714d", 2.17, y, -2.55, {}, 40).cyl(.125, .125, .004, "#5a3d33", 2.17, y + .3, -2.55, { flat: true }, 40)
+    mokaPot(k, 2.72, y, -2.85)
     { // my chair, turned to the side: I just got up
       const x = -.3, z = -1.15, t = 1.05, at = (a: number, b: number): [number, number] => [x + a * Math.cos(t) + b * Math.sin(t), z - a * Math.sin(t) + b * Math.cos(t)], q = "#58c4bf"
       const on = (w: number, h: number, d: number, c: string, a: number, up: number, b: number, o = {}) => k.box(w, h, d, c, at(a, b)[0], up, at(a, b)[1], { r: [0, t, 0], ...o })
@@ -589,18 +606,14 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
       on(.86, .15, .82, q, 0, .77, 0); on(.2, .3, .05, INK, 0, .8, -.45); on(.78, .66, .12, q, 0, 1.03, -.44)
       for (const s of [-1, 1]) { on(.05, .28, .07, INK, s * .46, .84, -.05); on(.1, .05, .46, INK, s * .46, 1.12, .02) }
     }
-    // the drawing corner: sketches on both walls, and a chair turned to the easel
+    // the drawing corner: a chair turned to the easel
     k.shadow(1.7, 1.2, 5.7, -4.1, { turn: -.62 })
-    for (const [z, h, q] of [[-4.6, 3.6, 0], [-3.7, 3.25, 1], [-2.7, 3.7, 2]]) {
-      k.box(.04, 1, .78, "#fff", 6.96, h, z).box(.03, .12, .12, "#f0714d", 6.93, h + .92, z)
-      if (q === 0) k.ball(.2, "#8b8fa8", 6.93, h + .5, z, { s: [.05, 1, 1], flat: true }); if (q === 1) k.box(.02, .4, .4, "#8d7fd6", 6.93, h + .28, z, { flat: true, r: [.4, 0, 0] }); if (q === 2) for (const e of [.25, .4, .55]) k.box(.02, .05, .5, INK, 6.93, h + e, z, { flat: true })
-    }
     const cx = 4.75, cz = -2.35, t = -.62 + Math.PI, at = (a: number, b: number): [number, number] => [cx + a * Math.cos(t) + b * Math.sin(t), cz - a * Math.sin(t) + b * Math.cos(t)]
     k.shadow(.8, .8, cx, cz, { turn: t + Math.PI }).box(.8, .12, .75, "#d9a066", cx, .85, cz, { r: [0, t, 0] })
     for (const a of [-.32, .32]) { for (const b of [-.3, .3]) k.box(.09, .85, .09, "#8a5a3c", at(a, b)[0], 0, at(a, b)[1], { r: [0, t, 0] }); k.box(.09, .58, .09, "#8a5a3c", at(a, -.33)[0], .95, at(a, -.33)[1], { r: [0, t, 0] }) }
     k.box(.8, .2, .08, "#d9a066", at(0, -.33)[0], 1.38, at(0, -.33)[1], { r: [0, t, 0] })
     k.shadow(.65, .6, 4.1, -4.9).box(.65, .8, .6, "#d9a066", 4.1, 0, -4.9).cyl(.12, .1, .28, "#58c4bf", 4.2, .8, -4.85); for (const [a, q] of [[-.2, "#f0714d"], [.1, "#ffc13b"]] as [number, string][]) k.cyl(.025, .025, .4, q, 4.2 - a * .3, .95, -4.85, { r: [0, 0, a] })
-    for (const [x, y, tilt, draw] of SHEETS) sheet(k, x, y, -5.46, tilt, draw)
+    for (const [x, y, tilt, draw] of SHEETS) sheet(k, x, y, -5.4, tilt, draw)
     lamp(k, -2.55, "#ffc13b"); lamp(k, 2.2, "#ffc13b")
   },
   // every project where it is used: living room, games, desk, sport. New ones join their corner, and the shelf has space.
