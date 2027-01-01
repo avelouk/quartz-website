@@ -12,7 +12,6 @@ export interface Item {
   role?: string; points?: string[]; link?: [string, string]
   title?: string // the card's heading, when the name on the label is a shorter one
   small?: boolean // a tiny project: a box in the archive with its name written on it, so no label
-  quiet?: boolean // no label yet, but a click still opens the card
   go?: boolean // an easter egg, not a project: no label, and a click goes straight to the link
 }
 const RESUME: [string, string] = ["See resume", "/assets/Karen_Galstyan_resume.pdf"]
@@ -30,8 +29,9 @@ export const ITEMS: Item[] = [
   { id: "picsartdev", name: "Picsart, Android", title: "Android Developer at Picsart", floor: "office", role: "May 2016 – July 2019", blurb: "Native Android engineer on Picsart's video editor and standalone apps (Fonty, Animator), used by millions.", link: RESUME },
 
   { id: "i2next", name: "I2 Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
-  { id: "familytree", name: "Family tree", floor: "workshop", blurb: "Our family's history and old photos in one place. More soon." },
-  { id: "interior", name: "Interior design", floor: "workshop", quiet: true, blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
+  { id: "familytree", name: "Family tree", floor: "workshop", blurb: "What is the best way to collect a family's history, and to store it so it never gets lost? For now I've landed on Gramps Web, an open-source family tree app. Next, a friend and I will fork it and fix the interface. We want relatives to enjoy it enough to keep it up to date, and never lose access to it. More soon.",
+    link: ["See Gramps Web", "https://www.grampsweb.org/"] },
+  { id: "interior", name: "Interior design", floor: "workshop", blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
   { id: "manifesto", name: "Done manifesto", floor: "workshop", go: true, blurb: "The Cult of Done, by Bre Pettis and Kio Stark.", link: ["Read it", "https://designmanifestos.org/bre-pettis-and-kio-stark-2009-the-cult-of-done-manifesto/"] },
   { id: "drawing", pic: "drawing", name: "Learning to draw", note: "Drawing/Drawing-day-1", blurb: "50 hours of drawing, starting from near zero. Pen only, no eraser." },
 
