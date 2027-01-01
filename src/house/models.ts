@@ -520,9 +520,9 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     // living room: the Kindle stands on the sideboard, and its robot vacuum is out
     k.box(2.6, .95, .85, "#8a5a3c", -5.3, .15, -4.8).box(1.2, .75, .05, "#d9a066", -5.93, .25, -4.35).box(1.2, .75, .05, "#d9a066", -4.67, .25, -4.35)
     k.cyl(.17, .13, .28, "#fff", -6.38, 1.1, -4.6).ball(.27, "#3f9a5c", -6.38, 1.55, -4.6)
-    k.box(.12, .5, .7, "#c9cde0", -6.75, 0, -3.2).box(.55, .03, .6, "#8b8fa8", -6.45, 0, -3.2) // the vacuum's dock (see vacuum.ts)
+    k.box(.12, .5, .7, "#c9cde0", -6.75, 0, -3.2).box(.5, .07, .36, "#8b8fa8", -6.45, 0, -3.25) // the vacuum's dock (see vacuum.ts)
     // games: the puzzle box on its rug, and three hearts left
-    k.blob(1.95, 1.1, "#ff9ec4", -2.2, -2.55).blob(1.7, .92, "#fbd3df", -2.2, -2.55).shadow(1.75, 1.35, -2.2, -2.7)
+    k.blob(1.95, 1.1, "#ff9ec4", -2.2, -2.55).add(new T.CircleGeometry(1, 32), "#fbd3df", -2.2, -.021, -2.55, { r: [-Math.PI / 2, 0, 0], s: [1.7, .92, 1], flat: true }).shadow(1.75, 1.35, -2.2, -2.7)
     k.screen(2.1, .56, -2.2, 3.25, -5.46, (c, w, h) => { c.clearRect(0, 0, w, h); for (const i of [0, 1, 2]) sprite(c, h / 9, 1.5 + i * 11.5, .5, [" ##   ## ", "#rr# #rr#", "#rorrrrr#", "#rrrrrrd#", " #rrrrd# ", "  #rrd#  ", "   #d#   ", "    #    "], { "#": INK, r: "#d97264", o: "#fff", d: "#b9554c" }) }, { clear: true, px: 200 })
     // the money desk, with the safe under it
     k.box(3.5, .16, 1.5, "#f7e3b5", 1.35, 1.2, -3.1); for (const x of [-.25, 2.95]) for (const z of [-3.7, -2.5]) k.box(.16, 1.2, .16, "#8a5a3c", x, 0, z)

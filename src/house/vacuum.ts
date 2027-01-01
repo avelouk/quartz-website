@@ -6,19 +6,21 @@ import { paint } from "./colors"
 
 /** x, z, and whether it backs up instead of turning around (after bumping into something). */
 type Stop = [x: number, z: number, back?: boolean]
-const DOCK: Stop = [-5.7, -3.2]
+const DOCK: Stop = [-6.1, -3.2], FRONT: Stop = [-4.9, -3.2] // on top of its dock, nose to the wall; and the spot in front of it
 const ROUTE: Stop[] = [
+  [FRONT[0], FRONT[1], true],
   [-3.75, -3.2], [-3.75, -2.2], [-6.2, -2.2], [-6.2, -.75], [6.3, -.75], [6, -.75, true], [6, -1.75], [6, -1.5, true],
   [5.6, -1.15], [-3.75, -1.15], [-3.75, -3.2], DOCK,
 ]
-const SPEED = 1.5, TURN = 3.2, REST = 7, REACH = .46, OUT = Math.PI / 2 // OUT: the way it faces in its dock
+const SPEED = 1.5, TURN = 3.2, REST = 7, REACH = .46, IN = -Math.PI / 2 // IN: the way it faces on its dock
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
 export class Vacuum {
   readonly group = new T.Group()
   private body: T.Group
   private crumbs: { x: number; z: number; r: number; turn: number; size: number; gone: boolean }[] = []
   private dust: T.InstancedMesh; private rim: T.InstancedMesh
-  private x = DOCK[0]; private z = DOCK[1]; private a = OUT
+  private x = DOCK[0]; private z = DOCK[1]; private a = IN
   private way: Stop[] = [] // where it still has to go; empty when docked
   private rest = REST - 1.5 // how long it has been in its dock
   private stay = false // sent home with the button: it waits there for the other one
@@ -46,27 +48,31 @@ export class Vacuum {
   get busy() { return this.way.length > 0 || this.rest < REST }
   /** Out to clean. If it is out already, it hurries up. */
   start() {
+    const homing = this.stay || this.way.length < 3
     this.stay = false
-    if (!this.way.length) this.way = [...ROUTE]
-    else if (this.way.length < 4) this.way = this.x < -3.7 ? ROUTE.slice(3) : ROUTE.slice(4) // on its way home: turn around
+    if (!this.way.length || this.docking) this.way = [...ROUTE]
+    else if (homing) this.way = this.x < -3.7 ? ROUTE.slice(4) : ROUTE.slice(5) // on its way home: turn around
     else this.turbo = 2.5
   }
   /** Home from anywhere, without driving through the furniture. */
   dock() {
     this.stay = true
     if (!this.way.length) return
-    this.way = [DOCK]
+    if (this.docking) { this.way = [DOCK]; return }
+    this.way = [FRONT, DOCK]
     if (this.x > -3.7) this.way.unshift([-3.75, -1.1])
     if (this.z < -1.2 && this.x > 5) this.way.unshift([5.7, -1.1])
   }
+  /** Lined up with its dock: it only goes straight in or straight out from here. */
+  private get docking() { return this.x < FRONT[0] + .01 && Math.abs(this.z - DOCK[1]) < .01 && Math.abs(this.a - IN) < .02 }
   /** For people who asked for less motion: the result, without the ride. */
   skip(clean: boolean) { for (const c of this.crumbs) { c.gone = clean; c.size = clean ? 0 : 1 } this.show() }
   private drive(dt: number) {
     const [x, z, back] = this.way[0], dx = x - this.x, dz = z - this.z, far = Math.hypot(dx, dz)
     const to = back || far < .01 ? this.a : Math.atan2(dx, dz), off = Math.atan2(Math.sin(to - this.a), Math.cos(to - this.a))
-    if (Math.abs(off) > .01) this.a += Math.sign(off) * Math.min(Math.abs(off), TURN * dt)
+    if (Math.abs(off) > .01) this.a = wrap(this.a + Math.sign(off) * Math.min(Math.abs(off), TURN * dt))
     else if (far > SPEED * dt) { this.x += dx / far * SPEED * dt; this.z += dz / far * SPEED * dt }
-    else { this.x = x; this.z = z; this.way.shift(); if (!this.way.length) this.rest = 0 }
+    else { this.x = x; this.z = z; this.way.shift(); if (!this.way.length) { this.rest = 0; this.a = IN } }
     for (const c of this.crumbs) if (!c.gone && Math.hypot(c.x - this.x, c.z - this.z) < REACH) { c.gone = true; c.size = 0 }
   }
   /** dt: seconds since the last drawing with the room in view. */
@@ -76,7 +82,6 @@ export class Vacuum {
     for (let left = dt; left > 0; left -= .05) { // small steps, so it never jumps over a crumb
       const s = Math.min(left, .05)
       if (this.way.length) { this.drive(s); continue }
-      const off = Math.atan2(Math.sin(OUT - this.a), Math.cos(OUT - this.a)); this.a += Math.sign(off) * Math.min(Math.abs(off), TURN * s)
       this.rest += s
       this.crumbs.forEach((c, i) => { // while it charges, life goes on
         if (c.gone && this.rest > 2 + (i / this.crumbs.length) * (REST - 3)) c.gone = false
@@ -88,7 +93,8 @@ export class Vacuum {
   }
   private show() {
     const o = new T.Object3D()
-    this.body.position.set(this.x, 0, this.z); this.body.rotation.y = this.a
+    const up = Math.abs(this.z - DOCK[1]) < .2 ? Math.min(1, Math.max(0, (-5.6 - this.x) / .35)) : 0 // it climbs onto the dock, nose first
+    this.body.position.set(this.x, up * .07, this.z); this.body.rotation.set(-Math.sin(up * Math.PI) * .12, this.a, 0, "YXZ")
     this.crumbs.forEach((c, i) => {
       o.scale.setScalar(c.r * c.size); o.rotation.y = c.turn
       o.position.set(c.x, .005, c.z); o.updateMatrix(); this.rim.setMatrixAt(i, o.matrix)
