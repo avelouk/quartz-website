@@ -7,13 +7,15 @@ import { INK, Kit } from "./ink"
 const D = 0 // the objects of the workplace stand on the long desk
 /** A phone or tablet with rounded corners and something drawn on its screen. `cam` is where the camera sits, as on iPhone ("pill") or Android ("dot"). */
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void
-const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "", every = 0) => {
+const device = (k: Kit, x: number, y: number, z: number, w: number, h: number, turn: number, draw: Draw, cam: "pill" | "dot" | "" = "", every = 0, lean = 0) => {
+  // turned to the side first, then leaned back around its own bottom edge
+  const q = new T.Quaternion().setFromEuler(new T.Euler(-lean, turn, 0, "YXZ")), e = new T.Euler().setFromQuaternion(q), spin: [number, number, number] = [e.x, e.y, e.z], mid = new T.Vector3(0, h / 2, .08).applyQuaternion(q)
   const R = .08, body: [number, number][] = [[1, 0, 0], [1, 1, 90], [0, 1, 180], [0, 0, 270]].flatMap(([a, b, from]) => [-90, -60, -30, 0].map((e): [number, number] => { const q = (from + e) * Math.PI / 180; return [(a ? w / 2 - R : R - w / 2) + Math.cos(q) * R, (b ? h - R : R) + Math.sin(q) * R] }))
-  k.card(body, .07, "#2b2646", x, y, z, { r: [0, turn, 0] })
-  k.screen(w - .07, h - .07, x + Math.sin(turn) * .08, y + .035, z + Math.cos(turn) * .08, (c, a, b) => {
+  k.card(body, .07, "#2b2646", x, y, z, { r: spin })
+  k.screen(w - .07, h - .07, x + mid.x, y + mid.y - (h - .07) / 2, z + mid.z, (c, a, b) => {
     c.clearRect(0, 0, a, b); c.save(); c.beginPath(); c.roundRect(0, 0, a, b, a * .07); c.clip(); draw(c, a, b); c.restore()
     c.fillStyle = "#23263a"; if (cam) { c.beginPath(); if (cam === "pill") c.roundRect(a * .36, b * .025, a * .28, b * .035, b); else c.arc(a / 2, b * .045, a * .035, 0, 7); c.fill() }
-  }, { r: [0, turn, 0], clear: true, px: 420, every })
+  }, { r: spin, clear: true, px: 420, every })
 }
 const fill = (c: CanvasRenderingContext2D, q: string, x: number, y: number, w: number, h: number, round = 0) => { c.fillStyle = q; c.beginPath(); c.roundRect(x, y, w, h, round); c.fill() }
 const dot = (c: CanvasRenderingContext2D, q: string, x: number, y: number, r: number) => { c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
@@ -481,13 +483,17 @@ const mokaPot = (k: Kit, x: number, y: number, z: number) => {
   k.add(body, steel, x, b, z, { r: turn }).cyl(.196, .196, .05, "#8b8fa8", x, b + .335, z, { r: turn, flat: true }, 8).ball(.05, "#2b2646", x, b + .89, z)
 }
 /** Sherma from Hollow Knight: Silksong, after the figurine on my desk: straw hat, white face, wine-red cape, a staff and a flask, on a barrel. */
-const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number) => {
+const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number, turn: number) => {
   // drawn around zero in its own measures, then put in place at the size asked for
-  const x = 0, y = 0, z = 0, put = (g: T.BufferGeometry, q: string, a: number, b: number, c: number, o: Parameters<Kit["add"]>[5] = {}) => { const s = o.s ?? 1; kit.add(g, q, x0 + a * size, y0 + b * size, z0 + c * size, { ...o, s: (typeof s === "number" ? [s, s, s] : s).map((e) => e * size) as [number, number, number] }); return k }
+  type O = Parameters<Kit["add"]>[5]
+  const x = 0, y = 0, z = 0, put = (g: T.BufferGeometry, q: string, a: number, b: number, c: number, o: O = {}) => {
+    const s = o.s ?? 1, m = new T.Matrix4().compose(new T.Vector3(a, b, c), new T.Quaternion().setFromEuler(new T.Euler(...(o.r ?? [0, 0, 0]))), new T.Vector3(...(typeof s === "number" ? [s, s, s] : s) as [number, number, number]))
+    kit.add(g.applyMatrix4(m).rotateY(turn).scale(size, size, size), q, x0, y0, z0, { flat: o.flat, thin: o.thin }); return k
+  }
   const k = {
     add: put,
-    cyl: (a: number, b: number, h: number, q: string, x: number, y: number, z: number, o?: Parameters<Kit["add"]>[5], seg = 24) => put(new T.CylinderGeometry(a, b, h, seg), q, x, y + h / 2, z, o),
-    ball: (r: number, q: string, x: number, y: number, z: number, o?: Parameters<Kit["add"]>[5]) => put(new T.SphereGeometry(r, 20, 14), q, x, y, z, o),
+    cyl: (a: number, b: number, h: number, q: string, x: number, y: number, z: number, o?: O, seg = 24) => put(new T.CylinderGeometry(a, b, h, seg), q, x, y + h / 2, z, o),
+    ball: (r: number, q: string, x: number, y: number, z: number, o?: O) => put(new T.SphereGeometry(r, 20, 14), q, x, y, z, o),
   }
   const gray = "#8b8fa8", gold = "#e8a31c", wine = "#8a3f5a"
   k.cyl(.31, .31, .05, "#d9a066", x, y, z, {}, 40).cyl(.235, .235, .13, "#8a5a3c", x, y + .05, z, {}, 36).cyl(.241, .241, .03, "#d9a066", x, y + .1, z, { flat: true }, 36)
@@ -597,8 +603,8 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     k.box(1.72, 1.045, .004, "#15172a", mx, y + .078, -3.325, { r: [-.12, 0, 0], flat: true }).screen(1.66, .97, mx, y + .125, -3.315, editor, { r: [-.12, 0, 0], px: 560 }) // thin black edges
     // one phone on its stand
     k.cyl(.15, .17, .05, "#8a5a3c", 1.32, y, -3.5).cyl(.035, .06, .24, "#8a5a3c", 1.34, y + .04, -3.56)
-    device(k, 1.32, y + .2, -3.5, .42, .84, -.72, clock, "", 5) // turned to the chair
-    sherma(k, -1.24, y, -3.8, .68)
+    device(k, 1.32, y + .2, -3.5, .42, .84, -.72, clock, "", 5, .28) // turned to the chair
+    sherma(k, -1, y, -3.8, .68, .55) // half behind the laptop
     k.add(new T.TorusGeometry(.085, .026, 14, 28), "#f0714d", 2.03, y + .15, -2.55).cyl(.15, .135, .3, "#f0714d", 2.17, y, -2.55, {}, 40).cyl(.125, .125, .004, "#5a3d33", 2.17, y + .3, -2.55, { flat: true }, 40)
     mokaPot(k, 2.72, y, -2.85)
     { // my chair, turned to the side: I just got up
