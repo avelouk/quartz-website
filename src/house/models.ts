@@ -224,7 +224,8 @@ const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, 
 }
 type Pt = [number, number]
 const arc = (r: number, from: number, to: number, n = 14): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const a = from + (i / n) * (to - from); return [Math.cos(a) * r, Math.sin(a) * r] })
-const arch: [number, number][] = [[-.8, 0], [.8, 0], [.8, 1.5], [.7, 1.85], [.42, 2.12], [0, 2.22], [-.42, 2.12], [-.7, 1.85], [-.8, 1.5]]
+/** A gravestone: straight sides and a round top. */
+const arch: [number, number][] = [[-.8, 0], [.8, 0], ...Array.from({ length: 29 }, (_, i): [number, number] => { const a = (i / 28) * Math.PI; return [Math.cos(a) * .8, 1.35 + Math.sin(a) * .7] })]
 
 export const MODELS: Record<string, (k: Kit) => unknown> = {
   i2maps(k) {
@@ -399,15 +400,14 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   slack(k) { parcel(k, "#f7d79a", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
   inventory(k) { parcel(k, "#58c4bf", "Inventory sheet") },
   grocery(k) { // the shopping bag, resting
-    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, 0, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
-    k.screen(.9, .4, 0, 1.55, .155, words("#c3c9c4", "#5b6b66", 62, ["R.I.P."]))
+    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, .25, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
     k.card([[-.42, 0], [.42, 0], [.48, .85], [-.48, .85]], .45, "#d9a066", 0, .22, .3)
     k.cyl(.07, .09, .7, "#f7d79a", -.25, .85, .5, { r: [0, 0, .2] }).ball(.18, "#e2483d", .06, 1.12, .55).ball(.16, "#8fc457", .3, 1.1, .5)
     for (const x of [-.17, .17]) for (const r of [-.785, .785]) k.box(.17, .035, .02, INK, x, .72, .77, { r: [0, 0, r], flat: true })
     k.box(.16, .03, .02, INK, 0, .5, .77, { flat: true })
   },
   minis(k) {
-    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, 0, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
+    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, .25, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
     // the paper figure, still standing guard
     k.box(.8, .08, .4, "#fff", 0, .22, .55)
     k.card([[-.28, 0], [.28, 0], [.34, .55], [.55, .95], [.34, .9], [.2, 1], [.2, 1.3], [-.2, 1.3], [-.2, 1], [-.36, .85], [-.34, .5]], .04, "#fff", 0, .3, .55)
@@ -417,8 +417,31 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
 
 /** Turns what was just drawn into a part that moves around a point. */
 const part = (k: Kit, x: number, y: number, z: number) => { const g = new T.Group(), inner = k.build(); inner.position.set(-x, -y, -z); g.position.set(x, y, z); g.add(inner); return g }
-/** Small movements in the workplace: the moving parts, and how they move at t seconds. Keep them tiny. */
-export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void }> = {
+/** Where the open grave is, on the floor of the graveyard. */
+const GRAVE = [3.4, -1.9] as const
+/** Small movements, by item or by room: the moving parts, and how they move at t seconds. `busy` asks for every frame. Keep them tiny. */
+export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void; busy?: () => boolean }> = {
+  graveyard(k) { // now and then a ghost rises from the open grave, looks around and goes back
+    const [x, z] = GRAVE, white = "#f6f7ff", r = .4
+    const side = [[0, .16], [r * .9, .1], [r, .3], [r, .85], ...Array.from({ length: 12 }, (_, i) => { const a = ((i + 1) / 12) * Math.PI / 2; return [Math.cos(a) * r, .85 + Math.sin(a) * r] })].map(([a, b]) => new T.Vector2(a, b))
+    const body = new T.LatheGeometry(side, 48), pos = body.attributes.position
+    for (let i = 0; i < pos.count; i++) if (Math.abs(pos.getY(i) - .1) < .001) pos.setY(i, .1 + Math.sin(Math.atan2(pos.getZ(i), pos.getX(i)) * 7) * .07) // the wavy hem
+    body.computeVertexNormals()
+    k.add(body, white, x, 0, z)
+    for (const s of [-1, 1]) k.ball(.05, INK, x + s * .13, .9, z + r * .93, { s: [.85, 1.35, .5], flat: true }).ball(.1, white, x + s * .42, .58, z + .12, { s: [1, .8, .8] })
+    k.ball(.035, INK, x, .74, z + r * .985, { s: [1, 1.2, .5], flat: true })
+    const ghost = part(k, x, 0, z), ease = (a: number) => T.MathUtils.smootherstep(a, 0, 1), EVERY = 22
+    let start = 0, last = -9
+    return { parts: [ghost], busy: () => ghost.visible, move(t) {
+      if (t - last > 1) start = t // you just came in: the first visit is a few seconds away
+      last = t
+      const c = (t - start) % EVERY - 3, up = ease(c / 2.2) * (1 - ease((c - 7.6) / 1.6))
+      ghost.visible = up > .002
+      const look = ease((c - 2.4) / .8) * -1 + ease((c - 4.1) / 1.1) * 2 - ease((c - 6.3) / .8) // left, right, and back to you
+      ghost.position.y = -1.5 + up * 1.78 + Math.sin(t * 1.7) * .03 * up
+      ghost.rotation.y = look * .6 - .17; ghost.rotation.z = -look * .05
+    } }
+  },
   trilogy(k) { // Lincoln tells his story, with pauses
     const px = -.56, y = D + .46, z = .2, hair = "#5f4030", black = "#2b2646", flat: [number, number, number] = [1, 1, .55]
     // hair and a beard along the jaw, no mustache; the face sits in front of them
@@ -658,13 +681,33 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
   },
   graveyard(k) {
     k.box(W, H, .3, "grave", 0, 0, -DEPTH - .15).box(W, .05, DEPTH, "graveF", 0, -.1, -DEPTH / 2, { flat: true })
-    k.ball(.75, "#f4f0c8", 4.6, 4.7, -5.2, { s: [1, 1, .2] })
-    const tomb = (x: number, z: number, s: number, r: number) => k.card(arch, .3, "#93a59c", x, -.1, z, { s, r: [0, 0, r] })
-    tomb(-5.4, -3.8, .75, .08); tomb(-3.3, -4.4, .6, -.06); tomb(3.2, -4.3, .65, .1)
-    k.box(.35, 2.9, .3, "#4a3a4d", 5.6, 0, -3.6, { r: [0, 0, .1] }).box(.2, 1.5, .2, "#4a3a4d", 6, 2.2, -3.6, { r: [0, 0, -.7] }).box(.2, 1.4, .2, "#4a3a4d", 5, 2.3, -3.6, { r: [0, 0, .8] })
-    for (let x = -6.7; x < 7; x += .62) k.box(.1, 1.15, .1, "#24443d", x, 0, -5)
-    k.box(W, .1, .1, "#24443d", 0, .85, -5)
-    // a hole, dug in advance
-    k.box(2, .3, .25, "#7b5a49", 3.3, 0, -2.5).box(2, .02, 1.1, INK, 3.3, .01, -1.8, { flat: true }).ball(.7, "#7b5a49", 5, .05, -1.7, { s: [1.1, .8, .8] }).box(.09, 1.7, .09, "#d9a066", 5, .4, -1.6, { r: [0, 0, -.2] })
+    // hills far behind, and the moon
+    k.card([[-7, 0], ...Array.from({ length: 57 }, (_, i): [number, number] => [-7 + i / 4, 1.75 + Math.sin(i * .17 + .6) * .4 + Math.sin(i * .06) * .25]), [7, 0]].reverse() as [number, number][], .02, "#4b695e", 0, 0, -5.49, { flat: true })
+    const mx = 3.9, my = 4.5, face: [number, number, number] = [Math.PI / 2, 0, 0]
+    k.add(new T.CylinderGeometry(.72, .72, .06, 56), "#f4f0c8", mx, my, -5.36, { r: face })
+    for (const [a, e, r] of [[-.25, .22, .17], [.28, -.08, .12], [-.12, -.34, .1], [.2, .38, .07]]) k.add(new T.CylinderGeometry(r, r, .01, 28), "#e0daa6", mx + a, my + e, -5.32, { r: face, flat: true })
+    // an iron fence
+    for (let x = -6.6; x < 6.7; x += .6) k.box(.07, 1.15, .07, "#24443d", x, 0, -5).cyl(0, .085, .18, "#24443d", x, 1.17, -5, {}, 12)
+    for (const y of [.25, .9]) k.box(13.5, .07, .05, "#24443d", 0, y, -5)
+    // old stones nobody remembers
+    const tomb = (x: number, z: number, s: number, tilt: number) => k.shadow(1.9 * s, .6, x, z + .1).card(arch, .3, "#93a59c", x, .1, z, { s, r: [0, 0, tilt] }).box(1.95 * s, .16, .6, "#7f9188", x, 0, z + .12)
+    tomb(-5.3, -4.1, .72, .05); tomb(-3.75, -4.4, .58, -.04); tomb(3.4, -3.5, .72, -.03)
+    // a bare tree: each branch is a tube that gets thinner
+    const branch = (pts: [number, number, number][], from: number, to: number) => {
+      const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = 24, g = new T.TubeGeometry(curve, n, 1, 12), pos = g.attributes.position, v = new T.Vector3()
+      for (let i = 0; i < pos.count; i++) { const u = Math.floor(i / 13) / n, c = curve.getPointAt(u); v.fromBufferAttribute(pos, i).sub(c).multiplyScalar(from + (to - from) * u).add(c); pos.setXYZ(i, v.x, v.y, v.z) }
+      k.add(g, "#5d4a5e", 5.75, 0, -4.2)
+    }
+    branch([[.1, 0, 0], [0, .9, 0], [.1, 1.8, 0], [-.05, 2.7, 0], [.1, 3.7, 0]], .24, .03)
+    branch([[.06, 1.6, 0], [-.45, 2.2, .05], [-.7, 2.9, .05], [-1.3, 3.3, .05]], .13, .025)
+    branch([[0, 2.2, 0], [.4, 2.7, 0], [.5, 3.3, 0], [.85, 3.7, 0]], .11, .025)
+    branch([[-.62, 2.6, .05], [-1, 2.65, .05], [-1.35, 2.5, .05]], .06, .02)
+    // a grave dug in advance, its earth and the spade. The ghost lives here.
+    const [gx, gz] = GRAVE
+    k.box(2, .07, 1.15, "#7b5a49", gx, 0, gz).box(1.72, .01, .85, "#1d1f33", gx, .072, gz, { flat: true })
+    const dome = [[0, 0], ...Array.from({ length: 13 }, (_, i) => [Math.cos(i / 12 * Math.PI / 2) * .72, Math.sin(i / 12 * Math.PI / 2) * .5])].map(([a, b]) => new T.Vector2(a, b))
+    k.shadow(1.4, 1, 5.3, -1.9, { round: true }).cyl(.035, .035, 1.25, "#d9a066", 5.3, .4, -1.9, { r: [0, 0, -.16] }, 12).box(.3, .07, .07, "#d9a066", 5.4, 1.62, -1.9, { r: [0, 0, -.16] }).add(new T.LatheGeometry(dome, 36), "#7b5a49", 5.3, 0, -1.9, { s: [1, 1, .8] })
+    // tufts of grass
+    for (const [x, z, s] of [[-6.1, -3.2, 1], [-3.4, -2, 1.1], [1.9, -3.9, .9], [6.35, -3, 1]]) for (const [dx, h, lean] of [[-.09, .2, .45], [-.03, .3, .12], [.04, .25, -.2], [.1, .17, -.55]]) k.card([[-.035, 0], [.035, 0], [0, h]], .02, "#5f8569", x + dx * s, -.05, z, { s, r: [0, 0, lean], flat: true })
   },
 }

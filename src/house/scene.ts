@@ -24,7 +24,8 @@ export function start() {
   const sections = [...document.querySelectorAll<HTMLElement>(".floor")]
   const things: { id: string; floor: number; g: T.Group; tag: HTMLAnchorElement; box: T.Box3; top: number; home: T.Vector3; hot: number }[] = []
   const rooms: T.Group[] = []
-  const k = new Kit(), moves: ((t: number) => void)[] = []
+  const k = new Kit(), moves: { floor: number; move: (t: number) => void; busy?: () => boolean }[] = []
+  const animate = (key: string, floor: number, g: T.Group) => { const m = MOVING[key]?.(k); if (m) { g.add(...m.parts); moves.push({ floor, ...m }); m.move(0) } }
   sections.forEach((sec, i) => {
     const id = sec.dataset.floor!, room = new T.Group()
     room.position.y = floorY(i)
@@ -32,11 +33,11 @@ export function start() {
     const xs = X[links.length] ?? links.map((_, n) => -5.4 + (10.8 * n) / (links.length - 1))
     const lit = id === "workshop" ? "lamps" : "inside"
     ROOMS[id](k)
-    room.add(k.build(lit))
+    room.add(k.build(lit)); animate(id, i, room)
     links.forEach((tag, n) => {
       const key = tag.dataset.id!
       ;(MODELS[key] ?? ((q: Kit) => q.box(1.2, 1.2, 1.2, "#fff", 0, 0, 0)))(k)
-      const g = k.build(lit), moving = MOVING[key]?.(k); if (moving) { g.add(...moving.parts); moves.push(moving.move); moving.move(0) }
+      const g = k.build(lit); animate(key, i, g)
       const size = new T.Box3().setFromObject(g)
       const [x, y, z, turn = 0] = PLACES[key] ?? [xs[n], 0, -2.3]
       g.position.set(x, y, z); g.rotation.y = turn
@@ -78,7 +79,7 @@ export function start() {
   const lamps = new Lamps(floorY(sections.findIndex((s) => s.dataset.floor === "workshop")))
   /** What moves needs every frame, not the 12 a second of a quiet room. */
   const office = sections.findIndex((s) => s.dataset.floor === "office"), near = (i: number) => Math.abs(stop - i - 1) < .7
-  const lively = () => !still && (near(archive) || near(office) || lamps.busy)
+  const lively = () => !still && (near(archive) || near(office) || lamps.busy || moves.some((m) => near(m.floor) && m.busy?.()))
   // The Kindle's two buttons. Each is a piece of its picture, [left, right] and [bottom, top]; pressed, it flashes the other way around, like e-ink.
   const screen = things.find((t) => t.id === "kindle")?.g.children.find((m): m is T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> => m instanceof T.Mesh && !!(m.material as T.MeshBasicMaterial).map)
   const BUTTONS = { start: [.047, .637], dock: [.65, .955] } as const, LOW = .038, HIGH = .158
@@ -228,7 +229,7 @@ export function start() {
     sky.update(skyDt, now, !still); lamps.update(skyDt, still); skyDt = 0
     if (!still && rooms[archive].visible && stop > .5) vacuum.update((now - vacDt) / 1000)
     if (rooms[archive].visible) puzzle.update(still || stop < .5 ? 0 : (now - vacDt) / 1000, isaac?.hot ?? 0) // without motion it still follows the light
-    if (!still && near(office)) moves.forEach((m) => m(now / 1000))
+    if (!still) moves.forEach((m) => near(m.floor) && m.move(now / 1000))
     vacDt = now
     const e = first || still ? 1 : 1 - Math.exp(-9 * dt)
     first = false
