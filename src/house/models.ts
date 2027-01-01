@@ -500,15 +500,15 @@ const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number, turn
     ball: (r: number, q: string, x: number, y: number, z: number, o?: O) => put(new T.SphereGeometry(r, 20, 14), q, x, y, z, o),
   }
   const gray = "#8b8fa8", gold = "#e8a31c", wine = "#8a3f5a"
-  k.cyl(.31, .31, .05, "#d9a066", x, y, z, {}, 40).cyl(.235, .235, .13, "#8a5a3c", x, y + .05, z, {}, 36).cyl(.241, .241, .03, "#d9a066", x, y + .1, z, { flat: true }, 36)
-  k.cyl(.1, .215, .3, wine, x, y + .16, z - .03, { s: [1, 1, .7] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .045, { flat: true }, 32)
+  k.cyl(.27, .27, .18, "#a87850", x, y, z, {}, 40) // one plain wooden base
+  k.cyl(.1, .19, .285, wine, x, y + .175, z - .02, { s: [1, 1, .7] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .045, { flat: true }, 32)
   for (const e of [.235, .31]) k.cyl(.124 - (e - .18) * .1, .124 - (e - .18) * .1, .01, INK, x, y + e, z + .047, { flat: true }, 32)
   k.cyl(.014, .014, .24, "#6f7492", x + .185, y + .175, z + .1, { flat: true }).add(new T.TorusGeometry(.03, .012, 12, 24), "#6f7492", x + .185, y + .445, z + .1, { flat: true }).ball(.032, INK, x + .18, y + .3, z + .11, { flat: true }) // the staff
   k.ball(.045, gold, x - .075, y + .27, z + .17, { flat: true }).ball(.028, gold, x - .075, y + .335, z + .17, { flat: true }).ball(.032, INK, x - .12, y + .31, z + .15, { flat: true }) // the flask
   k.ball(.19, gray, x, y + .57, z).ball(.16, "#fff", x, y + .56, z + .075, { s: [1, .95, .8], flat: true })
   for (const a of [-.065, .065]) k.ball(.036, INK, x + a, y + .545, z + .185, { s: [.75, 1.3, .5], flat: true })
-  // the hat is open below, with a solid black underside: a closed one has an outline that dips into the face
-  k.add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .84, z).add(new T.LatheGeometry([[.3, 0], [.02, .185], [0, .185]].map((p) => new T.Vector2(...p as [number, number])), 40), "#ffd97a", x, y + .63, z).cyl(.328, .31, .04, INK, x, y + .6, z, { flat: true }, 40)
+  // the black disc under the brim hides the cone's own lower outline, which dips toward the middle
+  k.add(new T.TorusGeometry(.038, .014, 12, 24), gold, x, y + .84, z).cyl(.02, .3, .18, "#ffd97a", x, y + .635, z, {}, 40).cyl(.325, .312, .036, INK, x, y + .597, z, { flat: true }, 40)
 }
 const lamp = (k: Kit, x: number, c: string) => k.cyl(.03, .03, 1.3, INK, x, H - 1.3, -2.6, { flat: true }).cyl(.16, .6, .45, c, x, H - 1.7, -2.6).ball(.2, "#fff6c9", x, H - 1.75, -2.6)
 
@@ -609,7 +609,7 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     // one phone on its stand
     k.cyl(.15, .17, .05, "#8a5a3c", 1.35, y, -3.58).cyl(.035, .06, .19, "#8a5a3c", 1.35, y + .03, -3.6)
     device(k, 1.32, y + .2, -3.5, .42, .84, -.72, clock, "", 5, .28) // turned to the chair
-    sherma(k, -1.47, y, -3.9, .68, .4)
+    sherma(k, -1.47, y + .03, -3.9, .68, .4)
     k.add(new T.TorusGeometry(.085, .026, 14, 28), "#f0714d", 2.03, y + .15, -2.55).cyl(.15, .135, .3, "#f0714d", 2.17, y, -2.55, {}, 40).cyl(.125, .125, .004, "#5a3d33", 2.17, y + .3, -2.55, { flat: true }, 40)
     mokaPot(k, 2.72, y, -2.85)
     { // my chair, turned to the side: I just got up
