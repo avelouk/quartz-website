@@ -500,7 +500,7 @@ const sherma = (kit: Kit, x0: number, y0: number, z0: number, size: number, turn
     ball: (r: number, q: string, x: number, y: number, z: number, o?: O) => put(new T.SphereGeometry(r, 20, 14), q, x, y, z, o),
   }
   const gray = "#8b8fa8", gold = "#e8a31c", wine = "#8a3f5a"
-  k.cyl(.27, .27, .18, "#a87850", x, y, z, {}, 40) // one plain wooden base
+  k.cyl(.27, .27, .18, "#a87850", x, y, z, {}, 40).cyl(.274, .274, .04, "#d9a066", x, y + .07, z, { flat: true }, 40) // one wooden base with a rope around its middle
   k.cyl(.1, .19, .285, wine, x, y + .175, z - .02, { s: [1, 1, .7] }, 32).cyl(.1, .125, .25, gray, x, y + .18, z + .045, { flat: true }, 32)
   for (const e of [.235, .31]) k.cyl(.124 - (e - .18) * .1, .124 - (e - .18) * .1, .01, INK, x, y + e, z + .047, { flat: true }, 32)
   k.cyl(.014, .014, .24, "#6f7492", x + .185, y + .175, z + .1, { flat: true }).add(new T.TorusGeometry(.03, .012, 12, 24), "#6f7492", x + .185, y + .445, z + .1, { flat: true }).ball(.032, INK, x + .18, y + .3, z + .11, { flat: true }) // the staff
