@@ -224,8 +224,21 @@ const deskFront = (c: CanvasRenderingContext2D, w: number, h: number, [picsart, 
 }
 type Pt = [number, number]
 const arc = (r: number, from: number, to: number, n = 14): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const a = from + (i / n) * (to - from); return [Math.cos(a) * r, Math.sin(a) * r] })
-/** A gravestone: straight sides and a round top. */
-const arch: [number, number][] = [[-.8, 0], [.8, 0], ...Array.from({ length: 29 }, (_, i): [number, number] => { const a = (i / 28) * Math.PI; return [Math.cos(a) * .8, 1.35 + Math.sin(a) * .7] })]
+/** Old gravestones, hand-cut, each worn in its own way. `cracks` are lines on the front. */
+const STONES: { edge: [number, number][]; cracks: [number, number][][] }[] = [
+  { edge: [[-.8, 0], [.8, 0], [.82, 1.4], [.74, 1.72], [.56, 1.74], [.48, 2], [.06, 2.12], [-.42, 2.03], [-.7, 1.78], [-.82, 1.42]], cracks: [[[-.76, 1.62], [-.58, 1.5], [-.6, 1.34], [-.47, 1.2]]] },
+  { edge: [[-.82, 0], [.8, 0], [.77, .8], [.81, 1.44], [.68, 1.82], [.36, 2.06], [-.08, 2.1], [-.3, 1.98], [-.42, 2.02], [-.72, 1.7], [-.8, 1.36]], cracks: [[[.3, 2.06], [.2, 1.86], [.32, 1.72], [.24, 1.56]], [[.32, 1.72], [.48, 1.64]]] },
+  { edge: [[-.78, 0], [.8, 0], [.76, 1.3], [.6, 1.38], [.64, 1.72], [.34, 2.02], [-.14, 2.1], [-.56, 1.9], [-.8, 1.5]], cracks: [[[-.76, 1.3], [-.5, 1.2], [-.38, 1.32], [-.1, 1.1], [-.14, .9]]] },
+  { edge: [[-.8, 0], [.78, 0], [.8, .74], [.5, .92], [.28, .84], [.02, 1.2], [-.3, 1.24], [-.5, 1.5], [-.8, 1.42]], cracks: [[[-.1, 1.2], [-.16, .95], [0, .8]]] }, // the top broke off
+]
+const stone = (k: Kit, n: number, color: string, x: number, y: number, z: number, s = 1, tilt = 0, depth = .32) => {
+  const { edge, cracks } = STONES[n], cos = Math.cos(tilt), sin = Math.sin(tilt)
+  k.card(edge, depth, color, x, y, z, { s, r: [0, 0, tilt] })
+  for (const line of cracks) line.slice(1).forEach(([bx, by], i) => {
+    const [ax, ay] = line[i], mx = (ax + bx) / 2 * s, my = (ay + by) / 2 * s
+    k.add(new T.BoxGeometry(Math.hypot(bx - ax, by - ay) * s + .012, .024, .01), "#4c5a58", x + mx * cos - my * sin, y + mx * sin + my * cos, z + depth * s + .004, { r: [0, 0, tilt + Math.atan2(by - ay, bx - ax)], flat: true })
+  })
+}
 
 export const MODELS: Record<string, (k: Kit) => unknown> = {
   i2maps(k) {
@@ -400,14 +413,14 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
   slack(k) { parcel(k, "#f7d79a", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
   inventory(k) { parcel(k, "#58c4bf", "Inventory sheet") },
   grocery(k) { // the shopping bag, resting
-    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, .25, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
+    k.shadow(2, .8, 0, 0).box(2, .22, .8, "#8f9b95", 0, 0, 0); stone(k, 1, "#c3c9c4", 0, .22, -.2, 1, -.035)
     k.card([[-.42, 0], [.42, 0], [.48, .85], [-.48, .85]], .45, "#d9a066", 0, .22, .3)
     k.cyl(.07, .09, .7, "#f7d79a", -.25, .85, .5, { r: [0, 0, .2] }).ball(.18, "#e2483d", .06, 1.12, .55).ball(.16, "#8fc457", .3, 1.1, .5)
     for (const x of [-.17, .17]) for (const r of [-.785, .785]) k.box(.17, .035, .02, INK, x, .72, .77, { r: [0, 0, r], flat: true })
     k.box(.16, .03, .02, INK, 0, .5, .77, { flat: true })
   },
   minis(k) {
-    k.shadow(2, .8, 0, 0).card(arch, .35, "#c3c9c4", 0, .25, -.2).box(2, .22, .8, "#8f9b95", 0, 0, 0)
+    k.shadow(2, .8, 0, 0).box(2, .22, .8, "#8f9b95", 0, 0, 0); stone(k, 0, "#c3c9c4", 0, .22, -.2, 1, .045)
     // the paper figure, still standing guard
     k.box(.8, .08, .4, "#fff", 0, .22, .55)
     k.card([[-.28, 0], [.28, 0], [.34, .55], [.55, .95], [.34, .9], [.2, 1], [.2, 1.3], [-.2, 1.3], [-.2, 1], [-.36, .85], [-.34, .5]], .04, "#fff", 0, .3, .55)
@@ -421,7 +434,7 @@ const part = (k: Kit, x: number, y: number, z: number) => { const g = new T.Grou
 const GRAVE = [3.4, -1.9] as const
 /** Small movements, by item or by room: the moving parts, and how they move at t seconds. `busy` asks for every frame. Keep them tiny. */
 export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: number) => void; busy?: () => boolean }> = {
-  graveyard(k) { // now and then a ghost rises from the open grave, looks around and goes back
+  graveyard(k) { // an easter egg: once in a while, if you are lucky, a ghost rises from the open grave, looks around and goes back
     const [x, z] = GRAVE, white = "#f6f7ff", r = .4
     const side = [[0, .16], [r * .9, .1], [r, .3], [r, .85], ...Array.from({ length: 12 }, (_, i) => { const a = ((i + 1) / 12) * Math.PI / 2; return [Math.cos(a) * r, .85 + Math.sin(a) * r] })].map(([a, b]) => new T.Vector2(a, b))
     const body = new T.LatheGeometry(side, 48), pos = body.attributes.position
@@ -430,12 +443,12 @@ export const MOVING: Record<string, (k: Kit) => { parts: T.Group[]; move: (t: nu
     k.add(body, white, x, 0, z)
     for (const s of [-1, 1]) k.ball(.05, INK, x + s * .13, .9, z + r * .93, { s: [.85, 1.35, .5], flat: true }).ball(.1, white, x + s * .42, .58, z + .12, { s: [1, .8, .8] })
     k.ball(.035, INK, x, .74, z + r * .985, { s: [1, 1.2, .5], flat: true })
-    const ghost = part(k, x, 0, z), ease = (a: number) => T.MathUtils.smootherstep(a, 0, 1), EVERY = 22
-    let start = 0, last = -9
+    const ghost = part(k, x, 0, z), ease = (a: number) => T.MathUtils.smootherstep(a, 0, 1), TRY = 15, LUCK = .12 // every 15 seconds it may come out: about once in two minutes
+    let start = 0, last = -9, out = false
     return { parts: [ghost], busy: () => ghost.visible, move(t) {
-      if (t - last > 1) start = t // you just came in: the first visit is a few seconds away
-      last = t
-      const c = (t - start) % EVERY - 3, up = ease(c / 2.2) * (1 - ease((c - 7.6) / 1.6))
+      const entered = t - last > 1; last = t
+      if (entered || t - start > TRY) { start = t; out = t > 0 && Math.random() < LUCK }
+      const c = t - start - 4, up = out ? ease(c / 2.2) * (1 - ease((c - 7.6) / 1.6)) : 0
       ghost.visible = up > .002
       const look = ease((c - 2.4) / .8) * -1 + ease((c - 4.1) / 1.1) * 2 - ease((c - 6.3) / .8) // left, right, and back to you
       ghost.position.y = -1.5 + up * 1.78 + Math.sin(t * 1.7) * .03 * up
@@ -686,12 +699,19 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     const mx = 3.9, my = 4.5, face: [number, number, number] = [Math.PI / 2, 0, 0]
     k.add(new T.CylinderGeometry(.72, .72, .06, 56), "#f4f0c8", mx, my, -5.36, { r: face })
     for (const [a, e, r] of [[-.25, .22, .17], [.28, -.08, .12], [-.12, -.34, .1], [.2, .38, .07]]) k.add(new T.CylinderGeometry(r, r, .01, 28), "#e0daa6", mx + a, my + e, -5.32, { r: face, flat: true })
-    // an iron fence
-    for (let x = -6.6; x < 6.7; x += .6) k.box(.07, 1.15, .07, "#24443d", x, 0, -5).cyl(0, .085, .18, "#24443d", x, 1.17, -5, {}, 12)
-    for (const y of [.25, .9]) k.box(13.5, .07, .05, "#24443d", 0, y, -5)
-    // old stones nobody remembers
-    const tomb = (x: number, z: number, s: number, tilt: number) => k.shadow(1.9 * s, .6, x, z + .1).card(arch, .3, "#93a59c", x, .1, z, { s, r: [0, 0, tilt] }).box(1.95 * s, .16, .6, "#7f9188", x, 0, z + .12)
-    tomb(-5.3, -4.1, .72, .05); tomb(-3.75, -4.4, .58, -.04); tomb(3.4, -3.5, .72, -.03)
+    // an iron fence that nobody repairs: posts lean, one is gone, and a rail came loose
+    for (let i = 0; i < 23; i++) if (i !== 15) {
+      const x = -6.6 + i * .6, lean = Math.sin(i * 2.7) * .05 + (i === 4 || i === 16 ? .14 : 0), h = 1.12 + Math.sin(i * 4.3) * .07, at = (d: number): [number, number] => [x - Math.sin(lean) * d, Math.cos(lean) * d]
+      k.add(new T.BoxGeometry(.07, h, .07), "#24443d", ...at(h / 2), -5, { r: [0, 0, lean] }).add(new T.CylinderGeometry(0, .085, .18, 12), "#24443d", ...at(h + .1), -5, { r: [0, 0, lean] })
+    }
+    k.box(8.5, .07, .05, "#24443d", -2.45, .86, -5, { r: [0, 0, .006] }).box(4, .07, .05, "#24443d", 4.72, .86, -5, { r: [0, 0, -.012] }).box(1.05, .07, .05, "#24443d", 2.3, .55, -4.95, { r: [0, 0, -.62] }).box(13.5, .07, .05, "#24443d", 0, .25, -5)
+    // old stones nobody remembers, sunk into the ground at all angles
+    const tomb = (n: number, x: number, z: number, s: number, tilt: number) => {
+      k.shadow(1.7 * s, .5, x, z + .15); stone(k, n, "#93a59c", x, -.12, z, s, tilt)
+      k.add(new T.LatheGeometry([[0, 0], [1, 0], [.9, .1], [.6, .19], [0, .22]].map(([a, b]) => new T.Vector2(a, b)), 28), "#769679", x + .04, -.03, z + .32 * s, { s: [1.02 * s, .8, .3] })
+    }
+    tomb(2, -5.6, -3.9, .8, .13); tomb(1, -3.95, -4.4, .6, -.12); tomb(3, -4.75, -2.3, .58, -.07); tomb(0, 3.3, -3.4, .76, -.1)
+    k.card([[-.42, 0], [.4, 0], [.3, .2], [.02, .33], [-.3, .22]], .2, "#93a59c", -3.85, 0, -1.75, { s: .8, r: [0, .35, 0] }) // the piece that broke off
     // a bare tree: each branch is a tube that gets thinner
     const branch = (pts: [number, number, number][], from: number, to: number) => {
       const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), n = 24, g = new T.TubeGeometry(curve, n, 1, 12), pos = g.attributes.position, v = new T.Vector3()
@@ -708,6 +728,6 @@ export const ROOMS: Record<string, (k: Kit) => unknown> = {
     const dome = [[0, 0], ...Array.from({ length: 13 }, (_, i) => [Math.cos(i / 12 * Math.PI / 2) * .72, Math.sin(i / 12 * Math.PI / 2) * .5])].map(([a, b]) => new T.Vector2(a, b))
     k.shadow(1.4, 1, 5.3, -1.9, { round: true }).cyl(.035, .035, 1.25, "#d9a066", 5.3, .4, -1.9, { r: [0, 0, -.16] }, 12).box(.3, .07, .07, "#d9a066", 5.4, 1.62, -1.9, { r: [0, 0, -.16] }).add(new T.LatheGeometry(dome, 36), "#7b5a49", 5.3, 0, -1.9, { s: [1, 1, .8] })
     // tufts of grass
-    for (const [x, z, s] of [[-6.1, -3.2, 1], [-3.4, -2, 1.1], [1.9, -3.9, .9], [6.35, -3, 1]]) for (const [dx, h, lean] of [[-.09, .2, .45], [-.03, .3, .12], [.04, .25, -.2], [.1, .17, -.55]]) k.card([[-.035, 0], [.035, 0], [0, h]], .02, "#5f8569", x + dx * s, -.05, z, { s, r: [0, 0, lean], flat: true })
+    for (const [x, z, s] of [[-6.1, -3.2, 1], [-3.3, -3.9, .9], [-5.4, -2, 1], [1.95, -3.7, 1], [2.15, -1.2, 1.1], [4.1, -2.9, .8], [6.35, -3, 1]]) for (const [dx, h, lean] of [[-.09, .2, .45], [-.03, .3, .12], [.04, .25, -.2], [.1, .17, -.55]]) k.card([[-.035, 0], [.035, 0], [0, h]], .02, "#5f8569", x + dx * s, -.05, z, { s, r: [0, 0, lean], flat: true })
   },
 }
