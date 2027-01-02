@@ -42,7 +42,7 @@ export const ITEMS: Item[] = [
   { id: "networth", pic: "networth", name: "Net worth tracker", note: "Projects/Net-worth-tracker/Net-worth-tracker" },
   { id: "garmin", pic: "garmin", name: "Garmin sync", title: "Garmin sync and why I like heatmap calendars", note: "Projects/Garmin-sync-Obsidian" },
   { id: "slack", pic: "slack", name: "Phantom Slack", small: true, note: "Projects/App-that-makes-a-Slack-notification-sound-at-random-intervals" },
-  { id: "inventory", name: "Inventory sheet", floor: "archive", small: true, blurb: "A spreadsheet I made for my aunt to track stock between warehouses. Every move is one row, and the current stock works itself out." },
+  { id: "inventory", name: "Inventory sheet", small: true, note: "Projects/Inventory-sheet" },
 
   { id: "minis", pic: "minis", name: "Paper Minis", floor: "graveyard", note: "Projects/Printable-minis/Paper-minis" },
   { id: "grocery", pic: "grocery", name: "Grocery Agent", note: "Projects/Grocery-agent/Grocery-Agent" },
