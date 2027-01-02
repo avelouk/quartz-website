@@ -5,7 +5,7 @@ export const FLOORS: { id: Floor; name: string; line: string; tag?: string }[] =
   { id: "office", name: "Workplace", line: "What I am paid to do.", },
   { id: "workshop", name: "Workshop", line: "What I'm currently working on.", tag: "ongoing" },
   { id: "archive", name: "Archive", line: "Finished and in use. Not a business.", tag: "done" },
-  { id: "graveyard", name: "Graveyard", line: "They had a good run.", tag: "dead" },
+  { id: "graveyard", name: "Graveyard", line: "At least we learned something.", tag: "dead" },
 ]
 export interface Item {
   id: string; name: string; blurb?: string // the card's text. With a note, it is the note's "description" property
@@ -45,5 +45,5 @@ export const ITEMS: Item[] = [
   { id: "inventory", name: "Inventory sheet", floor: "archive", small: true, blurb: "A spreadsheet I made for my aunt to track stock between warehouses. Every move is one row, and the current stock works itself out." },
 
   { id: "minis", pic: "minis", name: "Paper Minis", floor: "graveyard", note: "Projects/Printable-minis/Paper-minis" },
-  { id: "grocery", pic: "grocery", name: "Grocery Agent", floor: "graveyard", note: "Projects/Grocery-agent/Grocery-Agent" },
+  { id: "grocery", pic: "grocery", name: "Grocery Agent", note: "Projects/Grocery-agent/Grocery-Agent" },
 ]
