@@ -163,10 +163,11 @@ const donePoster: Draw = (c, w, h) => {
     ;[...t].forEach((l, i) => { const wide = c.measureText(l).width; label(c, l === ">" ? INK : [q[0], q[3], q[2], q[4]][i % 4], l, x, h * (y as number), size, undefined, "left"); x += wide })
   })
 }
-/** A closed box with the project's name on it. */
+/** A closed box with the project's name on it, the label held on with duct tape. */
 const parcel = (k: Kit, color: string, name: string) => {
   k.box(1.5, .68, 1, color, 0, 0, 0).box(1.58, .16, 1.08, color, 0, .68, 0)
   k.screen(1.3, .4, 0, .14, .51, (c, w, h) => { fill(c, "#fffaf0", 0, 0, w, h); let f = h * .5; c.font = `700 ${f}px "Google Sans Flex Variable", sans-serif`; f *= Math.min(1, w * .92 / c.measureText(name).width); label(c, INK, name, w / 2, h * .53, f) }, { px: 420 })
+  for (const [x, y, tilt] of [[-.63, .48, .72], [.63, .47, -.84], [-.63, .1, -.8], [.63, .11, .7]]) k.box(.28, .11, .012, "#b4bac8", x, y, .522, { r: [0, 0, tilt], flat: true })
 }
 const chart: Draw = (c, w, h) => {
   fill(c, "#fffdf7", 0, 0, w, h); for (let i = 1; i < 5; i++) fill(c, "#e4e6ef", w * .07, h * i / 5, w * .86, h * .012)
