@@ -1,4 +1,6 @@
 // Builds the site from a copy of content/ with traps added, and checks that nothing private gets out.
+import { randomBytes } from "node:crypto"
+import sharp from "sharp"
 import { execFileSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
@@ -29,6 +31,15 @@ try {
   }
   put("Rules/.vscode/leakfile.txt", "LEAK")
   put(".env", "LEAK")
+  // a heavy animation, two frames of noise
+  const noise = { raw: { width: 300, height: 600, channels: 3, pageHeight: 300 } }
+  put(
+    "Rules/moving.webp",
+    await sharp(randomBytes(300 * 600 * 3), noise)
+      .webp({ quality: 100 })
+      .toBuffer(),
+  )
+  put("Rules/Moving.md", "![[moving.webp]]")
   put(
     "Rules/Open note.md",
     `---\ntitle: Open\ntags: one, two\naliases:\n  - Old name\npermalink: short\n---
@@ -111,6 +122,7 @@ Before %%LEAK inline%% after.\n\n%%\nLEAK block\n%%\n\n==bright== and [[draft ye
     "youtube-nocookie.com/embed/wiSQ2tc98Yo",
     'class="pdf" src="/assets/Karen_Galstyan_resume.pdf"',
   )
+  check(/src="\/Rules\/moving\.webp"[^>]* width="300" height="300"/.test(read("Rules/Moving.html")), "an animation stands still")
   check(!all.includes("Not there"), "a missing picture")
   check((all.match(/class="embed"/g) ?? []).length === 2 && (all.match(/>Tail</g) ?? []).length === 1, "notes shown inside a note")
   check(!/data-embed|\[\[(?!Second\]\] ==raw)/.test(all.replace(/<[^>]+>/g, "")), "raw [[links]]")

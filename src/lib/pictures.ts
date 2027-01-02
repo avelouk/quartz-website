@@ -28,14 +28,14 @@ export function picture(file: string, cache: URL): Promise<Picture | null> {
   return known.get(key)!
 }
 async function read(file: string, cache: URL): Promise<Picture | null> {
-  if (!/\.(png|jpe?g|webp|avif)$/i.test(file)) return null
+  if (!/\.(png|jpe?g|webp|avif|gif)$/i.test(file)) return null
   const data = fs.readFileSync(file),
     image = sharp(data),
-    { autoOrient, hasAlpha } = await image.metadata() // phone photos are often stored sideways
+    { autoOrient, hasAlpha, pages = 1 } = await image.metadata() // phone photos are often stored sideways
   const cut = hasAlpha && !(await image.stats()).isOpaque
   const width = Math.min(WIDEST, autoOrient.width),
     height = Math.round((width * autoOrient.height) / autoOrient.width)
-  if (data.length < HEAVY) return { width, height, cut }
+  if (data.length < HEAVY || pages > 1) return { width, height, cut } // an animation stays as it is: a light copy would stand still
   const name = `${path.parse(file).name.replace(/[^\w-]+/g, "-")}-${createHash("sha256").update(data).digest("hex").slice(0, 8)}.webp`,
     to = path.join(fileURLToPath(cache), "pictures", name)
   if (!fs.existsSync(to)) {
