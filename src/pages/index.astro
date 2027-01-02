@@ -84,10 +84,14 @@ const floors = await house()
                   ) : (
                     <p>{it.blurb}</p>
                   )}
-                  {it.points && (
+                  {it.stores && (
                     <ul>
-                      {it.points.map((p) => (
-                        <li>{p}</li>
+                      {it.stores.map(([name, url]) => (
+                        <li>
+                          <a href={url} target="_blank" rel="noopener">
+                            {name}
+                          </a>
+                        </li>
                       ))}
                     </ul>
                   )}
