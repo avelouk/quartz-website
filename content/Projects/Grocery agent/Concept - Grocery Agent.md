@@ -50,7 +50,7 @@ The MVP will only solve problems 1, 2, 3 and will be constrained to ingredients 
 5. Bot confirms and adds all the necessary items to cart in jumbo.cl
 	1. TODO: add logic for choosing the products
 6. **Bonus feature - ingest and save recipes:**
-	1. Once a recipe is inputed the LLM processes the link/text and creates a recipe entity in the database (name, ingredients with their type, instructions, link to recipe(optional))
+	1. Once a recipe is entered the LLM processes the link/text and creates a recipe entity in the database (name, ingredients with their type, instructions, link to recipe(optional))
 ## Metrics
 
 1. Time it takes to create the basket **< 5 minutes**

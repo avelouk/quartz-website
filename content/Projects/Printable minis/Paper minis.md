@@ -1,5 +1,6 @@
 ---
 title: Paper Minis
+description: Printable miniatures for tabletop games. Killed by AI image generators that got good enough on their own.
 tags:
   - project
   - dead
@@ -14,7 +15,7 @@ After the dust settled I started missing the DnD games and decided to host a one
 Spoiler alert: it did!
 
 ## The prototype
-Long story short - after some tinkering with a [custom GPT](https://chat.openai.com/g/g-ZwDQv0FEg-printable-minis), some editing and arts and crafts -here's what I got for the first session.
+Long story short - after some tinkering with a [custom GPT](https://chat.openai.com/g/g-ZwDQv0FEg-printable-minis), some editing and arts and crafts - here's what I got for the first session.
 
 ![[paper_minis_example.jpg]]
 

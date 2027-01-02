@@ -1,5 +1,6 @@
 ---
 title: Drawing day 1
+description: 50 hours of drawing, starting from near zero. Pen only, no eraser.
 tags:
   - project
   - ongoing

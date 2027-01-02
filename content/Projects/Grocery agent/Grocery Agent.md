@@ -1,8 +1,9 @@
 ---
 title: Grocery Agent
+description: An AI agent that did our weekly groceries. A fun experiment, until AI agents could do it on their own, with no wrapper needed.
 tags:
   - project
-  - done
+  - dead
 ---
 My wife wanted to build something together, and we somehow landed on the fact that both of us hate doing groceries ( ˇ෴ˇ ). Autonomous AI agents are getting popular at the same time, so why not? We will get AI to do our weekly groceries and keep our pantry stocked with minimal input from us. <|°_°|> The only thing we want to do is decide what we are going to cook during the week.
 
@@ -18,6 +19,9 @@ Feeding the concept to Cursor's agent first was a great idea, as it kept the AI 
 
 We are using the MVP!  ٩(◕‿◕)۶
 > **Update after a few weeks:** This is amazing, best idea ever. There are minor things to improve but as it is, it saves a ton of time and energy.
+>
+> **Update, January 2027:** we don't use it anymore, see [[#Death]].
+
 ### **Current Flow:** 
 Paste recipe (or URL) → LLM parses → save to SQLite database. 
 Pick recipes for the week → checklist (LLM merges duplicates) → confirm → the agent opens a browser and adds items to cart.
@@ -71,3 +75,12 @@ We'll add more of our favorite dishes, and our groceries will always be a few cl
 ## Result
 
 https://github.com/avelouk/grocery-agent
+
+## Death
+
+The project is dead.
+We used it for a couple of months, then gradually moved away because of small problems we couldn't be bothered to fix.
+
+Today you don't need a wrapper for this. Give Claude Code or Codex access to Chrome and a recipe in plain text, and it will do the shopping on its own, in a much more flexible way.
+
+I still think our way of saving recipes is kind of cute, and the experiments were worth it: we learned a lot about getting an AI to make good choices in a browser.

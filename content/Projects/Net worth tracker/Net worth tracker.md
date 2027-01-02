@@ -1,5 +1,6 @@
 ---
 title: Net worth tracker
+description: A spreadsheet that shows the big picture in 5 minutes a month.
 tags:
   - project
   - done
@@ -9,14 +10,17 @@ tags:
 ![[net_worth_dashboard_1.png]]
 
 ![[net_worth_dasjboard_2.png]]
-Link to template: https://drive.google.com/drive/folders/11s6ldOUVU_5p9bC0zY0W63ShU6Qp66Jp?usp=sharing
+
+*The numbers in these screenshots are sample data.*
+
+Link to template: https://drive.google.com/drive/folders/11s6ldOUVU_5p9bC0zY0W63ShU6Qp66Jp?usp=sharing 
 ## Backstory
 
 Here is some [[Net worth tracker - Backstory|Backstory]] for you to enjoy if you want. (˵¯͒〰¯͒˵)
 
 **TL;DR**
 - My parents got me some books when I was little
-- I started struggling when I got married adult life began
+- I started struggling when I got married and adult life began
 - Avoided big mistakes thanks to books. Got our shit together after a few months
 - Tracked every expense religiously for 6 years (not recommended - 1-2 months every few years is enough)
 - Recently realized that we need to simplify how we manage finances drastically 
@@ -39,7 +43,7 @@ The biggest lever you can pull in the beginning is your **savings rate** - % of 
 >If you consistently save and invest **20% of your income**, you can retire in **30 years** (starting from 0).
 >If you **invest 10% instead**, you will retire in **41 years** 
 >
->Now take a guess athow long it will take if you **save 50%**? - It's still going to take **15 years**. Here is your mathematical proof that you cannot get rich quickly! ( ˇ෴ˇ )
+>Now take a guess at how long it will take if you **save 50%**? - It's still going to take **15 years**. Here is your mathematical proof that you cannot get rich quickly! ( ˇ෴ˇ )
 
 ### Step 0 - Get your bearings
 

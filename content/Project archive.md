@@ -1,7 +1,6 @@
-
 ### Ongoing
 
-- [[Grocery Agent]]
+- [[Maps for Instinct Watches]]
 
 ### Done
 
@@ -9,7 +8,10 @@
 - [[isaac-mini-game|Something of Isaac]]
 - [[Net worth tracker]]
 - [[Garmin sync Obsidian]]
+- [[Inventory sheet]]
 - [[App that makes a Slack notification sound at random intervals]]
 
 ### Dead
-- [[Paper minis]] 
+
+- [[Grocery Agent]]
+- [[Paper minis]]

@@ -1,5 +1,6 @@
 ---
 title: App that makes a Slack notification sound at random intervals
+description: Plays the Slack sound at random moments. Built for a Halloween costume.
 tags:
   - project
   - done

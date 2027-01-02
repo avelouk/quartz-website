@@ -23,7 +23,7 @@ The first few months of tracking our expenses were *insightful*, to say the leas
 While this seemed like a good approach and helped us avoid debt, there were a few major problems:
 1. We became stressed about spending money even on the smallest things, even when we could clearly afford it
 2. It was taking too much effort, and we were making mistakes/forgetting to track
-3. Once we started saving some actual money, we had no Idea how much we had available to invest, and how/where to invest it
+3. Once we started saving some actual money, we had no idea how much we had available to invest, and how/where to invest it
 
 Once we started saving a significant amount, we needed a system to understand how much we can put into an investment account each month, and that's when a new spreadsheet was born. It was chaotic at first, but after some iterations, I realized that it has the same value as all that budgeting and more, and requires far less input.
 

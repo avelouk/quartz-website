@@ -1,5 +1,6 @@
 ---
 title: Kindle dashboard
+description: "A 2012 Kindle turned into a living-room screen, with a button that starts the robot vacuum. Try it: it works on the one in this room too."
 tags:
   - project
   - done
