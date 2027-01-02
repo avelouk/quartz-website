@@ -19,7 +19,7 @@ export interface Item {
 const RESUME: [string, string] = ["See resume", "/assets/Karen_Galstyan_resume.pdf"]
 // `floor` overrides the tag. Only for notes whose tags are out of date.
 export const ITEMS: Item[] = [
-  { id: "i2maps", pic: "i2maps", name: "I2 Maps", created: "2026-12-06", floor: "hall", blurb: "Offline maps for Garmin Instinct watches: your route, turning with you, on a tiny black-and-white screen. My first project with paying customers.",
+  { id: "i2maps", pic: "i2maps", name: "I2 Maps", title: "I2 Maps", note: "Projects/I2-Maps",
     points: ["A watch app, a data field, and Android and iPhone apps, all live in the stores", "The map turns with you inside about 92 KB of memory", "Works offline: the phone builds the map from OpenStreetMap data and sends it to the watch"],
     link: ["Get the app", "https://avelouk.com/maps/get"] },
 
@@ -30,7 +30,7 @@ export const ITEMS: Item[] = [
   { id: "picsart", name: "Picsart, product", title: "Product Manager at Picsart", floor: "office", role: "July 2019 – May 2022", blurb: "Owned the roadmap for the Content Discovery and Notifications teams at a ~100M MAU consumer app.", link: RESUME },
   { id: "picsartdev", name: "Picsart, Android", title: "Android Developer at Picsart", floor: "office", role: "May 2016 – July 2019", blurb: "Native Android engineer on Picsart's video editor and standalone apps (Fonty, Animator), used by millions.", link: RESUME },
 
-  { id: "i2next", name: "I2 Maps", created: "2026-12-06", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
+  { id: "i2next", name: "I2 Maps", title: "I2 Maps", note: "Projects/I2-Maps", floor: "workshop", blurb: "My biggest project, and still growing. It also stands in the Showcase.", link: ["Get the app", "https://avelouk.com/maps/get"] },
   { id: "familytree", name: "Family tree", created: "2026-11-26", floor: "workshop", blurb: "I recently took an interest in collecting and keeping family history, since that's been historically difficult in my region. For now I've landed on Gramps Web, and a friend and I are making it easier and more fun, so relatives keep it up to date and never lose access. It will most likely become a guide, or a plugin that shows your data much better than anything out there. More soon.",
     link: ["Gramps Web", "https://www.grampsweb.org/"] },
   { id: "interior", name: "Interior design", created: "2026-11-24", floor: "workshop", blurb: "Design your kitchen, or remodel any room, with the help of AI. It turns your apartment into a 3D walkthrough, so you can try out the options before you build anything. More soon." },
