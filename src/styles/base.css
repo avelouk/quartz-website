@@ -59,6 +59,24 @@ button {
   color: inherit;
   cursor: pointer;
 }
+/* Material's state layer: a thin wash of the button's own text color, stronger while pressed. Nothing moves or changes shape. */
+@property --state {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+:is(button, .actions a, .note header a) {
+  background-image: linear-gradient(color-mix(in srgb, currentColor var(--state), transparent) 0 0);
+  transition: --state 0.15s;
+}
+@media (hover: hover) {
+  :is(button, .actions a, .note header a):hover {
+    --state: 8%;
+  }
+}
+:is(button, .actions a, .note header a):active {
+  --state: 16%;
+}
 :focus-visible {
   outline: 3px solid var(--on);
   outline-offset: 2px;

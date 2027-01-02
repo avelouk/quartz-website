@@ -166,26 +166,21 @@ html:not(.loading) .building {
 .enter,
 .js .actions a {
   display: inline-block;
-  background: var(--on);
+  background-color: var(--on);
   color: #fff;
   border: 0;
   border-radius: 99px;
   padding: 0.75rem 1.5rem;
   font-weight: 500;
   text-decoration: none;
-  transition: border-radius 0.2s;
-}
-.enter:hover,
-.js .actions a:hover {
-  border-radius: 14px;
 }
 .js .enter {
-  background: var(--on-sky);
+  background-color: var(--on-sky);
   color: var(--sky);
   text-shadow: none;
   transition:
-    border-radius 0.2s,
-    background 0.15s;
+    --state 0.15s,
+    background-color 0.15s;
 }
 .js .floor > ul {
   list-style: none;
@@ -252,8 +247,8 @@ html:not(.loading) .building {
   pointer-events: none;
 }
 .js .tag:is(:hover, .hot, :focus-visible) {
-  background: var(--on);
-  color: #fff;
+  background: var(--c);
+  color: var(--on);
 }
 .js .intro.on :is(a, button) {
   pointer-events: auto;
@@ -278,21 +273,19 @@ html:not(.loading) .building {
 }
 .floors button {
   border: 0;
-  background: none;
+  background-color: transparent;
   border-radius: 99px;
   padding: 0.5rem 1.1rem;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--soft);
   transition:
-    background 0.2s,
+    --state 0.15s,
+    background-color 0.2s,
     color 0.2s;
 }
-.floors button:hover {
-  background: #eef0f6;
-}
 .floors button[aria-current] {
-  background: #dbe4fb;
+  background-color: #dbe4fb;
   color: #1c3566;
 }
 
@@ -372,7 +365,7 @@ html:not(.loading) .building {
   position: absolute;
   top: 1.5rem;
   right: 1.5rem;
-  background: var(--c);
+  background-color: var(--c);
   color: var(--on);
   border: 0;
   border-radius: 99px;
@@ -388,19 +381,16 @@ html:not(.loading) .building {
   margin: 1rem 0 0;
 }
 .press button {
-  background: #fff;
+  background-color: #fff;
   border: 2px solid #1b1c21;
   border-radius: 10px;
   padding: 0.55rem 1.1rem;
   font-weight: 600;
 }
 .press button:first-child {
-  background: #1b1c21;
+  background-color: #1b1c21;
   color: #fff;
   flex: 1;
-}
-.press button:active {
-  filter: invert(1);
 }
 .actions {
   display: flex;
@@ -422,7 +412,7 @@ html:not(.loading) .building {
   display: none;
 }
 .js .actions a + a {
-  background: var(--c);
+  background-color: var(--c);
   color: var(--on);
 }
 
