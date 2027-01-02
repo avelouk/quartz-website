@@ -32,6 +32,20 @@
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--line);
 }
+/* the dot hangs to the left of each part, and is cut off at the start of a line */
+.meta {
+  overflow: hidden;
+}
+.meta span {
+  display: inline-block;
+  position: relative;
+  margin-right: 1.2em;
+}
+.meta span + span::before {
+  content: "·";
+  position: absolute;
+  left: -0.75em;
+}
 .note h2 {
   font-size: 1.6rem;
   margin: 2.75rem 0 0.75rem;

@@ -128,6 +128,9 @@ Before %%LEAK inline%% after.\n\n%%\nLEAK block\n%%\n\n==bright== and [[draft ye
   for (const f of ["maps/privacy-policy.html", "something-of-isaac/index.html", "assets/Karen_Galstyan_resume.pdf"])
     check(fs.existsSync(path.join(out, f)), `missing: ${f}`)
 
+  const css = [...open.matchAll(/href="(\/_astro\/[^"]+\.css)"/g)].map(([, f]) => read(f.slice(1))).join("")
+  check(/\.meta span ?\+ ?span:{1,2}before/.test(css), "the dots between the dates and the reading time")
+
   // every link and picture on our own pages leads somewhere
   const there = new Set(files.map((f) => "/" + f.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")))
   files.forEach((f) => there.add("/" + f))

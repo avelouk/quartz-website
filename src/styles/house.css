@@ -349,19 +349,6 @@ html:not(.loading) .building {
   color: var(--soft);
   font-size: 0.95rem;
   margin: -0.95rem 0 1.1rem;
-} /* the dot hangs to the left of each part, and is cut off at the start of a line */
-.meta {
-  overflow: hidden;
-}
-.meta span {
-  display: inline-block;
-  position: relative;
-  margin-right: 1.2em;
-}
-.meta span + span::before {
-  content: "·";
-  position: absolute;
-  left: -0.75em;
 }
 .panel .role {
   font-weight: 500;
