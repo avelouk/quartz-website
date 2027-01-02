@@ -1,10 +1,11 @@
 ---
 title: Something of Isaac
+description: A daily Wordle-style puzzle about The Binding of Isaac.
 tags:
   - project
   - done
 ---
-*The Binding of Isaac* is one of my favorite games ever. With 500 hours of hours and a Dead God under my belt, I I saw this [Reddit thread](https://www.reddit.com/r/bindingofisaac/comments/1t12aqm/try_to_guess_the_item_with_the_least_amount_of/) where players guess items with the fewest hints possible, I thought it would make a fun little Wordle-style daily puzzle. A weekend later, here it is. (✪‿✪) 
+*The Binding of Isaac* is one of my favorite games ever. With 500 hours and a Dead God under my belt, I saw this [Reddit thread](https://www.reddit.com/r/bindingofisaac/comments/1t12aqm/try_to_guess_the_item_with_the_least_amount_of/) where players guess items with the fewest hints possible, I thought it would make a fun little Wordle-style daily puzzle. A weekend later, here it is. (✪‿✪) 
 
 **Play it:** [somethingofisaac.com](https://somethingofisaac.com/)
 
@@ -13,7 +14,7 @@ tags:
 - New puzzle every UTC day, the game reveals one hint. 
 - You type a guess - search the item's name, its pickup quote, its effect, the pool it comes from, or even a snippet of the description. 
 - Wrong guess? The next hint shows up. 
-- Six text hints, and if you still haven't got it, an four-tile multiple final round. 
+- Six text hints, and if you still haven't got it, a four-tile multiple-choice final round. 
 - Share string at the end, like Wordle.
 ## Hints
 
@@ -90,6 +91,8 @@ Bad auto-generated hints are what lost me a streamer, and I don't always have ti
 - For the "what does it look like" hint, an AI looked at every sprite without being told the item's name. Before that it was guessing the look from the name, which was wrong half the time.
 
 ### Done (for now)
+
+![[something_isaac_game.png]]
 
 Where it stands: around **40–50 players a day**, and about 100 who come back every week. It isn't growing, but it isn't dying either.
 

@@ -11,7 +11,7 @@ title: Concept - Paper minis
 
 >**Business goal:** Build this project in public, learn from the process, grow as a professional and maybe even build a community by sharing the process with like minded people.
 
-(Yes, the business is me an these are my goals now (⊙_⊙))
+(Yes, the business is me and these are my goals now (⊙_⊙))
 ## User persona
 
 | Attributes |  |
@@ -55,7 +55,7 @@ A guy who is a game master and often uses paper miniatures in his game prep. Or 
 - A tool to convert images to paper miniatures: (beta)
 	- https://papermini.arkanatools.com/
 
-Most of the digital ones them are monetized via a Patreon subscription starting at $1/month.
+Most of the digital ones are monetized via a Patreon subscription starting at $1/month.
 Physical ones and some digital ones are direct purchase.
 
 > [!info]  
@@ -82,7 +82,7 @@ This is a rough outline of the potential product
 - Pipeline from GPT image to print ready miniature and VTT token
 - Create a huge library and publish on patreon
 - Offer a tool to generate custom miniatures with one click
-- Offer shipping physicals miniatures the user created
+- Offer shipping physical miniatures the user created
 
 ## Metrics
 

@@ -3,4 +3,4 @@ tags:
   - definition
 ---
 
-A flashed out idea that stands up to a good level of scrutiny. Here is how to make one -> [[What to do with ideas]]
+A fleshed out idea that stands up to a good level of scrutiny. Here is how to make one -> [[What to do with ideas]]
