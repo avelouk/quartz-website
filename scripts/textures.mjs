@@ -3,7 +3,7 @@ import sharp from "sharp"
 const C = (process.env.CONTENT_DIR ?? "content") + "/",
   A = C + "assets/"
 const jobs = {
-  i2maps: ["../instinct-nav/store/connectiq/listing/renders/peaklake.png", [250, 80, 1100, 1370], 560],
+  i2maps: ["../instinct-nav/store/connectiq/listing/renders/city.png", [250, 80, 1100, 1370], 560],
   kindle: ["scripts/kindle-dashboard.png", null, 420],
   networth: [A + "net_worth_dashboard_1.png", [0, 0, 1583, 989], 640],
   garmin: [A + "workout_calendar.png", null, 560],
