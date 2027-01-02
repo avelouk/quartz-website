@@ -408,7 +408,7 @@ export const MODELS: Record<string, (k: Kit) => unknown> = {
     stack(-1.25, .2, 2); stack(-.68, .3, 4); stack(1.4, .15, 7)
   },
   garmin(k) { k.box(2.7, 1.96, .07, "#fff", 0, 0, 0).screen(2.6, 1.86, 0, .05, .045, heatmap, { px: 400 }) },
-  slack(k) { parcel(k, "#f7d79a", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
+  slack(k) { parcel(k, "#f2a3b5", "Phantom Slack"); k.cyl(.07, .17, .2, "#ffc13b", .35, .84, 0).ball(.07, "#e2483d", .46, 1.06, .1) },
   inventory(k) { parcel(k, "#58c4bf", "Inventory sheet") },
   grocery(k) { // the shopping bag, resting
     k.shadow(2, .8, 0, 0).box(2, .22, .8, "#8f9b95", 0, 0, 0); stone(k, 1, "#c3c9c4", 0, .22, -.2, 1, -.035)
